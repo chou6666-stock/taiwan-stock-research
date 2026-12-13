@@ -20,3 +20,11 @@
 - 分點籌碼：證交所買賣日報表查詢系統為逐檔查詢且需圖形驗證碼，不自動抓取；以三大法人個股買賣超＋融資融券為自動籌碼訊號，具名分點半自動查證。
 - 休市日：抓到的基準日不變、data.json 無實質變更時 workflow 不 commit。
 - 本站內容僅供研究參考，非投資建議。個人庫存不放公開頁。
+
+## ETF 專欄（2026-12-13 新增）
+- `etf_config.json` — ETF 分類與標的清單（權值股/高股息/主動式/美債債券/市場常聊），增刪標的改這裡。
+- `fetch_etf.py` — ETF 抓取程式（標準函式庫），workflow 盤後一併執行。
+- `etf.json` — 各分類 ETF 行情、估計規模（單位數x前日淨值）、折溢價、集保戶數。
+- `etf_00981a.json` + `etf_00981a_history.json` — 00981A 每日持股快照（逐日累積 250 日）與買賣動向比對。統一投信官網有 bot 防護，主來源為公開鏡像 jason8745/00981A-tracker（MIT，每日抓官方揭露），以證交所 all_etf.txt 交叉驗證；買賣判定以股數變化為主、每單位持股正規化排除申贖同比例增減，屬推估。
+- `etf_compare.json` + `etf_compare_cache.json` — 0050（2003-06 起，2025-06-18 一拆四、分割前價格除以 4）與 00679B（2017-01 起）歷史日價快取與轉折/報酬/波動/相關性統計；價格報酬未含配息還原。歷史月份逐月 checkpoint 快取，已結束月份不重抓；單次回補上限由環境變數 ETF_BACKFILL_LIMIT 控制（預設 80）。
+- 資料來源：證交所 OpenAPI STOCK_DAY_ALL、櫃買 OpenAPI、證交所 all_etf.txt、集保 OpenData、證交所 STOCK_DAY/STOCK_DAY_AVG、櫃買 tradingStock。

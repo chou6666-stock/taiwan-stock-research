@@ -119,6 +119,21 @@ footer a{color:var(--accent);text-decoration:none}
 footer li{margin:4px 0}
 .privacy{background:var(--panel2);border-radius:12px;padding:12px 16px;font-size:14px;margin-top:18px}
 svg text{font-family:"Noto Sans TC",sans-serif}
+/* ETF 專欄 */
+.topnav{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;gap:8px;overflow-x:auto;
+  padding:10px 0;border-bottom:1px solid var(--line);scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}
+.topnav a:hover{border-color:var(--accent);color:var(--accent)}
+.etf-table td,.etf-table th{white-space:nowrap}
+.etf-table td:first-child{white-space:normal;min-width:130px}
+.scrollx{overflow-x:auto}
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.moves-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.moves-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -146,11 +161,39 @@ svg text{font-family:"Noto Sans TC",sans-serif}
   <div class="kpi"><div class="label">上市成交金額</div><div class="value num">5,761.7 億</div><div class="note num">集中市場總成交 6,135.0 億，價跌量增</div></div>
 </div>
 
+<nav class="topnav" aria-label="頁面導覽">
+  <a href="#auto-data">自動盤後數據</a>
+  <a href="#etf-column">ETF 專欄</a>
+  <a href="#etf-00981a">00981A 每日動向</a>
+  <a href="#etf-compare">0050 vs 美債20年</a>
+  <a href="#branch-chips">分點籌碼</a>
+</nav>
+
 <section id="auto-data">
   <h2>自動盤後數據</h2>
   <p class="sub" id="auto-meta">載入最新盤後資料中…（證交所／櫃買中心官方公開資料，每個交易日盤後自動更新）</p>
   <div id="auto-body"></div>
   <p style="color:var(--muted);font-size:13.5px;margin-top:10px">以下為 2026/12/11 深度分析存檔；自動數據區塊的基準日若較新，請以自動區塊為準。分點籌碼：證交所買賣日報表為逐檔查詢且需圖形驗證碼，不適合自動大量抓取，本站以三大法人個股買賣超與融資融券變化作為自動籌碼訊號逐日累積，具名分點明細半自動查證更新。</p>
+</section>
+
+<section id="etf-column">
+  <h2>ETF 專欄</h2>
+  <p class="sub" id="etf-meta">載入 ETF 資料中…（權值股／高股息／主動式／美債／市場常聊，每個交易日盤後自動更新）</p>
+  <div class="toolbar" role="group" aria-label="ETF 分類" id="etf-tabs"></div>
+  <div id="etf-body"></div>
+  <p style="color:var(--muted);font-size:13.5px;margin-top:10px">估計規模＝已發行單位數 × 前日淨值（證交所基本市況）；戶數為集保每週戶數口徑，與投信申報受益人數不同。債券 ETF 多在櫃買掛牌。僅供研究參考，非投資建議。</p>
+</section>
+
+<section id="etf-00981a">
+  <h2>00981A 每日動向：主動統一台股增長買賣了什麼</h2>
+  <p class="sub" id="a81-meta">載入 00981A 持股資料中…</p>
+  <div id="a81-body"></div>
+</section>
+
+<section id="etf-compare">
+  <h2>0050 vs 美債20年：歷年股價高低轉折</h2>
+  <p class="sub" id="cmp-meta">載入歷史股價中…</p>
+  <div id="cmp-body"></div>
 </section>
 
 <section>
@@ -258,7 +301,7 @@ svg text{font-family:"Noto Sans TC",sans-serif}
   </div>
 </section>
 
-<section>
+<section id="branch-chips">
   <h2>分點籌碼追蹤：誰在連續買、誰在低買高賣</h2>
   <p class="sub">資料來自證交所與櫃買中心收盤後公布的券商買賣日報表——全台約 880 個分點，每檔股票在每個分點的買進、賣出張數與價位都查得到。每天盤後掃描三種訊號，累積成可回測的分點行為紀錄。</p>
   <div class="signal">
@@ -430,6 +473,229 @@ svg text{font-family:"Noto Sans TC",sans-serif}
     meta.textContent='自動盤後資料暫時載入失敗（'+e.message+'），以下顯示既有靜態分析內容。';
     body.innerHTML='';
   });
+})();
+</script>
+<script>
+(function(){
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function fmt(n,d){if(n==null||isNaN(n))return'—';return Number(n).toLocaleString('zh-TW',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+  function cls(n){return n>0?'up':(n<0?'down':'')}
+  function arrow(n){return n>0?'▲':(n<0?'▼':'—')}
+  function pct(n,d){if(n==null)return'—';return arrow(n)+' '+fmt(Math.abs(n),d==null?2:d)+'%'}
+  function yi(n){if(n==null)return'—';return fmt(n/1e8,1)+' 億'}
+  function load(url){return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+
+  /* ---------- ETF 專欄 ---------- */
+  var etfMeta=document.getElementById('etf-meta'), etfBody=document.getElementById('etf-body'), etfTabs=document.getElementById('etf-tabs');
+  if(etfBody){
+    load('etf.json').then(function(d){
+      etfMeta.innerHTML='資料基準日 <b>'+esc(d.trade_date)+'</b> ・ 產生時間 '+esc(d.generated_at)
+        +(d.holders_date?' ・ 集保戶數日期 '+esc(d.holders_date):'');
+      var cats=d.categories||[];
+      etfTabs.innerHTML=cats.map(function(c,i){
+        return '<button class="chip" data-etfcat="'+esc(c.id)+'" aria-pressed="'+(i===0)+'">'+esc(c.name)+'</button>';
+      }).join('');
+      function render(cat){
+        var h='<p class="sub">'+esc(cat.desc)+'</p><div class="tablewrap scrollx"><table class="etf-table"><thead><tr>'
+          +'<th>ETF</th><th>收盤</th><th>漲跌幅</th><th>成交量(張)</th><th>成交金額</th><th>估計規模</th><th>集保戶數</th><th>折溢價</th></tr></thead><tbody>';
+        (cat.items||[]).forEach(function(r){
+          h+='<tr><td><b>'+esc(r.name)+'</b><span class="code">'+esc(r.code)+'・'+esc(r.market)+'</span></td>'
+            +'<td class="num">'+fmt(r.close,2)+'</td>'
+            +'<td class="num '+cls(r.change_pct)+'">'+pct(r.change_pct)+'</td>'
+            +'<td class="num">'+fmt(r.volume_lots)+'</td>'
+            +'<td class="num">'+yi(r.trade_value)+'</td>'
+            +'<td class="num">'+yi(r.est_scale)+'</td>'
+            +'<td class="num">'+fmt(r.holders)+'</td>'
+            +'<td class="num '+cls(r.premium_pct)+'">'+(r.premium_pct==null?'—':fmt(r.premium_pct,2)+'%')+'</td></tr>';
+        });
+        etfBody.innerHTML=h+'</tbody></table></div>';
+      }
+      if(cats.length) render(cats[0]);
+      etfTabs.addEventListener('click',function(e){
+        var btn=e.target.closest('[data-etfcat]'); if(!btn) return;
+        etfTabs.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false')});
+        btn.setAttribute('aria-pressed','true');
+        var cat=cats.filter(function(c){return c.id===btn.getAttribute('data-etfcat')})[0];
+        if(cat) render(cat);
+      });
+      if(d.errors&&d.errors.length){
+        etfBody.innerHTML+='<p style="color:var(--amber);font-size:13.5px">部分來源本次未更新：'+esc(d.errors.join('；'))+'</p>';
+      }
+    }).catch(function(e){
+      etfMeta.textContent='ETF 資料暫時載入失敗（'+e.message+'），盤後自動更新後再試。';
+    });
+  }
+
+  /* ---------- 00981A 每日動向 ---------- */
+  var aMeta=document.getElementById('a81-meta'), aBody=document.getElementById('a81-body');
+  if(aBody){
+    load('etf_00981a.json').then(function(d){
+      aMeta.innerHTML='持股基準日 <b>'+esc(d.date)+'</b> ・ 每單位淨值 '+fmt(d.nav,2)
+        +' 元 ・ 基金規模 '+yi(d.total_asset)+' ・ 股票持股 '+fmt(d.holdings_count)
+        +' 檔（權重合計 '+fmt(d.weight_sum,1)+'%）・ 已累積 '+fmt(d.history_days)+' 個交易日快照';
+      function moveRows(title,rows,sign){
+        if(!rows||!rows.length) return '<div class="card"><h3>'+esc(title)+'</h3><p style="color:var(--muted);margin:0">無</p></div>';
+        var h='<div class="card"><h3>'+esc(title)+'</h3><div class="scrollx"><table><thead><tr><th>個股</th><th>增減(張)</th><th>持有(張)</th><th>權重</th></tr></thead><tbody>';
+        rows.forEach(function(r){
+          h+='<tr><td><b>'+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td>'
+            +'<td class="num '+(sign>0?'up':'down')+'">'+(r.diff_lots>0?'+':'')+fmt(r.diff_lots)+'</td>'
+            +'<td class="num">'+fmt((r.shares||0)/1000)+'</td>'
+            +'<td class="num">'+(r.weight==null?'—':fmt(r.weight,2)+'%')+'</td></tr>';
+        });
+        return h+'</tbody></table></div></div>';
+      }
+      var h='';
+      (d.moves||[]).slice(0,5).forEach(function(mv){
+        var df=mv.diff||{};
+        var total=(df.new||[]).length+(df.exit||[]).length+(df.add||[]).length+(df.reduce||[]).length;
+        h+='<h3 style="margin:22px 0 10px">'+esc(mv.date)+' 動向（與 '+esc(mv.prev_date)+' 比，淨值 '+fmt(mv.nav,2)+'）'
+          +(total===0?' <span class="tag">無明顯買賣</span>':'')+'</h3>';
+        if(total>0){
+          h+='<div class="moves-grid">'
+            +moveRows('買進／加碼', (df.new||[]).concat(df.add||[]), 1)
+            +moveRows('賣出／減碼', (df.exit||[]).concat(df.reduce||[]), -1)
+            +'</div>';
+        }
+      });
+      h+='<h3 style="margin:26px 0 10px">最新持股前 15 大（'+esc(d.date)+'）</h3>'
+        +'<div class="tablewrap scrollx"><table class="etf-table"><thead><tr><th>個股</th><th>持有股數(張)</th><th>市值</th><th>權重</th></tr></thead><tbody>';
+      (d.top_holdings||[]).forEach(function(r){
+        h+='<tr><td><b>'+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td>'
+          +'<td class="num">'+fmt((r.shares||0)/1000)+'</td><td class="num">'+yi(r.amount)+'</td>'
+          +'<td class="num">'+fmt(r.weight,2)+'%</td></tr>';
+      });
+      h+='</tbody></table></div>'
+        +'<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">全部持股（'+fmt(d.holdings_count)+' 檔）</summary>'
+        +'<div class="tablewrap scrollx" style="margin-top:10px"><table class="etf-table"><thead><tr><th>個股</th><th>持有股數(張)</th><th>權重</th></tr></thead><tbody>';
+      (d.all_holdings||[]).forEach(function(r){
+        h+='<tr><td><b>'+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td>'
+          +'<td class="num">'+fmt((r.shares||0)/1000)+'</td><td class="num">'+fmt(r.weight,2)+'%</td></tr>';
+      });
+      h+='</tbody></table></div></details>'
+        +'<p style="color:var(--muted);font-size:13.5px;margin-top:12px">'+esc(d.note||'')+'</p>';
+      aBody.innerHTML=h;
+    }).catch(function(e){
+      aMeta.textContent='00981A 持股資料暫時載入失敗（'+e.message+'），盤後自動更新後再試。';
+    });
+  }
+
+  /* ---------- 0050 vs 美債20年 ---------- */
+  var cMeta=document.getElementById('cmp-meta'), cBody=document.getElementById('cmp-body');
+  function lineChart(seriesList, opts){
+    // seriesList: [{label,color,points:[{x:'YYYY-MM',y:number}],marks:[{x,y,type}]}]
+    var W=960,H=340,pl=54,pr=14,pt=16,pb=34;
+    var xs={}, allY=[];
+    seriesList.forEach(function(s){s.points.forEach(function(p){xs[p.x]=1;allY.push(p.y)})});
+    var xlist=Object.keys(xs).sort();
+    if(xlist.length<2||!allY.length) return '<p style="color:var(--muted)">資料不足，歷史回補中。</p>';
+    var xIndex={}; xlist.forEach(function(x,i){xIndex[x]=i});
+    var yMin=Math.min.apply(null,allY), yMax=Math.max.apply(null,allY);
+    var pad=(yMax-yMin)*0.06||1; yMin-=pad; yMax+=pad;
+    function X(x){return pl+(W-pl-pr)*(xIndex[x]/(xlist.length-1))}
+    function Y(y){return pt+(H-pt-pb)*(1-(y-yMin)/(yMax-yMin))}
+    var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(opts.title)+'">';
+    for(var g=0;g<=4;g++){
+      var yv=yMin+(yMax-yMin)*g/4, yy=Y(yv);
+      svg+='<line x1="'+pl+'" y1="'+yy+'" x2="'+(W-pr)+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1"/>'
+        +'<text x="'+(pl-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+fmt(yv,opts.decimals||0)+'</text>';
+    }
+    var years={};
+    xlist.forEach(function(x){var y=x.slice(0,4); if(!(y in years)) years[y]=x});
+    Object.keys(years).forEach(function(y){
+      if(Number(y)%2===0 || xlist.length<60){
+        svg+='<text x="'+X(years[y])+'" y="'+(H-10)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+y+'</text>';
+      }
+    });
+    seriesList.forEach(function(s){
+      var pts=s.points.map(function(p){return X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)}).join(' ');
+      svg+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2.2" points="'+pts+'"/>';
+      (s.marks||[]).forEach(function(mk){
+        if(!(mk.x in xIndex)) return;
+        var cx=X(mk.x), cy=Y(mk.y), up=mk.type==='high';
+        svg+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="'+s.color+'"/>'
+          +'<text x="'+cx+'" y="'+(up?cy-9:cy+16)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+s.color+'">'
+          +esc(mk.label)+'</text>';
+      });
+    });
+    return svg+'</svg>';
+  }
+  if(cBody){
+    load('etf_compare.json').then(function(d){
+      var a=d.a,b=d.b,sa=a.stats||{},sb=b.stats||{};
+      cMeta.innerHTML='0050：'+esc(sa.start||'—')+' 起 ・ 00679B：'+esc(sb.start||'—')
+        +' 起（2017 上市）・ 最新 '+esc(sa.end||sb.end||'—')
+        +' ・ 價格報酬未含配息還原，0050 已做分割調整';
+      function pts(s){return (s.monthly||[]).map(function(r){return{x:r.month,y:r.close}})}
+      function marks(s){
+        return (s.turning||[]).filter(function(t,i,arr){
+          return i===0||i===arr.length-1||Math.abs(t.close/arr[i-1].close-1)>0.3;
+        }).map(function(t){
+          return {x:t.date.slice(0,7),y:t.close,type:t.type,
+                  label:t.date.slice(0,4)+' '+fmt(t.close,1)};
+        });
+      }
+      var h='<div class="chartbox"><h3 style="margin:0 0 4px">歷年月收盤價（分割調整後，未含配息）</h3>'
+        +lineChart([
+          {label:'0050',color:'#d92d20',points:pts(a),marks:marks(a)},
+          {label:'00679B',color:'#1d4ed8',points:pts(b),marks:marks(b)}
+        ],{title:'0050與00679B歷年月收盤價',decimals:0})
+        +'<div class="legend"><span><i style="background:#d92d20"></i>0050 元大台灣50</span>'
+        +'<span><i style="background:#1d4ed8"></i>00679B 元大美債20年</span>'
+        +'<span>圓點為主要轉折（約半年滾動高低、幅度篩選，事後標記）</span></div></div>';
+      // 共同期間指數化（2017 起 =100）
+      var am={},bm={};
+      (a.monthly||[]).forEach(function(r){am[r.month]=r.close});
+      (b.monthly||[]).forEach(function(r){bm[r.month]=r.close});
+      var months=Object.keys(am).filter(function(m){return m in bm}).sort();
+      if(months.length>12){
+        var m0=months[0];
+        h+='<div class="chartbox" style="margin-top:14px"><h3 style="margin:0 0 4px">共同期間指數化走勢（'+esc(m0)+' = 100，價格報酬）</h3>'
+          +lineChart([
+            {label:'0050',color:'#d92d20',points:months.map(function(m){return{x:m,y:am[m]/am[m0]*100}})},
+            {label:'00679B',color:'#1d4ed8',points:months.map(function(m){return{x:m,y:bm[m]/bm[m0]*100}})}
+          ],{title:'0050與00679B指數化走勢',decimals:0})
+          +'<div class="legend"><span><i style="background:#d92d20"></i>0050</span>'
+          +'<span><i style="background:#1d4ed8"></i>00679B</span></div></div>';
+      }
+      function statCard(s,code,name){
+        if(!s||!s.start) return '';
+        return '<div class="card"><h3>'+esc(code)+' '+esc(name)+'</h3>'
+          +'<div class="bar-row"><span>資料期間</span><span></span><span class="bar-val num" style="font-size:13px">'+esc(s.start)+' ~ '+esc(s.end)+'</span></div>'
+          +'<div class="bar-row"><span>最新收盤</span><span></span><span class="bar-val num">'+fmt(s.last_close,2)+'</span></div>'
+          +'<div class="bar-row"><span>歷年最高</span><span class="num" style="color:var(--muted);font-size:13px">'+esc(s.high_date)+'</span><span class="bar-val num up">'+fmt(s.high,2)+'</span></div>'
+          +'<div class="bar-row"><span>歷年最低</span><span class="num" style="color:var(--muted);font-size:13px">'+esc(s.low_date)+'</span><span class="bar-val num down">'+fmt(s.low,2)+'</span></div>'
+          +'<div class="bar-row"><span>價格總報酬</span><span></span><span class="bar-val num '+cls(s.total_return_pct)+'">'+pct(s.total_return_pct,1)+'</span></div>'
+          +'<div class="bar-row"><span>年化報酬</span><span></span><span class="bar-val num '+cls(s.cagr_pct)+'">'+pct(s.cagr_pct,2)+'</span></div>'
+          +'<div class="bar-row"><span>年化波動</span><span></span><span class="bar-val num">'+fmt(s.volatility_pct,1)+'%</span></div>'
+          +'<div class="bar-row"><span>最大回撤</span><span class="num" style="color:var(--muted);font-size:13px">'+esc(s.mdd_peak)+' → '+esc(s.mdd_trough)+'</span><span class="bar-val num down">'+fmt(s.max_drawdown_pct,1)+'%</span></div>'
+          +'</div>';
+      }
+      h+='<div class="grid2" style="margin-top:14px">'
+        +statCard(sa,a.code,a.name)+statCard(sb,b.code,b.name)+'</div>';
+      var cm=d.common||{};
+      h+='<div class="card" style="margin-top:14px"><h3>股債搭配怎麼看</h3>'
+        +'<p style="margin:0 0 8px">兩者驅動因子完全不同：0050 跟台股盈餘與估值走，00679B 跟美國長天期殖利率（反向）與美元匯率走。'
+        +(d.correlation_monthly!=null?'共同期間月報酬相關係數為 <b class="num">'+fmt(d.correlation_monthly,2)+'</b>（'+esc(cm.start||'')+' 起），':'')
+        +(cm.a_return_pct!=null?'同期 0050 價格報酬 <b class="num '+cls(cm.a_return_pct)+'">'+pct(cm.a_return_pct,1)+'</b>、00679B <b class="num '+cls(cm.b_return_pct)+'">'+pct(cm.b_return_pct,1)+'</b>'
+          +(cm.mix6040_return_pct!=null?'，60/40 每年再平衡示範為 <b class="num '+cls(cm.mix6040_return_pct)+'">'+pct(cm.mix6040_return_pct,1)+'</b>':'')+'。':'')
+        +'</p><p style="margin:0;color:var(--muted);font-size:14px">長債不是「穩定的股票」：升息循環時 00679B 回撤可以很深（見上表最大回撤），且 ETF 沒有到期還本。股債搭配的價值在降低整體波動與提供再平衡的彈藥，不保證任一期間都賺；以上皆為價格報酬、未含配息，00679B 季配息的含息報酬會明顯高於價格報酬。過去走勢不代表未來，非投資建議。</p></div>';
+      function yearlyTable(s,code){
+        if(!s||!s.yearly) return '';
+        var t='<div class="card"><h3>'+esc(code)+' 歷年高低與漲跌</h3><div class="scrollx" style="max-height:420px;overflow-y:auto"><table><thead><tr><th>年度</th><th>最高</th><th>最低</th><th>年底收盤</th><th>年漲跌</th></tr></thead><tbody>';
+        s.yearly.slice().reverse().forEach(function(y){
+          t+='<tr><td class="num">'+esc(y.year)+'</td><td class="num up">'+fmt(y.high,2)+'</td>'
+            +'<td class="num down">'+fmt(y.low,2)+'</td><td class="num">'+fmt(y.last_close,2)+'</td>'
+            +'<td class="num '+cls(y.change_pct)+'">'+pct(y.change_pct,1)+'</td></tr>';
+        });
+        return t+'</tbody></table></div></div>';
+      }
+      h+='<div class="grid2" style="margin-top:14px">'+yearlyTable(sa,a.code)+yearlyTable(sb,b.code)+'</div>'
+        +'<p style="color:var(--muted);font-size:13.5px;margin-top:12px">'+esc(d.note||'')+'</p>';
+      cBody.innerHTML=h;
+    }).catch(function(e){
+      cMeta.textContent='歷史股價資料暫時載入失敗（'+e.message+'），盤後自動更新後再試。';
+    });
+  }
 })();
 </script>
 </body>

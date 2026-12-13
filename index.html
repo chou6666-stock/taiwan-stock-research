@@ -146,6 +146,13 @@ svg text{font-family:"Noto Sans TC",sans-serif}
   <div class="kpi"><div class="label">上市成交金額</div><div class="value num">5,761.7 億</div><div class="note num">集中市場總成交 6,135.0 億，價跌量增</div></div>
 </div>
 
+<section id="auto-data">
+  <h2>自動盤後數據</h2>
+  <p class="sub" id="auto-meta">載入最新盤後資料中…（證交所／櫃買中心官方公開資料，每個交易日盤後自動更新）</p>
+  <div id="auto-body"></div>
+  <p style="color:var(--muted);font-size:13.5px;margin-top:10px">以下為 2026/12/11 深度分析存檔；自動數據區塊的基準日若較新，請以自動區塊為準。分點籌碼：證交所買賣日報表為逐檔查詢且需圖形驗證碼，不適合自動大量抓取，本站以三大法人個股買賣超與融資融券變化作為自動籌碼訊號逐日累積，具名分點明細半自動查證更新。</p>
+</section>
+
 <section>
   <h2>這一天是怎麼跌的</h2>
   <p class="sub">開盤即全日最高點，之後一路走低，收盤只比日低高 70.57 點——是「開低走低、尾盤沒人接」的盤型，不是盤中恐慌後被買回來的那種。</p>
@@ -349,6 +356,79 @@ svg text{font-family:"Noto Sans TC",sans-serif}
         r.style.display=(f==='all'||r.getAttribute('data-bcat').split(' ').indexOf(f)>-1)?'':'none';
       });
     });
+  });
+})();
+</script>
+<script>
+(function(){
+  var meta=document.getElementById('auto-meta'), body=document.getElementById('auto-body');
+  if(!meta||!body) return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function fmt(n,d){if(n==null||isNaN(n))return'—';return Number(n).toLocaleString('zh-TW',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+  function yi(n){if(n==null)return'—';var v=n/1e8;return (v>0?'+':'')+fmt(v,1)+' 億'}
+  function cls(n){return n>0?'up':(n<0?'down':'')}
+  function arrow(n){return n>0?'▲':(n<0?'▼':'—')}
+  function pct(n){if(n==null)return'—';return arrow(n)+' '+fmt(Math.abs(n),2)+'%'}
+  function instTable(title,rows){
+    if(!rows||!rows.length)return'';
+    var h='<div class="card"><h3>'+esc(title)+'</h3>';
+    rows.forEach(function(r){
+      h+='<div class="bar-row"><span>'+esc(r.name)+'</span><span class="num" style="color:var(--muted);font-size:13px">買 '+yi(r.buy)+'／賣 '+yi(r.sell)+'</span><span class="bar-val num '+cls(r.net)+'">'+yi(r.net)+'</span></div>';
+    });
+    return h+'</div>';
+  }
+  function stockTable(title,rows,cols){
+    if(!rows||!rows.length)return'';
+    var h='<div class="card"><h3>'+esc(title)+'</h3><div style="overflow-x:auto"><table><thead><tr><th>股票</th>'+cols.map(function(c){return'<th>'+esc(c[0])+'</th>'}).join('')+'</tr></thead><tbody>';
+    rows.forEach(function(r){
+      h+='<tr><td><b>'+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td>'+cols.map(function(c){
+        var v=r[c[1]]; return '<td class="num '+cls(v)+'">'+(c[2]?c[2](v):fmt(v))+'</td>';
+      }).join('')+'</tr>';
+    });
+    return h+'</tbody></table></div></div>';
+  }
+  fetch('data.json',{cache:'no-cache'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(d){
+    meta.innerHTML='資料基準日 <b>'+esc(d.trade_date)+'</b> ・ 產生時間 '+esc(d.generated_at)+' ・ 來源：證交所／櫃買中心官方公開資料';
+    var t=d.taiex||{}, tp=d.tpex||{}, b=d.breadth_twse||{}, bt=d.breadth_tpex||{}, m=d.margin_twse||{};
+    var total=(d.institutions_twse||[]).filter(function(r){return r.name==='合計'})[0]||{};
+    var h='<div class="kpis">'
+      +'<div class="kpi"><div class="label">加權指數</div><div class="value num '+cls(t.change)+'">'+fmt(t.close,2)+'</div><div class="note num">'+arrow(t.change)+' '+fmt(Math.abs(t.change||0),2)+'（'+pct(t.change_pct)+'）</div></div>'
+      +'<div class="kpi"><div class="label">櫃買指數</div><div class="value num '+cls(tp.change)+'">'+fmt(tp.close,2)+'</div><div class="note num">'+arrow(tp.change)+' '+fmt(Math.abs(tp.change||0),2)+'（'+pct(tp.change_pct)+'）</div></div>'
+      +'<div class="kpi"><div class="label">上市成交金額</div><div class="value num">'+fmt((t.trade_value||0)/1e8,1)+' 億</div><div class="note num">成交股數 '+fmt((t.trade_volume||0)/1e8,1)+' 億股</div></div>'
+      +'<div class="kpi"><div class="label">三大法人（上市）</div><div class="value num '+cls(total.net)+'">'+(total.net<0?'賣超 ':'買超 ')+fmt(Math.abs(total.net||0)/1e8,1)+' 億</div><div class="note num">上市漲 '+fmt(b.up)+'／跌 '+fmt(b.down)+' 家；上櫃漲 '+fmt(bt.up)+'／跌 '+fmt(bt.down)+' 家</div></div>'
+      +'</div>';
+    h+='<div class="grid2" style="margin-top:14px">'
+      +instTable('上市三大法人買賣超',d.institutions_twse)
+      +instTable('上櫃三大法人買賣超',d.institutions_tpex)
+      +'</div>';
+    if(d.sectors&&d.sectors.length){
+      var top=d.sectors.slice(0,5), bot=d.sectors.slice(-5).reverse();
+      function secRows(rows){return rows.map(function(s){return'<div class="bar-row"><span>'+esc(s.name)+'</span><span></span><span class="bar-val num '+cls(s.change_pct)+'">'+pct(s.change_pct)+'</span></div>'}).join('')}
+      h+='<div class="grid2" style="margin-top:14px"><div class="card"><h3>類股漲幅前五</h3>'+secRows(top)+'</div>'
+        +'<div class="card"><h3>類股跌幅前五</h3>'+secRows(bot)+'</div></div>';
+    }
+    h+='<div class="grid2" style="margin-top:14px">'
+      +stockTable('權值股行情',d.weight_stocks,[['收盤','close',function(v){return fmt(v,2)}],['漲跌幅','change_pct',pct]])
+      +stockTable('三大法人買超前十（上市個股，張）',d.institutional_top_buy,[['外資','foreign_net_lots',function(v){return fmt(v)}],['投信','trust_net_lots',function(v){return fmt(v)}],['合計','total_net_lots',function(v){return fmt(v)}]])
+      +'</div>';
+    h+='<div class="grid2" style="margin-top:14px">'
+      +stockTable('三大法人賣超前十（上市個股，張）',d.institutional_top_sell,[['外資','foreign_net_lots',function(v){return fmt(v)}],['投信','trust_net_lots',function(v){return fmt(v)}],['合計','total_net_lots',function(v){return fmt(v)}]])
+      +'<div class="card"><h3>融資融券（上市）</h3>'
+      +'<div class="bar-row"><span>融資餘額</span><span></span><span class="bar-val num">'+fmt(m.margin_balance_lots)+' 張</span></div>'
+      +'<div class="bar-row"><span>融資增減</span><span></span><span class="bar-val num '+cls(m.margin_change_lots)+'">'+(m.margin_change_lots>0?'+':'')+fmt(m.margin_change_lots)+' 張</span></div>'
+      +'<div class="bar-row"><span>融券餘額</span><span></span><span class="bar-val num">'+fmt(m.short_balance_lots)+' 張</span></div>'
+      +'<div class="bar-row"><span>融券增減</span><span></span><span class="bar-val num '+cls(m.short_change_lots)+'">'+(m.short_change_lots>0?'+':'')+fmt(m.short_change_lots)+' 張</span></div>'
+      +'<p style="color:var(--muted);font-size:13px;margin:10px 0 0">'+esc(d.disclaimer||'')+'</p></div></div>';
+    if(d.errors&&d.errors.length){
+      h+='<p style="color:var(--amber);font-size:13.5px">部分資料來源本次未更新：'+esc(d.errors.join('；'))+'</p>';
+    }
+    body.innerHTML=h;
+  }).catch(function(e){
+    meta.textContent='自動盤後資料暫時載入失敗（'+e.message+'），以下顯示既有靜態分析內容。';
+    body.innerHTML='';
   });
 })();
 </script>

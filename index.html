@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>可達鴨的股市分析研究</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <meta name="description" content="台股盤後數據、ETF 專欄、00981A 每日動向、0050 與美債20年比較、分點籌碼追蹤。官方公開資料盤後自動更新。">
 <style>
 :root{--bg:#081120;--bg2:#0b1830;--panel:#101f3a;--panel2:#16294a;--line:#22365c;--ink:#eef3fb;--muted:#93a5c4;--accent:#14b8a6;--accent2:#0d9488;--up:#f6465d;--down:#2ebd85;--gold:#f0b90b;--radius:18px}
@@ -13,9 +15,9 @@ body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 320px);colo
 a{color:var(--accent)}
 .num{font-variant-numeric:tabular-nums}
 .up{color:var(--up)} .down{color:var(--down)}
-.appbar{position:sticky;top:0;z-index:30;background:rgba(8,17,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbar{position:sticky;top:0;z-index:30;background:#081120;border-bottom:1px solid var(--line)}
 .appbar-in{max-width:1080px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
-.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#facc15,#f59e0b);color:#422006;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.logo{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;background:#0b1830}
 .appbar h1{font-size:19px;margin:0;line-height:1.25}
 .appbar .sub{color:var(--muted);font-size:12.5px}
 main{max-width:1080px;margin:0 auto;padding:16px 14px 8px}
@@ -98,7 +100,7 @@ select.sort{background:var(--panel);border:1px solid var(--line);color:var(--ink
 .privacy{margin-top:14px;background:rgba(20,184,166,.1);border:1px solid rgba(20,184,166,.35);border-radius:14px;padding:12px 14px;font-size:14px}
 details.card summary{cursor:pointer;font-weight:800;font-size:16px}
 footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);font-size:13.5px}
-.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(8,17,32,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#081120;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 .bottomnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700;min-height:58px;justify-content:center}
 .bottomnav a svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -109,12 +111,17 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
  .donut-wrap{grid-template-columns:1fr;justify-items:center}.legend{width:100%}
  .bar-row{grid-template-columns:88px 1fr 80px}
  .bottomnav a{font-size:11px}
+ .etf-table{font-size:13.5px}
+ .etf-table th,.etf-table td{padding:8px 4px}
+ .etf-table th:nth-child(n+5),.etf-table td:nth-child(n+5){display:none}
+ .etf-table .tag{display:none}
+ .etf-table .code{display:block;margin-left:0}
 }
 </style>
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
-<div class="logo" aria-hidden="true">鴨</div>
+<img class="logo" src="logo.png" alt="可達鴨" width="44" height="44">
 <div><h1>可達鴨的股市分析研究</h1><div class="sub" id="appbar-sub">台股盤後與 ETF 研究・官方公開資料自動更新</div></div>
 </div></header>
 <main>
@@ -409,7 +416,8 @@ function barRows(rows,maxAbs,valFn){
   }).join('');
 }
 function instCard(title,rows){
-  if(!rows||!rows.length)return'';
+  rows=(rows||[]).filter(function(r){return String(r.name||'').indexOf('合計')<0});
+  if(!rows.length)return'';
   var max=Math.max.apply(null,rows.map(function(r){return Math.abs(r.net)}).concat([1]));
   return '<div class="card"><h3>'+esc(title)+'</h3>'+barRows(rows.map(function(r){return{name:r.name,v:r.net}}),max,function(v){return yi(v)})+'</div>';
 }
@@ -421,7 +429,8 @@ function topTable(title,rows){
 }
 load('data.json').then(function(d){
   var t=d.taiex||{},tp=d.tpex||{},b=d.breadth_twse||{},m=d.margin_twse||{};
-  var instTotal=(d.institutions_twse||[]).reduce(function(s,r){return s+(r.net||0)},0);
+  var instRows=d.institutions_twse||[];var instTotalRow=instRows.filter(function(r){return String(r.name||'').indexOf('合計')>-1})[0];
+  var instTotal=instTotalRow?(instTotalRow.net||0):instRows.reduce(function(s,r){return s+(r.net||0)},0);
   document.getElementById('ov-meta').textContent='資料基準日 '+d.trade_date+'・產生時間 '+String(d.generated_at||'').replace('T',' ').slice(0,16)+'・證交所／櫃買中心官方公開資料，盤後自動更新';
   document.getElementById('appbar-sub').textContent='資料日 '+d.trade_date+'・盤後自動更新';
   var h='<div class="hero"><div class="date">加權指數・'+esc(d.trade_date)+'</div>'
@@ -511,7 +520,7 @@ function renderEtf(){
   var body=document.getElementById('etf-body');
   if(!sorted.length){body.innerHTML='<div class="notice">找不到符合的 ETF，換個關鍵字試試。</div>';return}
   if(etfView==='card'){body.innerHTML='<div class="cards">'+sorted.map(function(it){return etfCard(it,catOf[it.code])}).join('')+'</div>';return}
-  body.innerHTML='<div class="card"><div class="tablewrap"><table><thead><tr><th>ETF</th><th>規模</th><th>股價</th><th>漲跌幅</th><th>成交量(張)</th><th>折溢價</th><th>集保戶數</th></tr></thead><tbody>'
+  body.innerHTML='<div class="card"><div class="tablewrap"><table class="etf-table"><thead><tr><th>ETF</th><th>規模</th><th>股價</th><th>漲跌幅</th><th>成交量(張)</th><th>折溢價</th><th>集保戶數</th></tr></thead><tbody>'
     +sorted.map(function(it){return '<tr><td><b>'+esc(it.name)+'</b><span class="code num">'+esc(it.code)+'</span><span class="tag">'+esc(catOf[it.code])+'</span></td><td class="num">'+yiAbs(it.est_scale)+'</td><td class="num">'+fmt(it.close,2)+'</td><td class="num '+cls(it.change_pct)+'">'+pct(it.change_pct)+'</td><td class="num">'+fmt(it.volume_lots)+'</td><td class="num '+cls(it.premium_pct)+'">'+signed(it.premium_pct,2)+'%</td><td class="num">'+fmt(it.holders)+'</td></tr>'}).join('')
     +'</tbody></table></div></div>';
 }

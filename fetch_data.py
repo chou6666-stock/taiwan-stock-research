@@ -10,7 +10,8 @@
 - 證交所 OpenAPI STOCK_DAY_ALL 上市個股日成交資訊（漲跌家數、權值股）
 - 證交所 OpenAPI MI_MARGN      集中市場融資融券餘額
 - 證交所網站 JSON BFI82U       三大法人買賣金額統計表（上市）
-- 證交所網站 JSON T86          三大法人買賣超日報（上市個股）
+- 證交所網站 JSON T86          三大法人買賣超日報（上市個股；法人籌碼排行、歷史回補）
+- 證交所網站 JSON MI_INDEX     每日收盤行情（歷史成交量回補，供多日買超%）
 - 櫃買中心 OpenAPI tpex_index            櫃買指數歷史資料
 - 櫃買中心 OpenAPI tpex_3insti_summary   上櫃三大法人買賣金額彙總表
 - 櫃買中心 OpenAPI tpex_mainboard_quotes 上櫃個股行情（漲跌家數）
@@ -30,6 +31,8 @@ from datetime import datetime, timedelta, timezone
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, "data.json")
 HISTORY = os.path.join(BASE, "history.json")
+CHIPS = os.path.join(BASE, "chips.json")
+CHIPS_HISTORY = os.path.join(BASE, "chips_history.json")
 TPE = timezone(timedelta(hours=8))
 HEADERS = {"User-Agent": "Mozilla/5.0 (taiwan-stock-research; daily after-market fetch)",
            "Accept": "application/json"}
@@ -112,6 +115,9 @@ def main():
     run("FMTQIK", f_fmtqik)
 
     trade_yyyymmdd = data.get("trade_date", "").replace("-", "")
+    stock_info = {}   # code -> {close, change_pct, volume_shares}
+    margin_info = {}  # code -> {margin_change_lots, short_change_lots, margin_balance_lots}
+    t86_rows = []     # 上市一般股票法人買賣超（股數）
 
     # --- 大盤/類股指數 ---
     def f_mi_index():
@@ -154,6 +160,13 @@ def main():
                         limit_up += 1
                     elif pct <= -9.5:
                         limit_down += 1
+            if len(code) == 4 and code.isdigit() and not code.startswith("00"):
+                prev0 = close - chg
+                stock_info[code] = {
+                    "close": close,
+                    "change_pct": round(chg / prev0 * 100, 2) if prev0 else None,
+                    "volume_shares": num(r.get("TradeVolume")) or 0,
+                }
             if code in WEIGHT_CODES:
                 prev = close - chg
                 weights[code] = {
@@ -205,6 +218,10 @@ def main():
                 "dealer_net_lots": (col(r, "自營商買賣超股數") or 0) / 1000,
                 "total_net_lots": (col(r, "三大法人買賣超股數") or 0) / 1000,
             })
+        t86_rows.extend(
+            r for r in rows
+            if len(r["code"]) == 4 and r["code"].isdigit()
+            and not r["code"].startswith("00"))
         # 只看一般股票，避免 ETF 避險流量洗版
         stocks = [r for r in rows if len(r["code"]) == 4 and r["code"].isdigit()
                   and not r["code"].startswith("00")]  # 排除 00 開頭 ETF
@@ -220,6 +237,15 @@ def main():
         rows = fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/MI_MARGN")
         m_today = m_prev = s_today = s_prev = 0.0
         for r in rows:
+            code = str(r.get("股票代號", "")).strip()
+            if len(code) == 4 and code.isdigit() and not code.startswith("00"):
+                margin_info[code] = {
+                    "margin_balance_lots": num(r.get("融資今日餘額")),
+                    "margin_change_lots": (num(r.get("融資今日餘額")) or 0)
+                                          - (num(r.get("融資前日餘額")) or 0),
+                    "short_change_lots": (num(r.get("融券今日餘額")) or 0)
+                                         - (num(r.get("融券前日餘額")) or 0),
+                }
             m_today += num(r.get("融資今日餘額")) or 0
             m_prev += num(r.get("融資前日餘額")) or 0
             s_today += num(r.get("融券今日餘額")) or 0
@@ -271,6 +297,171 @@ def main():
         data["breadth_tpex"] = {"up": up, "down": down, "flat": flat}
         data["sources"].append("證券櫃檯買賣中心 OpenAPI：上櫃股票行情")
     run("tpex_mainboard_quotes", f_tpex_quotes)
+
+
+    # --- 法人籌碼排行（上市；買超% / 連買天數 / 多日累計）---
+    def fetch_t86_day(yyyymmdd):
+        """回傳 {code: [外資, 投信, 自營, 合計] 淨買超張數}，休市回 None。"""
+        url = ("https://www.twse.com.tw/rwd/zh/fund/T86?response=json"
+               f"&date={yyyymmdd}&selectType=ALLBUT0999")
+        j = fetch_json(url)
+        if j.get("stat") != "OK" or not j.get("data"):
+            return None
+        idx = {f: i for i, f in enumerate(j.get("fields", []))}
+
+        def c(row, key):
+            return (num(row[idx[key]]) or 0) / 1000 if key in idx else 0
+        out = {}
+        for r in j["data"]:
+            code = r[0].strip()
+            if len(code) == 4 and code.isdigit() and not code.startswith("00"):
+                out[code] = [round(c(r, "外陸資買賣超股數(不含外資自營商)"), 3),
+                             round(c(r, "投信買賣超股數"), 3),
+                             round(c(r, "自營商買賣超股數"), 3),
+                             round(c(r, "三大法人買賣超股數"), 3)]
+        return out
+
+    def fetch_volume_day(yyyymmdd):
+        """MI_INDEX 每日收盤行情 -> {code: 成交量(張)}，休市回 None。"""
+        url = ("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json"
+               f"&date={yyyymmdd}&type=ALLBUT0999")
+        j = fetch_json(url)
+        if j.get("stat") != "OK":
+            return None
+        for t in j.get("tables", []):
+            fields = t.get("fields") or []
+            if "證券代號" in fields and "成交股數" in fields:
+                ci, vi = fields.index("證券代號"), fields.index("成交股數")
+                out = {}
+                for r in t.get("data", []):
+                    code = str(r[ci]).strip()
+                    if len(code) == 4 and code.isdigit() and not code.startswith("00"):
+                        out[code] = round((num(r[vi]) or 0) / 1000, 3)
+                return out or None
+        return None
+
+    def f_chips():
+        if not t86_rows or not stock_info:
+            raise RuntimeError("T86 或個股行情缺失，略過法人籌碼排行")
+        # 讀既有逐日快照（供連買天數/多日累計），同日覆寫
+        snaps = []
+        if os.path.exists(CHIPS_HISTORY):
+            try:
+                with open(CHIPS_HISTORY, encoding="utf-8") as f:
+                    snaps = json.load(f)
+            except Exception:  # noqa: BLE001
+                snaps = []
+        snaps = [x for x in snaps if x.get("date") != data["trade_date"]]
+        # 歷史不足時回補近 20 個交易日（T86 + MI_INDEX，逐日、節流）
+        if len(snaps) < 10:
+            base = datetime.strptime(data["trade_date"], "%Y-%m-%d")
+            have = {x["date"] for x in snaps}
+            attempts = 0
+            for back in range(1, 45):
+                if len(snaps) >= 20 or attempts >= 30:
+                    break
+                day = base - timedelta(days=back)
+                if day.weekday() >= 5:
+                    continue
+                iso = day.strftime("%Y-%m-%d")
+                if iso in have:
+                    continue
+                attempts += 1
+                ymd = day.strftime("%Y%m%d")
+                try:
+                    nets = fetch_t86_day(ymd)
+                    time.sleep(1)
+                    vols = fetch_volume_day(ymd) if nets else None
+                    time.sleep(1)
+                except Exception as e:  # noqa: BLE001
+                    print(f"[warn] chips backfill {iso}: {e}", file=sys.stderr)
+                    continue
+                if nets:
+                    snaps.append({"date": iso, "nets": nets, "vols": vols or {}})
+            if snaps:
+                data["sources"].append(
+                    "臺灣證券交易所：三大法人買賣超日報 (T86) 與每日收盤行情 (MI_INDEX) 歷史回補")
+        # 今日快照
+        today_nets = {r["code"]: [round(r["foreign_net_lots"], 3),
+                                  round(r["trust_net_lots"], 3),
+                                  round(r["dealer_net_lots"], 3),
+                                  round(r["total_net_lots"], 3)] for r in t86_rows}
+        today_vols = {c: round(v["volume_shares"] / 1000, 3)
+                      for c, v in stock_info.items()}
+        snaps.append({"date": data["trade_date"], "nets": today_nets, "vols": today_vols})
+        snaps.sort(key=lambda x: x["date"])
+        snaps = snaps[-60:]
+        with open(CHIPS_HISTORY, "w", encoding="utf-8") as f:
+            json.dump(snaps, f, ensure_ascii=False, separators=(",", ":"))
+
+        cats = ["foreign", "trust", "dealer", "total"]
+        rev = list(reversed(snaps))  # 最新在前
+
+        def streak(code, i):
+            """連買天數（正）/連賣天數（負），自最新一日往回數同號天數。"""
+            sign = 0
+            n = 0
+            for snap in rev:
+                v = (snap["nets"].get(code) or [0, 0, 0, 0])[i]
+                if v == 0:
+                    break
+                s = 1 if v > 0 else -1
+                if sign == 0:
+                    sign = s
+                elif s != sign:
+                    break
+                n += 1
+            return sign * n
+
+        def period(code, i, days):
+            use = rev[:days]
+            if len(use) < days:
+                return None, None
+            net = sum((x["nets"].get(code) or [0, 0, 0, 0])[i] for x in use)
+            vol = sum((x.get("vols") or {}).get(code, 0) for x in use)
+            pct = round(net / vol * 100, 2) if vol > 0 else None
+            return round(net, 1), pct
+
+        rows = []
+        for r in t86_rows:
+            code = r["code"]
+            info = stock_info.get(code)
+            if not info or not info["volume_shares"]:
+                continue
+            vol_lots = info["volume_shares"] / 1000
+            row = {
+                "code": code, "name": r["name"],
+                "close": info["close"], "change_pct": info["change_pct"],
+                "volume_lots": round(vol_lots, 1),
+                "margin_change_lots": (margin_info.get(code) or {}).get("margin_change_lots"),
+                "short_change_lots": (margin_info.get(code) or {}).get("short_change_lots"),
+                "net": {}, "pct": {}, "streak": {},
+                "net5": {}, "pct5": {}, "net20": {}, "pct20": {},
+            }
+            for i, cat in enumerate(cats):
+                net = today_nets[code][i]
+                row["net"][cat] = round(net, 1)
+                row["pct"][cat] = round(net / vol_lots * 100, 2)
+                row["streak"][cat] = streak(code, i)
+                row["net5"][cat], row["pct5"][cat] = period(code, i, 5)
+                row["net20"][cat], row["pct20"][cat] = period(code, i, 20)
+            rows.append(row)
+        chips = {
+            "trade_date": data["trade_date"],
+            "generated_at": datetime.now(TPE).strftime("%Y-%m-%d %H:%M:%S %Z"),
+            "history_days": len(snaps),
+            "definition": ("買超% = 法人淨買超股數 / 成交股數 × 100；外資不含外資自營商；"
+                           "連買天數為自基準日往回連續淨買超天數（負值為連賣）；"
+                           "5日/20日為期間淨買超合計與占期間成交量比。"),
+            "note": ("上市一般股票（不含 ETF 與上櫃）；這是三大法人籌碼排行，"
+                     "不是具名券商分點資料。"),
+            "source": "臺灣證券交易所 T86 三大法人買賣超日報、上市個股日成交資訊、融資融券餘額",
+            "rows": rows,
+        }
+        with open(CHIPS, "w", encoding="utf-8") as f:
+            json.dump(chips, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"chips rows={len(rows)} history_days={len(snaps)}")
+    run("CHIPS_RANK", f_chips)
 
     data["branch_chips"] = {
         "status": "semi_auto",

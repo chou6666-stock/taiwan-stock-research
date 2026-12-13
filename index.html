@@ -97,6 +97,12 @@ select.sort{background:var(--panel);border:1px solid var(--line);color:var(--ink
 .framework{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .framework div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .framework b{display:block;margin-bottom:4px}.framework span{color:var(--muted);font-size:13.5px}
+.rank-table{font-size:14px}
+.rank-table td,.rank-table th{padding:8px 5px}
+.rank-table .stk b{font-size:15px}
+.rank-table .stk .sub{display:block;color:var(--muted);font-size:12.5px}
+.checkline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:700;min-height:42px}
+.checkline input{width:20px;height:20px;accent-color:var(--accent2)}
 .privacy{margin-top:14px;background:rgba(20,184,166,.1);border:1px solid rgba(20,184,166,.35);border-radius:14px;padding:12px 14px;font-size:14px}
 details.card summary{cursor:pointer;font-weight:800;font-size:16px}
 footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);font-size:13.5px}
@@ -116,6 +122,9 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
  .etf-table th:nth-child(n+5),.etf-table td:nth-child(n+5){display:none}
  .etf-table .tag{display:none}
  .etf-table .code{display:block;margin-left:0}
+ .rank-table{font-size:13px}
+ .rank-table td,.rank-table th{padding:7px 3px}
+ .rank-table th:nth-child(5),.rank-table td:nth-child(5){display:none}
 }
 </style>
 </head>
@@ -295,6 +304,36 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <section class="page" id="page-chips">
 <h2>籌碼追蹤</h2>
 <p class="lede">分點行為訊號、三大法人與融資融券，逐日累積成可回測的紀錄。</p>
+<div class="card" id="chips-rank-card">
+<h3 style="font-size:19px">法人籌碼排行</h3>
+<p class="muted" id="rank-meta" style="margin:0 0 12px">載入法人籌碼排行中…</p>
+<div class="controls">
+<div class="seg" role="group" aria-label="買超或賣超">
+<button type="button" data-rank-side="buy" aria-pressed="true">買超排行</button>
+<button type="button" data-rank-side="sell" aria-pressed="false">賣超排行</button>
+</div>
+<select class="sort" id="rank-sort" aria-label="排序方式">
+<option value="pct">依買超%排序</option>
+<option value="net">依買超張數排序</option>
+<option value="streak">依連買天數排序</option>
+</select>
+<label class="checkline"><input type="checkbox" id="rank-minvol" checked>成交量 ≥ 500 張</label>
+</div>
+<div class="toolbar" role="group" aria-label="法人別">
+<button type="button" class="chip" data-rank-cat="total" aria-pressed="true">三大法人</button>
+<button type="button" class="chip" data-rank-cat="foreign" aria-pressed="false">外資</button>
+<button type="button" class="chip" data-rank-cat="trust" aria-pressed="false">投信</button>
+<button type="button" class="chip" data-rank-cat="dealer" aria-pressed="false">自營商</button>
+</div>
+<div class="toolbar" role="group" aria-label="統計期間">
+<button type="button" class="chip" data-rank-period="1" aria-pressed="true">當日</button>
+<button type="button" class="chip" data-rank-period="5" aria-pressed="false">5日</button>
+<button type="button" class="chip" data-rank-period="20" aria-pressed="false">20日</button>
+</div>
+<input class="search" id="rank-search" type="search" placeholder="搜尋代號或名稱，如 2330、台積電" aria-label="搜尋股票">
+<div id="rank-body"></div>
+<p class="muted" id="rank-note" style="margin:10px 0 0"></p>
+</div>
 <div id="chips-auto"></div>
 <div id="chips-static"><div>
   <h2>分點籌碼追蹤：誰在連續買、誰在低買高賣</h2>
@@ -469,6 +508,79 @@ load('data.json').then(function(d){
     +'<div class="card"><h3>融資融券（上市）</h3><p class="num" style="margin:0">融資餘額 '+fmt(m.margin_balance_lots)+' 張（單日 <span class="'+cls(m.margin_change_lots)+'">'+signed(m.margin_change_lots)+'</span>）・融券餘額 '+fmt(m.short_balance_lots)+' 張（單日 <span class="'+cls(m.short_change_lots)+'">'+signed(m.short_change_lots)+'</span>）</p>'
     +'<p class="muted" style="margin:8px 0 0">'+esc((d.branch_chips||{}).note||'')+'</p></div>';
 }).catch(function(e){fail(document.getElementById('ov-body'),e.message)});
+
+
+/* ---------- 法人籌碼排行 ---------- */
+(function(){
+  var state={side:'buy',cat:'total',period:'1',sort:'pct',minvol:true,q:''};
+  var data=null;
+  var catName={total:'三大法人',foreign:'外資',trust:'投信',dealer:'自營商'};
+  function fields(){return state.period==='1'?['net','pct']:(state.period==='5'?['net5','pct5']:['net20','pct20'])}
+  function render(){
+    var body=document.getElementById('rank-body');
+    if(!data||!body)return;
+    var f=fields(),netKey=f[0],pctKey=f[1];
+    var rows=data.rows.filter(function(r){
+      var net=r[netKey][state.cat];
+      if(net==null)return false;
+      if(state.side==='buy'&&net<=0)return false;
+      if(state.side==='sell'&&net>=0)return false;
+      if(state.minvol&&r.volume_lots<500)return false;
+      if(state.q&&r.code.indexOf(state.q)<0&&r.name.indexOf(state.q)<0)return false;
+      return true;
+    });
+    rows.sort(function(a,b){
+      var va,vb;
+      if(state.sort==='pct'){va=a[pctKey][state.cat];vb=b[pctKey][state.cat]}
+      else if(state.sort==='streak'){va=a.streak[state.cat];vb=b.streak[state.cat]}
+      else{va=a[netKey][state.cat];vb=b[netKey][state.cat]}
+      va=(va==null?-Infinity:va);vb=(vb==null?-Infinity:vb);
+      return state.side==='buy'?vb-va:va-vb;
+    });
+    var sideWord=state.side==='buy'?'買超':'賣超';
+    var perWord=state.period==='1'?'當日':state.period+'日累計';
+    if(!rows.length){body.innerHTML='<p class="muted">沒有符合條件的股票，試著放寬成交量或清除搜尋。</p>';return}
+    var h='<div class="tablewrap"><table class="rank-table"><thead><tr><th>股票</th><th>'+perWord+sideWord+'(張)</th><th>'+sideWord+'%</th><th>連'+(state.side==='buy'?'買':'賣')+'</th><th>融資增減(張)</th></tr></thead><tbody>';
+    rows.slice(0,50).forEach(function(r,i){
+      var net=r[netKey][state.cat],pc=r[pctKey][state.cat],st=r.streak[state.cat];
+      var stTxt=st>0?('連買 '+st+(st>=data.history_days?'+':'')+' 日'):(st<0?('連賣 '+(-st)+((-st)>=data.history_days?'+':'')+' 日'):'—');
+      h+='<tr><td class="stk"><b>'+(i+1)+'. '+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span>'
+        +'<span class="sub num">'+fmt(r.close,2)+' <span class="'+cls(r.change_pct)+'">'+pct(r.change_pct)+'</span>・量 '+fmt(r.volume_lots)+' 張</span></td>'
+        +'<td class="num '+cls(net)+'"><b>'+signed(net)+'</b></td>'
+        +'<td class="num '+cls(pc)+'"><b>'+(pc==null?'—':signed(pc,2)+'%')+'</b></td>'
+        +'<td class="num"><span class="pill '+(st>0?'u':(st<0?'d':''))+'">'+stTxt+'</span></td>'
+        +'<td class="num '+cls(r.margin_change_lots)+'">'+signed(r.margin_change_lots)+'</td></tr>';
+    });
+    h+='</tbody></table></div><p class="muted" style="margin:8px 0 0">顯示前 '+Math.min(50,rows.length)+' 名，共 '+fmt(rows.length)+' 檔符合（'+esc(catName[state.cat])+'・'+perWord+sideWord+(state.minvol?'・成交量 ≥ 500 張':'')+'）。</p>';
+    body.innerHTML=h;
+  }
+  function bind(attr,key){
+    document.querySelectorAll('['+attr+']').forEach(function(el){
+      el.addEventListener('click',function(){
+        document.querySelectorAll('['+attr+']').forEach(function(x){x.setAttribute('aria-pressed','false')});
+        el.setAttribute('aria-pressed','true');
+        state[key]=el.getAttribute(attr);
+        render();
+      });
+    });
+  }
+  bind('data-rank-side','side');bind('data-rank-cat','cat');bind('data-rank-period','period');
+  var sortEl=document.getElementById('rank-sort');
+  if(sortEl)sortEl.addEventListener('change',function(){state.sort=sortEl.value;render()});
+  var mv=document.getElementById('rank-minvol');
+  if(mv)mv.addEventListener('change',function(){state.minvol=mv.checked;render()});
+  var q=document.getElementById('rank-search');
+  if(q)q.addEventListener('input',function(){state.q=q.value.trim();render()});
+  load('chips.json').then(function(d){
+    data=d;
+    document.getElementById('rank-meta').textContent='資料基準日 '+d.trade_date+'・上市一般股票 '+fmt(d.rows.length)+' 檔・連買天數依近 '+d.history_days+' 個交易日累積計算';
+    document.getElementById('rank-note').textContent=d.definition+' '+d.note+' 來源：'+d.source+'。';
+    render();
+  }).catch(function(e){
+    document.getElementById('rank-meta').textContent='';
+    fail(document.getElementById('rank-body'),e.message);
+  });
+})();
 
 /* ---------- ETF 卡片與總覽 ---------- */
 var etfData=null,a81Data=null;

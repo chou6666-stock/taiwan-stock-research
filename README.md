@@ -1,4 +1,4 @@
-# 台股股市研究（自動盤後資料版）
+# 可達鴨的股市分析研究（自動盤後資料版）
 
 公開網站：https://chou6666-stock.github.io/taiwan-stock-research/
 

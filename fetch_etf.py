@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""ETF 專欄自動抓資料 -> etf.json / etf_00981a.json / etf_compare.json
+"""ETF 專欄自動抓資料 -> etf.json / etf_00981a.json / etf_compare.json /
+constituents.json（0050、0056 成分股）
 
 只用 Python 標準函式庫。盤後由 GitHub Actions 執行，也可本機手動執行：
     python3 fetch_etf.py
@@ -22,6 +23,10 @@
   未含配息還原（圖表與統計皆註明）。
 - 00679B 歷史：櫃買 tradingStock 逐月日資料（2017-01 上市起），
   原始價未含配息還原（季配息，除息跳空會低估含息報酬）。
+- 0050/0056 成分股：元大投信官網每日持股比重頁
+  （yuantaetfs.com/product/detail/<代號>/ratio），解析頁面內嵌的
+  Nuxt payload 取得全部成分股代號/名稱/權重/股數，換股自動反映；
+  抓取或解析失敗時保留舊 constituents.json，不覆寫。
 """
 import csv
 import io
@@ -303,6 +308,160 @@ def build_00981a(errors):
                  "為主並以每單位持股正規化，排除申贖造成的同比例增減與"
                  "1 張以下殘股，屬持股變化推估，非基金實際成交紀錄。"
                  "期貨部位不在股票持股明細內。"),
+    }
+
+
+
+# ---------------------------------------------------------------- 0050/0056 成分股
+CONSTITUENT_ETFS = [("0050", "元大台灣50"), ("0056", "元大高股息")]
+
+
+def _nuxt_vars(html):
+    """解析 Nuxt SSR payload 的變數對照表。
+
+    window.__NUXT__=(function(a,b,...){...})(值1,值2,...)，
+    回傳 {參數名: 值}。值只處理字串/數字/布林/null/Array(n)/{}/[]，
+    解析不完整時回傳已解析的部分（呼叫端會驗證成分股欄位型別）。
+    """
+    i = html.find("window.__NUXT__=(function(")
+    if i < 0:
+        return {}
+    start = i + len("window.__NUXT__=(function(")
+    m = re.search(r"\)\{", html[start:start + 5000])
+    if not m:
+        return {}
+    params = html[start:start + m.start()].split(",")
+    j = html.find("</script>", i)
+    script = html[i:j] if j > i else html[i:]
+    k = script.rfind("}(")
+    if k < 0:
+        return {}
+    args_str = script[k + 2:]
+    if args_str.endswith("));"):
+        args_str = args_str[:-3]
+    args, pos, n = [], 0, len(args_str)
+    while pos < n:
+        while pos < n and args_str[pos] in " \t\r\n,":
+            pos += 1
+        if pos >= n:
+            break
+        c = args_str[pos]
+        if c == '"':
+            e = pos + 1
+            while e < n:
+                if args_str[e] == "\\":
+                    e += 2
+                    continue
+                if args_str[e] == '"':
+                    break
+                e += 1
+            token = args_str[pos:e + 1]
+            try:
+                args.append(json.loads(token))
+            except Exception:  # noqa: BLE001
+                args.append(token[1:-1])
+            pos = e + 1
+        elif args_str.startswith("Array(", pos):
+            mm = re.match(r"Array\((\d+)\)", args_str[pos:])
+            if not mm:
+                break
+            args.append([None] * int(mm.group(1)))
+            pos += len(mm.group(0))
+        elif args_str.startswith("{}", pos):
+            args.append({})
+            pos += 2
+        elif args_str.startswith("[]", pos):
+            args.append([])
+            pos += 2
+        elif args_str.startswith("void 0", pos):
+            args.append(None)
+            pos += 6
+        elif args_str.startswith("true", pos):
+            args.append(True)
+            pos += 4
+        elif args_str.startswith("false", pos):
+            args.append(False)
+            pos += 5
+        elif args_str.startswith("null", pos):
+            args.append(None)
+            pos += 4
+        else:
+            mm = re.match(r"-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?",
+                          args_str[pos:])
+            if not mm:
+                break
+            v = mm.group(0)
+            args.append(float(v) if ("." in v or "e" in v.lower()) else int(v))
+            pos += len(v)
+    return dict(zip(params, args))
+
+
+def fetch_yuanta_holdings(code):
+    """抓元大官網單檔 ETF 每日持股比重，回傳正規化 dict 或 None。"""
+    url = f"https://www.yuantaetfs.com/product/detail/{code}/ratio"
+    html = fetch(url, retries=1, timeout=40).decode("utf-8", "ignore")
+    dm = re.search(r"交易日期:\s*(?:<br[^>]*>)?\s*(\d{4})/(\d{2})/(\d{2})", html)
+    trade_date = f"{dm.group(1)}-{dm.group(2)}-{dm.group(3)}" if dm else None
+    nav_m = re.search(r"基金每單位淨值.*?NTD \$([\d,]+(?:\.\d+)?)", html, re.S)
+    asset_m = re.search(r"基金資產總淨值.*?NTD \$([\d,]+(?:\.\d+)?)", html, re.S)
+    variables = _nuxt_vars(html)
+    j = html.find("StockWeights:[")
+    if j < 0:
+        return None
+    seg = html[j:j + 12000]
+    entries = re.findall(
+        r"\{code:([A-Za-z_$][\w$]*),ym:[^,]+,name:([A-Za-z_$][\w$]*),"
+        r"ename:[^,]+,weights:([A-Za-z_$][\w$]*|[\d.]+),qty:(\d+)\}", seg)
+
+    def resolve(v):
+        if re.match(r"^[A-Za-z_$]", v):
+            return variables.get(v)
+        return float(v)
+
+    holdings = []
+    for code_v, name_v, weight_v, qty in entries:
+        c, name, weight = resolve(code_v), resolve(name_v), resolve(weight_v)
+        if not (isinstance(c, str) and isinstance(name, str)
+                and isinstance(weight, (int, float))):
+            return None
+        holdings.append({"code": c, "name": name,
+                         "weight": round(float(weight), 2),
+                         "shares": int(qty)})
+    holdings.sort(key=lambda h: h["weight"], reverse=True)
+    if len(holdings) < 10 or not trade_date:
+        return None
+    return {
+        "code": code, "date": trade_date,
+        "nav": num(nav_m.group(1)) if nav_m else None,
+        "total_asset": num(asset_m.group(1)) if asset_m else None,
+        "holdings_count": len(holdings),
+        "top10_weight_sum": round(sum(h["weight"] for h in holdings[:10]), 2),
+        "holdings": holdings,
+    }
+
+
+def build_constituents(errors):
+    """0050/0056 成分股 -> constituents.json；任一檔失敗保留舊檔不覆寫。"""
+    etfs = []
+    for code, name in CONSTITUENT_ETFS:
+        try:
+            item = fetch_yuanta_holdings(code)
+        except Exception as e:  # noqa: BLE001
+            item = None
+            errors.append(f"{code} 成分股抓取失敗: {e}")
+        if not item:
+            errors.append(f"{code} 成分股解析失敗，保留舊 constituents.json")
+            return None
+        item["name"] = name
+        etfs.append(item)
+        time.sleep(THROTTLE)
+    return {
+        "generated_at": datetime.now(TPE).strftime("%Y-%m-%d %H:%M:%S %Z"),
+        "source": "元大投信官網每日持股比重（yuantaetfs.com）",
+        "note": ("成分股與權重為元大投信每日揭露，換股生效後自動反映；"
+                 "法人籌碼另見 chips.json（證交所三大法人），"
+                 "不是具名券商分點資料。"),
+        "etfs": etfs,
     }
 
 
@@ -599,6 +758,14 @@ def main():
         save_json("etf_00981a.json", detail)
         print(f"00981A date={detail['date']} holdings={detail['holdings_count']} "
               f"nav={detail['nav']} history_days={detail['history_days']}")
+
+    constituents = build_constituents(errors)
+    if constituents:
+        save_json("constituents.json", constituents)
+        for e in constituents["etfs"]:
+            print(f"{e['code']} constituents date={e['date']} "
+                  f"holdings={e['holdings_count']} "
+                  f"top10_weight={e['top10_weight_sum']}%")
 
     cache = update_history_cache(config, errors)
     compare = build_compare(config, cache)

@@ -6,7 +6,7 @@
 <title>可達鴨的股市分析研究</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
-<meta name="description" content="台股盤後數據、ETF 專欄、00981A 每日動向、0050 與 0056 前十大成分股籌碼、0050 與美債20年比較、分點籌碼追蹤。官方公開資料盤後自動更新。">
+<meta name="description" content="台股盤後數據、ETF 專欄、00981A 每日動向、0050 與 0056 成分股籌碼、0050 與美債20年比較、分點籌碼追蹤。官方公開資料盤後自動更新。">
 <style>
 :root{--bg:#081120;--bg2:#0b1830;--panel:#101f3a;--panel2:#16294a;--line:#22365c;--ink:#eef3fb;--muted:#93a5c4;--accent:#14b8a6;--accent2:#0d9488;--up:#f6465d;--down:#2ebd85;--gold:#f0b90b;--radius:18px}
 *{box-sizing:border-box}
@@ -306,13 +306,17 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </section>
 
 <section class="page" id="page-top10">
-<h2>0050・0056 前十大成分股籌碼</h2>
+<h2>0050・0056 成分股籌碼</h2>
 <p class="lede" id="top-meta">載入成分股與法人籌碼中…</p>
 <div class="controls">
 <div class="seg" role="group" aria-label="選擇 ETF">
-<button type="button" data-top-etf="0050" aria-pressed="true">0050 前10</button>
-<button type="button" data-top-etf="0056" aria-pressed="false">0056 前10</button>
+<button type="button" data-top-etf="0050" aria-pressed="true">0050</button>
+<button type="button" data-top-etf="0056" aria-pressed="false">0056</button>
 <button type="button" data-top-etf="both" aria-pressed="false">合併去重</button>
+</div>
+<div class="seg" role="group" aria-label="顯示範圍">
+<button type="button" data-top-range="10" aria-pressed="false">前10大</button>
+<button type="button" data-top-range="all" aria-pressed="true">全部50檔</button>
 </div>
 </div>
 <div class="toolbar" role="group" aria-label="法人別">
@@ -326,6 +330,16 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <button type="button" class="chip" data-top-period="5" aria-pressed="false">5日</button>
 <button type="button" class="chip" data-top-period="20" aria-pressed="false">20日</button>
 </div>
+<div class="controls">
+<input class="search" id="top-search" type="search" placeholder="搜尋代號或名稱，如 2330、台積電" aria-label="搜尋成分股" style="flex:1;min-width:200px;margin:0">
+<select class="sort" id="top-sort" aria-label="排序方式">
+<option value="weight">依權重排序</option>
+<option value="pct-desc">依買超%高到低</option>
+<option value="pct-asc">依買超%低到高</option>
+<option value="streak">依連買天數排序</option>
+<option value="change">依漲跌幅排序</option>
+</select>
+</div>
 <div id="top-body"></div>
 <div class="card">
 <h3>怎麼看這一頁</h3>
@@ -333,7 +347,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <li><b>成分股與權重</b>來自元大投信官網每日揭露，盤後自動更新；ETF 換股生效後，名單與權重會自動跟著換，不用手改。</li>
 <li><b>買超%＝法人淨買超股數 ÷ 成交股數</b>，用比例看才不會被台積電這種大成交量股票的張數誤導；連買／連賣天數依近 60 個交易日累積計算。</li>
 <li><b>這是三大法人籌碼，不是具名券商分點。</b>想查單一檔的分點買賣，點該列的「分點查詢」到證交所官網，輸入代號並完成驗證碼即可（一次一檔、僅當日）。</li>
-<li>權重加權數字是把前十大當成一個小組合的近似值，方便一眼看「這檔 ETF 的核心持股今天被法人買還是賣」。</li>
+<li>權重加權數字是把所選範圍（前10大或全部50檔）當成一個小組合的近似值，方便一眼看「這檔 ETF 的持股今天整體被法人買還是賣」。搜尋只過濾表格列，上方統計仍以所選範圍全部計算。</li>
 </ul>
 <p class="muted" style="margin:10px 0 0">來源：<a href="https://www.yuantaetfs.com/product/detail/0050/ratio" target="_blank" rel="noopener">元大投信 0050 持股比重</a>・<a href="https://www.yuantaetfs.com/product/detail/0056/ratio" target="_blank" rel="noopener">元大投信 0056 持股比重</a>・<a href="https://bsr.twse.com.tw/bshtm/" target="_blank" rel="noopener">證交所券商買賣日報表查詢</a>。僅供研究參考，非投資建議。</p>
 </div>
@@ -628,19 +642,20 @@ load('data.json').then(function(d){
 })();
 
 
-/* ---------- 0050/0056 前十大成分股籌碼 ---------- */
+/* ---------- 0050/0056 成分股籌碼 ---------- */
 (function(){
-  var state={etf:'0050',cat:'total',period:'1'};
+  var state={etf:'0050',range:'all',cat:'total',period:'1',sort:'weight',q:''};
   var cons=null,chips=null;
   var catName={total:'三大法人',foreign:'外資',trust:'投信',dealer:'自營商'};
   function fields(){return state.period==='1'?['net','pct']:(state.period==='5'?['net5','pct5']:['net20','pct20'])}
-  function topMap(code){
+  function topMap(code,limit){
     var e=cons.etfs.filter(function(x){return x.code===code})[0];
-    var m={};(e?e.holdings.slice(0,10):[]).forEach(function(h,i){m[h.code]={rank:i+1,weight:h.weight,name:h.name}});
+    var m={};(e?e.holdings.slice(0,limit):[]).forEach(function(h,i){m[h.code]={rank:i+1,weight:h.weight,name:h.name}});
     return {etf:e,map:m};
   }
   function buildList(){
-    var a=topMap('0050'),b=topMap('0056'),list=[];
+    var limit=state.range==='all'?50:10;
+    var a=topMap('0050',limit),b=topMap('0056',limit),list=[];
     if(state.etf==='both'){
       var seen={};
       [a,b].forEach(function(src,idx){
@@ -651,8 +666,9 @@ load('data.json').then(function(d){
       });
       list.forEach(function(r){r.weight=(r.w50||0)+(r.w56||0)});
       list.sort(function(x,y){return y.weight-x.weight});
+      list.forEach(function(r,i){r.rank=i+1});
     }else{
-      var cur=state.etf==='0050'?a:b,other=state.etf==='0050'?b:a;
+      var cur=state.etf==='0050'?a:b,other=topMap(state.etf==='0050'?'0056':'0050',50);
       Object.keys(cur.map).forEach(function(code){
         list.push({code:code,name:cur.map[code].name,rank:cur.map[code].rank,
           weight:cur.map[code].weight,otherWeight:other.map[code]?other.map[code].weight:null});
@@ -675,27 +691,42 @@ load('data.json').then(function(d){
       var pc=c[pctKey][state.cat];if(pc!=null)wPct+=r.weight*pc;
       if(c[netKey][state.cat]>0)buyCount++;
     });
-    var title=state.etf==='both'?'0050＋0056 合併去重':state.etf+' 前十大';
+    var rangeWord=state.range==='all'?'全部50檔':'前10大';
+    var title=state.etf==='both'?('0050＋0056 合併去重（各'+rangeWord+'）'):(state.etf+' '+rangeWord);
     var overlap=list.filter(function(r){return state.etf==='both'?(r.w50!=null&&r.w56!=null):r.otherWeight!=null}).length;
     var h='<div class="kpis">'
-      +'<div class="kpi"><div class="label">'+esc(title)+'</div><div class="value num">'+list.length+' 檔</div><div class="note num">'+(state.etf==='both'?'兩檔重疊 '+overlap+' 檔':'前10權重合計 '+fmt(wSum,2)+'%・與另一檔重疊 '+overlap+' 檔')+'</div></div>'
+      +'<div class="kpi"><div class="label">'+esc(title)+'</div><div class="value num">'+list.length+' 檔</div><div class="note num">'+(state.etf==='both'?'兩檔重疊 '+overlap+' 檔':rangeWord+'權重合計 '+fmt(wSum,2)+'%・與另一檔重疊 '+overlap+' 檔')+'</div></div>'
       +'<div class="kpi"><div class="label">'+esc(catName[state.cat])+'買超家數（'+perWord+'）</div><div class="value num"><span class="up">'+buyCount+'</span> / '+valid+'</div><div class="note">其餘為賣超或持平</div></div>'
-      +'<div class="kpi"><div class="label">權重加權漲跌幅</div><div class="value num '+cls(wChg)+'">'+pct(wSum?wChg/wSum:0)+'</div><div class="note">以前十大權重加權（當日）</div></div>'
+      +'<div class="kpi"><div class="label">權重加權漲跌幅</div><div class="value num '+cls(wChg)+'">'+pct(wSum?wChg/wSum:0)+'</div><div class="note">以所選範圍權重加權（當日）</div></div>'
       +'<div class="kpi"><div class="label">權重加權買超%</div><div class="value num '+cls(wPct)+'">'+signed(wSum?wPct/wSum:0,2)+'%</div><div class="note">'+esc(catName[state.cat])+'・'+perWord+'，權重加權</div></div></div>';
     h+='<div class="card"><h3>'+esc(title)+'・'+esc(catName[state.cat])+'籌碼（'+perWord+'）</h3>'
       +'<div class="tablewrap"><table class="top-table"><thead><tr><th>成分股</th><th>權重</th><th>買賣超(張)</th><th>買超%</th><th>連買/連賣</th><th>融資增減(張)</th></tr></thead><tbody>';
-    list.forEach(function(r,i){
+    var rows=list.filter(function(r){return !state.q||r.code.indexOf(state.q)>-1||r.name.indexOf(state.q)>-1});
+    rows.sort(function(x,y){
+      var cx=x.chip,cy=y.chip;
+      function val(r,c){
+        if(!c)return -Infinity;
+        if(state.sort==='pct-desc'||state.sort==='pct-asc'){var v=c[pctKey][state.cat];return v==null?-Infinity:v}
+        if(state.sort==='streak')return c.streak[state.cat];
+        if(state.sort==='change')return c.change_pct==null?-Infinity:c.change_pct;
+        return r.weight;
+      }
+      var vx=val(x,cx),vy=val(y,cy);
+      return state.sort==='pct-asc'?vx-vy:vy-vx;
+    });
+    if(!rows.length)h+='<p class="muted">找不到符合搜尋的成分股，換個關鍵字試試。</p>';
+    rows.forEach(function(r,i){
       var c=r.chip;
       var weightTxt=state.etf==='both'
         ?('0050 '+(r.w50==null?'—':fmt(r.w50,2)+'%')+'<br>0056 '+(r.w56==null?'—':fmt(r.w56,2)+'%'))
         :('<b>'+fmt(r.weight,2)+'%</b>'+(r.otherWeight!=null?'<span class="tag hot">兩檔都有</span>':''));
       if(!c){
-        h+='<tr><td class="stk"><b>'+(state.etf==='both'?(i+1):r.rank)+'. '+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td><td class="num">'+weightTxt+'</td><td colspan="4" class="muted">法人資料缺漏</td></tr>';
+        h+='<tr><td class="stk"><b>'+r.rank+'. '+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td><td class="num">'+weightTxt+'</td><td colspan="4" class="muted">法人資料缺漏</td></tr>';
         return;
       }
       var net=c[netKey][state.cat],pc=c[pctKey][state.cat],st=c.streak[state.cat];
       var stTxt=st>0?('連買 '+st+(st>=chips.history_days?'+':'')+' 日'):(st<0?('連賣 '+(-st)+((-st)>=chips.history_days?'+':'')+' 日'):'—');
-      h+='<tr><td class="stk"><b>'+(state.etf==='both'?(i+1):r.rank)+'. '+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span>'
+      h+='<tr><td class="stk"><b>'+r.rank+'. '+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span>'
         +'<span class="sub num">'+fmt(c.close,2)+' <span class="'+cls(c.change_pct)+'">'+pct(c.change_pct)+'</span>・量 '+fmt(c.volume_lots)+' 張</span>'
         +'<a class="branch-link" href="https://bsr.twse.com.tw/bshtm/" target="_blank" rel="noopener">分點查詢 ↗</a></td>'
         +'<td class="num">'+weightTxt+'</td>'
@@ -705,7 +736,7 @@ load('data.json').then(function(d){
         +'<td class="num '+cls(c.margin_change_lots)+'">'+signed(c.margin_change_lots)+'</td></tr>';
     });
     h+='</tbody></table></div>'
-      +'<p class="muted" style="margin:10px 0 0">買超%＝法人淨買超股數÷成交股數；連買/連賣依近 '+chips.history_days+' 個交易日累積。這是三大法人籌碼，不是具名券商分點；分點明細請點「分點查詢」到證交所官網逐檔查（需驗證碼、僅當日）。</p></div>';
+      +'<p class="muted" style="margin:10px 0 0">顯示 '+rows.length+' / '+list.length+' 檔（編號為權重排名）。買超%＝法人淨買超股數÷成交股數；連買/連賣依近 '+chips.history_days+' 個交易日累積。這是三大法人籌碼，不是具名券商分點；分點明細請點「分點查詢」到證交所官網逐檔查（需驗證碼、僅當日）。</p></div>';
     body.innerHTML=h;
   }
   function bind(attr,key){
@@ -718,7 +749,11 @@ load('data.json').then(function(d){
       });
     });
   }
-  bind('data-top-etf','etf');bind('data-top-cat','cat');bind('data-top-period','period');
+  bind('data-top-etf','etf');bind('data-top-range','range');bind('data-top-cat','cat');bind('data-top-period','period');
+  var topSort=document.getElementById('top-sort');
+  if(topSort)topSort.addEventListener('change',function(){state.sort=topSort.value;render()});
+  var topSearch=document.getElementById('top-search');
+  if(topSearch)topSearch.addEventListener('input',function(){state.q=topSearch.value.trim();render()});
   Promise.all([load('constituents.json'),load('chips.json')]).then(function(res){
     cons=res[0];chips=res[1];
     var dates=cons.etfs.map(function(e){return e.code+' '+e.date}).join('・');

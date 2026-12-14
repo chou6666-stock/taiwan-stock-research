@@ -114,7 +114,7 @@ select.sort{background:var(--panel);border:1px solid var(--line);color:var(--ink
 details.card summary{cursor:pointer;font-weight:800;font-size:16px}
 footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);font-size:13.5px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#081120;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(8,1fr)}
+.bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(9,1fr)}
 .bottomnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700;min-height:58px;justify-content:center}
 .bottomnav a svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bottomnav a.active{color:var(--accent)}
@@ -504,6 +504,29 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <p class="muted" style="margin:0">分點明細為證交所／櫃買中心買賣日報表之授權資料，MoneyDJ 使用條款禁止自動化擷取與再散布，因此本頁不複製其數據，改以預設天數的直達連結呈現；點開即可看到該分點近 20／60 日買超與賣超排行。判讀結果（截圖分析）屬個人研究紀錄，不公開於本頁。僅供研究參考，非投資建議。</p>
 </div>
 </section>
+
+<section class="page" id="page-tech">
+<h2>個股技術分析</h2>
+<p class="lede">輸入台股代號看 K 線走勢，預設載入布林通道與成交量（Vol），可切換日K／週K／月K／60分／120分／240分。圖表由 TradingView 提供，盤中即時資料以交易所為準。</p>
+<div class="card">
+<p style="margin:0 0 10px">
+<input id="tech-code" inputmode="numeric" placeholder="輸入代號，如 2330" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;width:150px">
+<button id="tech-go" style="padding:9px 16px;border-radius:10px;border:0;background:var(--accent);color:#081120;font-weight:700;font-size:15px">查詢</button>
+</p>
+<p style="margin:0" id="tech-quick"></p>
+<p style="margin:10px 0 0" id="tech-intervals"></p>
+</div>
+<div class="card" style="padding:6px"><div id="tv-chart" style="height:560px"></div></div>
+<div class="card">
+<h3>判讀提醒</h3>
+<ul style="margin:0;padding-left:20px">
+<li><b>布林通道</b>：股價貼上軌且通道開口放大＝強勢延伸；貼下軌且量縮＝弱勢整理。通道收窄（擠壓）後常出現方向突破，配合量能確認。</li>
+<li><b>Vol 成交量</b>：突破帶量、回檔量縮是健康型態；高檔爆量長黑或量價背離要小心主力出貨。</li>
+<li><b>多週期對照</b>：先看月K／週K定方向，再用日K找進出點，60／120／240 分K看盤中節奏；大週期趨勢與小週期訊號同向時勝率較高。</li>
+<li>技術指標是輔助工具，搭配籌碼分頁的法人買賣超與高手分點一起看，訊號更完整。僅供研究參考，非投資建議。</li>
+</ul>
+</div>
+</section>
 </main>
 <footer>
 <p><b>資料來源</b>：臺灣證券交易所、證券櫃檯買賣中心官方公開資料；00981A 持股為統一投信每日揭露之投資組合；0050／0056 成分股為元大投信每日揭露之持股比重。歷史分析存檔來源見盤後總覽頁。</p>
@@ -517,8 +540,10 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/top10" data-route="top10"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>成分股</a>
 <a href="#/compare" data-route="compare"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 4"/><path d="M3 21h18"/></svg>股債比較</a>
 <a href="#/chips" data-route="chips"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>籌碼</a>
+<a href="#/tech" data-route="tech"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg>技術</a>
 <a href="#/masters" data-route="masters"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>高手分點</a>
 </div></nav>
+<script src="https://s3.tradingview.com/tv.js"></script>
 <script>
 (function(){
 "use strict";
@@ -539,8 +564,43 @@ fetch('https://chou6666-stock.goatcounter.com/counter/TOTAL.json').then(function
   if(!isNaN(n)){document.getElementById('views-n').textContent=n.toLocaleString('zh-TW');document.getElementById('views').hidden=false;}
 }).catch(function(){});
 
+
+/* ---------- 個股技術分析 (TradingView) ---------- */
+var techState={code:'2330',interval:'D'};
+var techIntervals=[['60','60分K'],['120','120分K'],['240','240分K'],['D','日K'],['W','週K'],['M','月K']];
+var techQuick=['2330 台積電','2317 鴻海','2454 聯發科','0050','00981A','1210 大成','6213 聯茂','2474 可成'];
+function techButtons(){
+  document.getElementById('tech-intervals').innerHTML=techIntervals.map(function(it){
+    return '<button data-iv="'+it[0]+'" style="margin:0 6px 6px 0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-weight:700;'+(techState.interval===it[0]?'background:var(--accent);color:#081120':'background:transparent;color:var(--text)')+'">'+it[1]+'</button>';
+  }).join('');
+  document.getElementById('tech-quick').innerHTML=techQuick.map(function(q){
+    var c=q.split(' ')[0];
+    return '<button data-code="'+c+'" style="margin:0 6px 6px 0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)">'+q+'</button>';
+  }).join('');
+  document.querySelectorAll('#tech-intervals button').forEach(function(b){b.addEventListener('click',function(){techState.interval=b.getAttribute('data-iv');techButtons();techLoad();});});
+  document.querySelectorAll('#tech-quick button').forEach(function(b){b.addEventListener('click',function(){techState.code=b.getAttribute('data-code');document.getElementById('tech-code').value=techState.code;techLoad();});});
+}
+function techLoad(){
+  var el=document.getElementById('tv-chart'); el.innerHTML='';
+  if(typeof TradingView==='undefined'){el.innerHTML='<div class="notice">圖表載入中，請稍候…</div>';setTimeout(techLoad,800);return;}
+  new TradingView.widget({
+    container_id:'tv-chart',autosize:true,
+    symbol:'TWSE:'+techState.code,interval:techState.interval,
+    timezone:'Asia/Taipei',theme:'dark',style:'1',locale:'zh_TW',
+    toolbar_bg:'#081120',enable_publishing:false,allow_symbol_change:true,
+    studies:['BB@tv-basicstudies','Volume@tv-basicstudies'],
+    hide_side_toolbar:false,details:false,hotlist:false,calendar:false
+  });
+}
+document.getElementById('tech-go').addEventListener('click',function(){
+  var v=document.getElementById('tech-code').value.trim().toUpperCase();
+  if(v){techState.code=v;techLoad();}
+});
+document.getElementById('tech-code').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('tech-go').click();});
+techButtons(); techLoad();
+
 /* ---------- 路由 ---------- */
-var routes=['overview','active','etf','00981a','top10','compare','chips','masters'];
+var routes=['overview','active','etf','00981a','top10','compare','chips','masters','tech'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');

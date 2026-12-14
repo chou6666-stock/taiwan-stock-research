@@ -507,7 +507,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 
 <section class="page" id="page-tech">
 <h2>個股技術分析</h2>
-<p class="lede">輸入台股代號看 K 線走勢，預設載入布林通道與成交量（Vol），可切換日K／週K／月K／60分／120分／240分。圖表由 TradingView 提供，盤中即時資料以交易所為準。</p>
+<p class="lede">輸入台股代號看 K 線走勢，預設載入布林通道與成交量（Vol），可切換日K／週K／月K與近60／120／240根。資料來源：臺灣證券交易所官方日成交資訊，布林通道（20日、±2σ）與成交量由本站計算。</p>
 <div class="card">
 <p style="margin:0 0 10px">
 <input id="tech-code" inputmode="numeric" placeholder="輸入代號，如 2330" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;width:150px">
@@ -516,7 +516,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <p style="margin:0" id="tech-quick"></p>
 <p style="margin:10px 0 0" id="tech-intervals"></p>
 </div>
-<div class="card" style="padding:6px"><div id="tv-chart" style="height:560px"></div></div>
+<div class="card" style="padding:6px"><div id="tech-info" class="muted" style="padding:6px 8px"></div><canvas id="tech-canvas" style="width:100%;height:520px;display:block"></canvas></div>
 <div class="card">
 <h3>判讀提醒</h3>
 <ul style="margin:0;padding-left:20px">
@@ -543,7 +543,6 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/tech" data-route="tech"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg>技術</a>
 <a href="#/masters" data-route="masters"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>高手分點</a>
 </div></nav>
-<script src="https://s3.tradingview.com/tv.js"></script>
 <script>
 (function(){
 "use strict";
@@ -565,32 +564,118 @@ fetch('https://chou6666-stock.goatcounter.com/counter/TOTAL.json').then(function
 }).catch(function(){});
 
 
-/* ---------- 個股技術分析 (TradingView) ---------- */
-var techState={code:'2330',interval:'D'};
-var techIntervals=[['60','60分K'],['120','120分K'],['240','240分K'],['D','日K'],['W','週K'],['M','月K']];
+/* ---------- 個股技術分析（證交所官方日K自繪） ---------- */
+var techState={code:'2330',interval:'D',range:120};
+var techIntervals=[['D','日K'],['W','週K'],['M','月K']];
+var techRanges=[[60,'近60根'],[120,'近120根'],[240,'近240根']];
 var techQuick=['2330 台積電','2317 鴻海','2454 聯發科','0050','00981A','1210 大成','6213 聯茂','2474 可成'];
+var techCache={};
 function techButtons(){
-  document.getElementById('tech-intervals').innerHTML=techIntervals.map(function(it){
-    return '<button data-iv="'+it[0]+'" style="margin:0 6px 6px 0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-weight:700;'+(techState.interval===it[0]?'background:var(--accent);color:#081120':'background:transparent;color:var(--text)')+'">'+it[1]+'</button>';
-  }).join('');
+  document.getElementById('tech-intervals').innerHTML=
+    techIntervals.map(function(it){return '<button data-iv="'+it[0]+'" style="margin:0 6px 6px 0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-weight:700;'+(techState.interval===it[0]?'background:var(--accent);color:#081120':'background:transparent;color:var(--text)')+'">'+it[1]+'</button>';}).join('')
+    +'<span style="margin:0 4px"></span>'
+    +techRanges.map(function(r){return '<button data-rg="'+r[0]+'" style="margin:0 6px 6px 0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);'+(techState.range===r[0]?'background:var(--accent);color:#081120;font-weight:700':'background:transparent;color:var(--muted)')+'">'+r[1]+'</button>';}).join('');
   document.getElementById('tech-quick').innerHTML=techQuick.map(function(q){
-    var c=q.split(' ')[0];
-    return '<button data-code="'+c+'" style="margin:0 6px 6px 0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)">'+q+'</button>';
+    return '<button data-code="'+q.split(' ')[0]+'" style="margin:0 6px 6px 0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)">'+q+'</button>';
   }).join('');
-  document.querySelectorAll('#tech-intervals button').forEach(function(b){b.addEventListener('click',function(){techState.interval=b.getAttribute('data-iv');techButtons();techLoad();});});
+  document.querySelectorAll('#tech-intervals button[data-iv]').forEach(function(b){b.addEventListener('click',function(){techState.interval=b.getAttribute('data-iv');techButtons();techLoad();});});
+  document.querySelectorAll('#tech-intervals button[data-rg]').forEach(function(b){b.addEventListener('click',function(){techState.range=parseInt(b.getAttribute('data-rg'),10);techButtons();techLoad();});});
   document.querySelectorAll('#tech-quick button').forEach(function(b){b.addEventListener('click',function(){techState.code=b.getAttribute('data-code');document.getElementById('tech-code').value=techState.code;techLoad();});});
 }
-function techLoad(){
-  var el=document.getElementById('tv-chart'); el.innerHTML='';
-  if(typeof TradingView==='undefined'){el.innerHTML='<div class="notice">圖表載入中，請稍候…</div>';setTimeout(techLoad,800);return;}
-  new TradingView.widget({
-    container_id:'tv-chart',autosize:true,
-    symbol:'TWSE:'+techState.code,interval:techState.interval,
-    timezone:'Asia/Taipei',theme:'dark',style:'1',locale:'zh_TW',
-    toolbar_bg:'#081120',enable_publishing:false,allow_symbol_change:true,
-    studies:['BB@tv-basicstudies','Volume@tv-basicstudies'],
-    hide_side_toolbar:false,details:false,hotlist:false,calendar:false
+function techFetch(code){
+  if(techCache[code])return Promise.resolve(techCache[code]);
+  var months=[],now=new Date();
+  for(var i=0;i<15;i++){var d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    months.push(''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+'01');}
+  return Promise.all(months.map(function(m){
+    return fetch('https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&date='+m+'&stockNo='+encodeURIComponent(code))
+      .then(function(r){return r.json()}).catch(function(){return null});
+  })).then(function(results){
+    var rows=[];
+    results.forEach(function(j){
+      if(!j||j.stat!=='OK'||!j.data)return;
+      j.data.forEach(function(r){
+        var p=r[0].split('/'); if(p.length!==3)return;
+        var date=(parseInt(p[0],10)+1911)+'-'+p[1]+'-'+p[2];
+        var num=function(x){return parseFloat(String(x).replace(/,/g,''))};
+        var o=num(r[3]),h=num(r[4]),l=num(r[5]),c=num(r[6]),v=num(r[1])/1000;
+        if(isNaN(o)||isNaN(c))return;
+        rows.push({date:date,o:o,h:h,l:l,c:c,v:v});
+      });
+    });
+    rows.sort(function(a,b){return a.date<b.date?-1:1});
+    var seen={},uniq=[];
+    rows.forEach(function(r){if(!seen[r.date]){seen[r.date]=1;uniq.push(r);}});
+    techCache[code]=uniq; return uniq;
   });
+}
+function techAggregate(rows,interval){
+  if(interval==='D')return rows;
+  var groups={},order=[];
+  rows.forEach(function(r){
+    var key;
+    if(interval==='M')key=r.date.slice(0,7);
+    else{var d=new Date(r.date+'T00:00:00');var day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
+      key=d.toISOString().slice(0,10);}
+    if(!groups[key]){groups[key]={date:r.date,o:r.o,h:r.h,l:r.l,c:r.c,v:r.v};order.push(key);}
+    var g=groups[key]; g.h=Math.max(g.h,r.h);g.l=Math.min(g.l,r.l);g.c=r.c;g.date=r.date;g.v+=r.v;
+  });
+  return order.map(function(k){return groups[k];});
+}
+function techDraw(rows){
+  var cv=document.getElementById('tech-canvas'),info=document.getElementById('tech-info');
+  var dpr=window.devicePixelRatio||1,W=cv.clientWidth||800,H=520;
+  cv.width=W*dpr;cv.height=H*dpr;
+  var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  ctx.fillStyle='#0b1626';ctx.fillRect(0,0,W,H);
+  if(!rows.length){info.textContent='查無資料：請確認代號為上市股票（上櫃股票暫不支援）。';return;}
+  var data=rows.slice(-techState.range);
+  var closes=data.map(function(r){return r.c});
+  var bb=data.map(function(_,i){
+    if(i<19)return null;
+    var slice=closes.slice(i-19,i+1),mean=slice.reduce(function(a,b){return a+b},0)/20;
+    var sd=Math.sqrt(slice.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/20);
+    return{mid:mean,up:mean+2*sd,dn:mean-2*sd};
+  });
+  var maxP=-Infinity,minP=Infinity,maxV=0;
+  data.forEach(function(r,i){maxP=Math.max(maxP,r.h,bb[i]?bb[i].up:-Infinity);minP=Math.min(minP,r.l,bb[i]?bb[i].dn:Infinity);maxV=Math.max(maxV,r.v);});
+  var pad=(maxP-minP)*0.06||1;maxP+=pad;minP-=pad;
+  var L=8,R=58,T=14,priceH=H*0.72,volT=T+priceH+18,volH=H-volT-26;
+  var x=function(i){return L+(W-L-R)*(i+0.5)/data.length};
+  var y=function(p){return T+priceH*(1-(p-minP)/(maxP-minP))};
+  var bw=Math.max(1,(W-L-R)/data.length*0.62);
+  ctx.font='11px sans-serif';
+  for(var g=0;g<=4;g++){var p=minP+(maxP-minP)*g/4,yy=y(p);
+    ctx.strokeStyle='rgba(255,255,255,.08)';ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(W-R,yy);ctx.stroke();
+    ctx.fillStyle='#8fa3bf';ctx.fillText(p.toFixed(p<100?1:0),W-R+6,yy+4);}
+  function line(key,color){ctx.strokeStyle=color;ctx.lineWidth=1.2;ctx.beginPath();var started=false;
+    bb.forEach(function(b,i){if(!b)return;var xx=x(i),yy=y(b[key]);if(!started){ctx.moveTo(xx,yy);started=true;}else ctx.lineTo(xx,yy);});ctx.stroke();}
+  line('up','rgba(96,165,250,.85)');line('mid','rgba(250,204,21,.85)');line('dn','rgba(96,165,250,.85)');
+  data.forEach(function(r,i){
+    var up=r.c>=r.o,col=up?'#f87171':'#34d399';
+    ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x(i),y(r.h));ctx.lineTo(x(i),y(r.l));ctx.stroke();
+    var top=y(Math.max(r.o,r.c)),bot=y(Math.min(r.o,r.c));
+    ctx.fillRect(x(i)-bw/2,top,bw,Math.max(1,bot-top));
+    var vh=volH*(r.v/maxV);
+    ctx.globalAlpha=.75;ctx.fillRect(x(i)-bw/2,volT+volH-vh,bw,vh);ctx.globalAlpha=1;
+  });
+  ctx.fillStyle='#8fa3bf';
+  ctx.fillText(data[0].date,L,H-8);
+  var last=data[data.length-1];
+  ctx.fillText(last.date,W-R-62,H-8);
+  ctx.fillText('Vol（張）',L,volT-5);
+  var lb=bb[bb.length-1];
+  info.innerHTML='<b style="color:var(--text)">'+esc(techState.code)+'</b> 收盤 '+fmt(last.c,2)+'（'+last.date+'）'
+    +(lb?'・布林上軌 '+fmt(lb.up,2)+'／中軌 '+fmt(lb.mid,2)+'／下軌 '+fmt(lb.dn,2):'')
+    +'・成交量 '+fmt(Math.round(last.v))+' 張';
+}
+function techLoad(){
+  var info=document.getElementById('tech-info');
+  info.textContent='載入證交所資料中…';
+  techFetch(techState.code).then(function(rows){
+    techDraw(techAggregate(rows,techState.interval));
+  }).catch(function(){info.textContent='資料載入失敗，請稍後再試。';});
 }
 document.getElementById('tech-go').addEventListener('click',function(){
   var v=document.getElementById('tech-code').value.trim().toUpperCase();

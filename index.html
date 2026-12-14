@@ -618,14 +618,16 @@ function techDraw(rows){
   var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
   ctx.fillStyle='#0b1626';ctx.fillRect(0,0,W,H);
   if(!rows.length){info.textContent='查無資料：請確認代號正確。';return;}
-  var data=rows.slice(-techState.range);
-  var closes=data.map(function(r){return r.c});
-  var bb=data.map(function(_,i){
-    if(i<19)return null;
-    var slice=closes.slice(i-19,i+1),mean=slice.reduce(function(a,b){return a+b},0)/20;
-    var sd=Math.sqrt(slice.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/20);
-    return{mid:mean,up:mean+2*sd,dn:mean-2*sd};
+  var period=Math.min(20,rows.length);
+  var closesAll=rows.map(function(r){return r.c});
+  var bbAll=rows.map(function(_,i){
+    if(i<period-1)return null;
+    var slice=closesAll.slice(i-period+1,i+1),mean=slice.reduce(function(a,b){return a+b},0)/period;
+    var sd=Math.sqrt(slice.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/period);
+    return{mid:mean,up:mean+2*sd,dn:Math.max(0,mean-2*sd)};
   });
+  var data=rows.slice(-techState.range);
+  var bb=bbAll.slice(-techState.range);
   var maxP=-Infinity,minP=Infinity,maxV=0;
   data.forEach(function(r,i){maxP=Math.max(maxP,r.h,bb[i]?bb[i].up:-Infinity);minP=Math.min(minP,r.l,bb[i]?bb[i].dn:Infinity);maxV=Math.max(maxV,r.v);});
   var pad=(maxP-minP)*0.06||1;maxP+=pad;minP-=pad;
@@ -656,7 +658,7 @@ function techDraw(rows){
   ctx.fillText('Vol（張）',L,volT-5);
   var lb=bb[bb.length-1];
   info.innerHTML='<b style="color:var(--text)">'+esc(techState.code)+'</b> 收盤 '+fmt(last.c,2)+'（'+last.date+'）'
-    +(lb?'・布林上軌 '+fmt(lb.up,2)+'／中軌 '+fmt(lb.mid,2)+'／下軌 '+fmt(lb.dn,2):'')
+    +(lb?'・布林('+period+'期)上軌 '+fmt(lb.up,2)+'／中軌 '+fmt(lb.mid,2)+'／下軌 '+fmt(lb.dn,2):'')
     +'・成交量 '+fmt(Math.round(last.v))+' 張';
 }
 function techLoad(){

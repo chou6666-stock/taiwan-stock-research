@@ -27,6 +27,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: 安裝 curl-cffi（直抓統一投信官網用）
+        run: pip install curl-cffi
+
       - name: 抓取證交所/櫃買盤後資料
         run: python3 fetch_data.py
 

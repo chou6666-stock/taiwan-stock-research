@@ -1133,18 +1133,18 @@
    },
    {
     "month": "2026-12",
-    "close": 86.15
+    "close": 87.05
    }
   ],
   "stats": {
    "label": "元大台灣50",
    "start": "2003-06-30",
-   "end": "2026-12-11",
-   "days": 5770,
+   "end": "2026-12-14",
+   "days": 5771,
    "first_close": 9.27,
-   "last_close": 86.15,
-   "total_return_pct": 829.3,
-   "cagr_pct": 9.97,
+   "last_close": 87.05,
+   "total_return_pct": 839.1,
+   "cagr_pct": 10.02,
    "volatility_pct": 21.3,
    "high": 116.6,
    "high_date": "2026-10-06",
@@ -1391,8 +1391,8 @@
      "low": 65.8,
      "low_date": "2026-01-02",
      "first_close": 66.95,
-     "last_close": 86.15,
-     "change_pct": 31.3
+     "last_close": 87.05,
+     "change_pct": 32.7
     }
    ]
   },
@@ -1966,16 +1966,16 @@
    },
    {
     "month": "2026-12",
-    "close": 26.79
+    "close": 26.78
    }
   ],
   "stats": {
    "label": "元大美債20年",
    "start": "2017-01-17",
-   "end": "2026-12-11",
-   "days": 2412,
+   "end": "2026-12-14",
+   "days": 2413,
    "first_close": 39.69,
-   "last_close": 26.79,
+   "last_close": 26.78,
    "total_return_pct": -32.5,
    "cagr_pct": -3.89,
    "volatility_pct": 13.9,
@@ -2084,7 +2084,7 @@
      "low": 24.29,
      "low_date": "2026-10-06",
      "first_close": 27.05,
-     "last_close": 26.79,
+     "last_close": 26.78,
      "change_pct": -1.7
     }
    ]
@@ -2117,15 +2117,15 @@
    }
   ]
  },
- "correlation_monthly": -0.058,
+ "correlation_monthly": -0.057,
  "common": {
   "start": "2017-01",
   "end": "2026-12",
-  "a_return_pct": 370.3,
+  "a_return_pct": 375.2,
   "b_return_pct": -31.5,
-  "mix6040_return_pct": 131.6
+  "mix6040_return_pct": 133.1
  },
  "note": "0050 原始價經分割調整（2025-06-18 一拆四，分割前價格除以 4），兩者皆為價格報酬、未含配息還原：0050 半年配、00679B 季配，含息報酬會高於圖表數字，債券 ETF 尤其明顯。00679B 2017-01 上市，歷史較短。轉折點以約半年滾動高低與 15% 幅度篩選，為事後標記、非預測。",
- "generated_at": "2026-12-13 22:32:47 UTC+08:00",
+ "generated_at": "2026-12-14 19:33:09 UTC+08:00",
  "errors": []
 }

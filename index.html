@@ -112,7 +112,7 @@ select.sort{background:var(--panel);border:1px solid var(--line);color:var(--ink
 details.card summary{cursor:pointer;font-weight:800;font-size:16px}
 footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);font-size:13.5px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#081120;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
+.bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(8,1fr)}
 .bottomnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700;min-height:58px;justify-content:center}
 .bottomnav a svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bottomnav a.active{color:var(--accent)}
@@ -452,6 +452,55 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 
 </div>
 </section>
+
+<section class="page" id="page-masters">
+<h2>高手分點追蹤</h2>
+<p class="lede">追蹤關鍵券商分點近 20 日／60 日連續買進、尚未賣出的個股，以及低買高賣的波段習性。點分點連結直達 MoneyDJ 分點進出排行（已預設天數與張數單位）。</p>
+<div class="card">
+<h3>怎麼判讀：連續買進未賣出</h3>
+<ul style="margin:0;padding-left:20px">
+<li><b>買超為正且賣出極少</b>：區間買進張數大、賣出張數接近 0（賣出÷買進 &lt; 20%），代表籌碼還抱在手上、尚未出貨，是最值得追蹤的型態。</li>
+<li><b>20 日與 60 日同向</b>：兩個區間都買超同一檔，較像波段布局；只有 5 日買超、60 日賣超，多半是短線反彈或隔日沖。</li>
+<li><b>買超佔個股區間成交量比重高</b>：同一檔股票該分點買超佔比越高，影響力越大；大型權值股的買超張數大但佔比低，參考價值低。</li>
+<li><b>多個高手分點同步買進同一檔</b>：例如兆豐桃園＋兆豐大同、富邦基隆＋富邦建國同向，訊號強度高於單一分點。</li>
+</ul>
+</div>
+<div class="card">
+<h3>怎麼判讀：低買高賣習性</h3>
+<ul style="margin:0;padding-left:20px">
+<li>在分點頁點進個股，看該分點的<b>買進均價 vs 賣出均價</b>：長期均賣 &gt; 均買且已實現損益為正，才是真的低買高賣。</li>
+<li>買進後股價續漲、賣出後股價轉弱的次數比例（勝率），要累積多檔多筆才有意義，單一檔的好運不算高手。</li>
+<li>注意隔日沖分點：當日大買、隔日大賣，20 日淨額接近 0，這種不是波段高手，跟單最容易套在高點。</li>
+<li>分點不是單一個人：一個分點有很多客戶，看到的是該據點的整體行為模式，不是某位高手的個人操作。</li>
+</ul>
+</div>
+<div class="card"><h3>兆豐桃園 <span class="code">700M</span></h3>
+<p class="muted" style="margin:6px 0 10px">地緣型分點，桃園在地資金進出代表之一；看它連續買進且賣出極少的個股。</p>
+<p style="margin:0"><a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=7000&b=700M&c=E&d=20" target="_blank" rel="noopener">近20日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=7000&b=700M&c=E&d=60" target="_blank" rel="noopener">近60日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=7000&b=700M&c=E&d=5" target="_blank" rel="noopener">近5日 ↗</a></p></div>
+<div class="card"><h3>富邦基隆 <span class="code">9614</span></h3>
+<p class="muted" style="margin:6px 0 10px">基隆在地分點，市場常追蹤的地緣主力之一；留意低檔連買、拉高後是否出貨。</p>
+<p style="margin:0"><a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=9600&b=9614&c=E&d=20" target="_blank" rel="noopener">近20日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=9600&b=9614&c=E&d=60" target="_blank" rel="noopener">近60日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=9600&b=9614&c=E&d=5" target="_blank" rel="noopener">近5日 ↗</a></p></div>
+<div class="card"><h3>兆豐大同 <span class="code">700S</span></h3>
+<p class="muted" style="margin:6px 0 10px">台北大同區分點，與兆豐桃園同屬兆豐體系，可交叉看是否同步進出同一檔。</p>
+<p style="margin:0"><a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=7000&b=700S&c=E&d=20" target="_blank" rel="noopener">近20日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=7000&b=700S&c=E&d=60" target="_blank" rel="noopener">近60日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=7000&b=700S&c=E&d=5" target="_blank" rel="noopener">近5日 ↗</a></p></div>
+<div class="card"><h3>福邦 <span class="code">6480</span></h3>
+<p class="muted" style="margin:6px 0 10px">福邦證券總公司，本身即單一據點主力色彩濃；買賣集中度通常較高。</p>
+<p style="margin:0"><a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=6480&b=6480&c=E&d=20" target="_blank" rel="noopener">近20日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=6480&b=6480&c=E&d=60" target="_blank" rel="noopener">近60日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=6480&b=6480&c=E&d=5" target="_blank" rel="noopener">近5日 ↗</a></p></div>
+<div class="card"><h3>富邦建國 <span class="code">9658</span></h3>
+<p class="muted" style="margin:6px 0 10px">台北建國分點，與富邦基隆同體系，可看兩分點是否同向操作。</p>
+<p style="margin:0"><a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=9600&b=9658&c=E&d=20" target="_blank" rel="noopener">近20日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=9600&b=9658&c=E&d=60" target="_blank" rel="noopener">近60日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=9600&b=9658&c=E&d=5" target="_blank" rel="noopener">近5日 ↗</a></p></div>
+<div class="card"><h3>康和永和 <span class="code">845B</span></h3>
+<p class="muted" style="margin:6px 0 10px">市場盛傳的波段高手「康永哥」據點（傳聞未經證實）；重點看 20/60 日波段連買而非隔日沖。</p>
+<p style="margin:0"><a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=8450&b=845B&c=E&d=20" target="_blank" rel="noopener">近20日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=8450&b=845B&c=E&d=60" target="_blank" rel="noopener">近60日買賣超 ↗</a>　<a class="branch-link" href="https://www.moneydj.com/z/zg/zgb/zgb0.djhtm?a=8450&b=845B&c=E&d=5" target="_blank" rel="noopener">近5日 ↗</a></p></div>
+
+<div class="card"><h3>元富台中 <span class="code">5925（舊）</span></h3>
+<p class="muted" style="margin:6px 0 10px">元富證券已於 2026 年 4 月併入台新證券，元富台中分點已改制為台新體系（新代號 9B1h），舊代號 5925 的歷史資料在 HiStock 仍可查；新代號在 MoneyDJ 的分點頁尚未正確對應，暫以 HiStock 連結追蹤，確認後再更新。</p>
+<p style="margin:0"><a class="branch-link" href="https://histock.tw/stock/brokerprofit.aspx?bno=5925" target="_blank" rel="noopener">HiStock 元富-台中分點績效 ↗</a></p></div>
+<div class="card">
+<h3>資料說明</h3>
+<p class="muted" style="margin:0">分點明細為證交所／櫃買中心買賣日報表之授權資料，MoneyDJ 使用條款禁止自動化擷取與再散布，因此本頁不複製其數據，改以預設天數的直達連結呈現；點開即可看到該分點近 20／60 日買超與賣超排行。判讀結果（截圖分析）屬個人研究紀錄，不公開於本頁。僅供研究參考，非投資建議。</p>
+</div>
+</section>
 </main>
 <footer>
 <p><b>資料來源</b>：臺灣證券交易所、證券櫃檯買賣中心官方公開資料；00981A 持股為統一投信每日揭露之投資組合；0050／0056 成分股為元大投信每日揭露之持股比重。歷史分析存檔來源見盤後總覽頁。</p>
@@ -465,6 +514,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/top10" data-route="top10"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>成分股</a>
 <a href="#/compare" data-route="compare"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 4"/><path d="M3 21h18"/></svg>股債比較</a>
 <a href="#/chips" data-route="chips"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>籌碼</a>
+<a href="#/masters" data-route="masters"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>高手分點</a>
 </div></nav>
 <script>
 (function(){
@@ -481,7 +531,7 @@ function load(url){return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.o
 function fail(el,msg){el.innerHTML='<div class="notice">資料暫時載入失敗（'+esc(msg)+'），請稍後重新整理。其他分頁不受影響。</div>'}
 
 /* ---------- 路由 ---------- */
-var routes=['overview','active','etf','00981a','top10','compare','chips'];
+var routes=['overview','active','etf','00981a','top10','compare','chips','masters'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');

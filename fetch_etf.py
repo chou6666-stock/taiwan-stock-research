@@ -119,12 +119,45 @@ def fetch_quotes(config, errors):
             wanted[code] = True
     quotes = {}
     trade_date = None
-    # 上市
+    # 上市：官網 MI_INDEX 當日資料優先（OpenAPI 盤後常落後一天）
+    try:
+        from datetime import datetime, timedelta, timezone
+        base = datetime.now(timezone(timedelta(hours=8)))
+        tables, today = [], None
+        for back in range(4):
+            cand = (base - timedelta(days=back)).strftime("%Y%m%d")
+            j = fetch_json("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX"
+                           f"?date={cand}&type=ALLBUT0999&response=json")
+            roc_c = f"{int(cand[:4])-1911}年{int(cand[4:6])}月{int(cand[6:])}日"
+            t = j.get("tables") or []
+            if t and roc_c in str(t[0].get("title", "")):
+                tables, today = t, cand
+                break
+        roc = f"{int(today[:4])-1911}年{int(today[4:6])}月{int(today[6:])}日" if today else ""
+        if tables and roc in str(tables[0].get("title", "")):
+            for t in tables:
+                if "每日收盤行情" in str(t.get("title", "")):
+                    for r in t["data"]:
+                        code = r[0].strip()
+                        if code in wanted:
+                            sign = -1 if "green" in str(r[9]) else 1
+                            close = num(r[8]); chg = sign * abs(num(r[10]) or 0)
+                            quotes[code] = {
+                                "code": code, "name": r[1].strip(), "market": "上市",
+                                "close": close, "change": chg,
+                                "change_pct": pct_change(close, chg),
+                                "volume_lots": round((num(r[2]) or 0) / 1000),
+                                "trade_value": num(r[4]),
+                                "transactions": num(r[3]),
+                            }
+                    trade_date = f"{today[:4]}-{today[4:6]}-{today[6:]}"
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"WEB_MI_INDEX: {e}")
     try:
         rows = fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL")
         for r in rows:
             code = r.get("Code", "")
-            if code in wanted:
+            if code in wanted and code not in quotes:
                 close, chg = num(r.get("ClosingPrice")), num(r.get("Change"))
                 quotes[code] = {
                     "code": code, "name": r.get("Name", ""), "market": "上市",
@@ -134,7 +167,7 @@ def fetch_quotes(config, errors):
                     "trade_value": num(r.get("TradeValue")),
                     "transactions": num(r.get("Transaction")),
                 }
-                trade_date = roc_to_iso(r.get("Date", ""))
+                trade_date = trade_date or roc_to_iso(r.get("Date", ""))
     except Exception as e:  # noqa: BLE001
         errors.append(f"STOCK_DAY_ALL: {e}")
     # 上櫃（債券 ETF）
@@ -191,8 +224,41 @@ def fetch_quotes(config, errors):
 MIRROR = "https://raw.githubusercontent.com/jason8745/00981A-tracker/master/data"
 
 
+def fetch_00981a_direct():
+    """直抓統一投信官網每日揭露（ezmoney DataAsset），失敗回 None。"""
+    try:
+        import html as html_mod
+        from curl_cffi import requests as cffi_requests
+        r = cffi_requests.get(
+            "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=49YTW",
+            impersonate="chrome", timeout=30)
+        m = re.search(r'id="DataAsset"\s+data-content="([^"]+)"', r.text)
+        if not m:
+            return None
+        asset = {a["AssetCode"]: a
+                 for a in json.loads(html_mod.unescape(m.group(1)))}
+        details = asset.get("ST", {}).get("Details") or []
+        edit = asset.get("ST", {}).get("EditDate") or ""
+        if not details or not edit:
+            return None
+        return {
+            "date": edit[:10],
+            "nav": asset.get("P_UNIT", {}).get("Value"),
+            "total_asset": asset.get("NAV", {}).get("Value"),
+            "holdings": [{"code": d["DetailCode"], "name": d["DetailName"],
+                          "shares": int(d["Share"]), "amount": int(d["Amount"]),
+                          "weight": d["NavRate"]} for d in details],
+        }
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def fetch_00981a_snapshot(day=None):
-    """day=None 抓 latest，否則抓指定日期檔。回傳正規化快照或 None。"""
+    """day=None 先直抓官網、失敗用鏡像 latest；指定日期抓鏡像 dated 檔。"""
+    if day is None:
+        direct = fetch_00981a_direct()
+        if direct:
+            return direct
     url = f"{MIRROR}/latest.json" if day is None else f"{MIRROR}/{day}.json"
     try:
         d = fetch_json(url, retries=1, timeout=30)

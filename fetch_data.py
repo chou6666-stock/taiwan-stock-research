@@ -119,12 +119,18 @@ def main():
 
     def f_web_mi():
         from datetime import datetime, timedelta, timezone
-        today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")
-        j = fetch_json("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX"
-                       f"?date={today}&type=ALLBUT0999&response=json")
-        tables = j.get("tables") or []
-        roc = f"{int(today[:4])-1911}年{int(today[4:6])}月{int(today[6:])}日"
-        if not tables or roc not in str(tables[0].get("title", "")):
+        base = datetime.now(timezone(timedelta(hours=8)))
+        tables, today = [], None
+        for back in range(4):
+            cand = (base - timedelta(days=back)).strftime("%Y%m%d")
+            j = fetch_json("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX"
+                           f"?date={cand}&type=ALLBUT0999&response=json")
+            roc = f"{int(cand[:4])-1911}年{int(cand[4:6])}月{int(cand[6:])}日"
+            t = j.get("tables") or []
+            if t and roc in str(t[0].get("title", "")):
+                tables, today = t, cand
+                break
+        if not today:
             return
         iso = f"{today[:4]}-{today[4:6]}-{today[6:]}"
         if iso <= data.get("trade_date", ""):

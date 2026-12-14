@@ -20,6 +20,8 @@ a{color:var(--accent)}
 .logo{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;background:#0b1830}
 .appbar h1{font-size:19px;margin:0;line-height:1.25}
 .appbar .sub{color:var(--muted);font-size:12.5px}
+.views{margin-left:auto;text-align:right;color:var(--muted);font-size:11px;line-height:1.3;white-space:nowrap}
+.views b{display:block;color:var(--text);font-size:15px}
 main{max-width:1080px;margin:0 auto;padding:16px 14px 8px}
 .page{display:none;animation:fade .18s ease}
 .page.active{display:block}
@@ -142,7 +144,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <body>
 <header class="appbar"><div class="appbar-in">
 <img class="logo" src="logo.png" alt="可達鴨" width="44" height="44">
-<div><h1>可達鴨的股市分析研究</h1><div class="sub" id="appbar-sub">台股盤後與 ETF 研究・官方公開資料自動更新</div></div>
+<div><h1>可達鴨的股市分析研究</h1><div class="sub" id="appbar-sub">台股盤後與 ETF 研究・官方公開資料自動更新</div></div><div class="views" id="views" hidden><b id="views-n">–</b>總瀏覽</div>
 </div></header>
 <main>
 <section class="page" id="page-overview">
@@ -530,6 +532,12 @@ function pct(n,d){if(n==null||isNaN(n))return'—';return arrow(n)+' '+fmt(Math.
 function signed(n,d){if(n==null||isNaN(n))return'—';return (n>0?'+':'')+fmt(n,d||0)}
 function load(url){return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
 function fail(el,msg){el.innerHTML='<div class="notice">資料暫時載入失敗（'+esc(msg)+'），請稍後重新整理。其他分頁不受影響。</div>'}
+
+/* ---------- 瀏覽計數 ---------- */
+fetch('https://chou6666-stock.goatcounter.com/counter/TOTAL.json').then(function(r){return r.json()}).then(function(d){
+  var n=parseInt(String(d.count).replace(/[^0-9]/g,''),10);
+  if(!isNaN(n)){document.getElementById('views-n').textContent=n.toLocaleString('zh-TW');document.getElementById('views').hidden=false;}
+}).catch(function(){});
 
 /* ---------- 路由 ---------- */
 var routes=['overview','active','etf','00981a','top10','compare','chips','masters'];

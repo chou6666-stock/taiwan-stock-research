@@ -507,7 +507,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 
 <section class="page" id="page-tech">
 <h2>個股技術分析</h2>
-<p class="lede">輸入台股代號看 K 線走勢，預設載入布林通道與成交量（Vol），可切換日K／週K／月K與近60／120／240根。資料來源：臺灣證券交易所官方日成交資訊，布林通道（20日、±2σ）與成交量由本站計算。</p>
+<p class="lede">輸入台股代號看 K 線走勢，預設載入布林通道與成交量（Vol），可切換日線／週線／月線／季線／半年線／年線與近60／120／240根。資料來源：FinMind 整理之證交所／櫃買中心日成交資訊（上市櫃皆可查，近10年），布林通道（20期、±2σ）與成交量由本站計算。</p>
 <div class="card">
 <p style="margin:0 0 10px">
 <input id="tech-code" inputmode="numeric" placeholder="輸入代號，如 2330" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;width:150px">
@@ -566,7 +566,7 @@ fetch('https://chou6666-stock.goatcounter.com/counter/TOTAL.json').then(function
 
 /* ---------- 個股技術分析（證交所官方日K自繪） ---------- */
 var techState={code:'2330',interval:'D',range:120};
-var techIntervals=[['D','日K'],['W','週K'],['M','月K']];
+var techIntervals=[['D','日線'],['W','週線'],['M','月線'],['Q','季線'],['H','半年線'],['Y','年線']];
 var techRanges=[[60,'近60根'],[120,'近120根'],[240,'近240根']];
 var techQuick=['2330 台積電','2317 鴻海','2454 聯發科','0050','00981A','1210 大成','6213 聯茂','2474 可成'];
 var techCache={};
@@ -584,37 +584,26 @@ function techButtons(){
 }
 function techFetch(code){
   if(techCache[code])return Promise.resolve(techCache[code]);
-  var months=[],now=new Date();
-  for(var i=0;i<15;i++){var d=new Date(now.getFullYear(),now.getMonth()-i,1);
-    months.push(''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+'01');}
-  return Promise.all(months.map(function(m){
-    return fetch('https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&date='+m+'&stockNo='+encodeURIComponent(code))
-      .then(function(r){return r.json()}).catch(function(){return null});
-  })).then(function(results){
-    var rows=[];
-    results.forEach(function(j){
-      if(!j||j.stat!=='OK'||!j.data)return;
-      j.data.forEach(function(r){
-        var p=r[0].split('/'); if(p.length!==3)return;
-        var date=(parseInt(p[0],10)+1911)+'-'+p[1]+'-'+p[2];
-        var num=function(x){return parseFloat(String(x).replace(/,/g,''))};
-        var o=num(r[3]),h=num(r[4]),l=num(r[5]),c=num(r[6]),v=num(r[1])/1000;
-        if(isNaN(o)||isNaN(c))return;
-        rows.push({date:date,o:o,h:h,l:l,c:c,v:v});
-      });
+  var d=new Date(); d.setFullYear(d.getFullYear()-10);
+  var start=d.toISOString().slice(0,10);
+  return fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id='+encodeURIComponent(code)+'&start_date='+start)
+    .then(function(r){return r.json()})
+    .then(function(j){
+      var rows=(j&&j.data?j.data:[]).filter(function(r){return r.open>0&&r.close>0;})
+        .map(function(r){return{date:r.date,o:r.open,h:r.max,l:r.min,c:r.close,v:r.Trading_Volume/1000};});
+      techCache[code]=rows; return rows;
     });
-    rows.sort(function(a,b){return a.date<b.date?-1:1});
-    var seen={},uniq=[];
-    rows.forEach(function(r){if(!seen[r.date]){seen[r.date]=1;uniq.push(r);}});
-    techCache[code]=uniq; return uniq;
-  });
 }
 function techAggregate(rows,interval){
   if(interval==='D')return rows;
   var groups={},order=[];
   rows.forEach(function(r){
     var key;
+    var yy=r.date.slice(0,4),mm=parseInt(r.date.slice(5,7),10);
     if(interval==='M')key=r.date.slice(0,7);
+    else if(interval==='Q')key=yy+'Q'+Math.ceil(mm/3);
+    else if(interval==='H')key=yy+'H'+(mm<=6?1:2);
+    else if(interval==='Y')key=yy;
     else{var d=new Date(r.date+'T00:00:00');var day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
       key=d.toISOString().slice(0,10);}
     if(!groups[key]){groups[key]={date:r.date,o:r.o,h:r.h,l:r.l,c:r.c,v:r.v};order.push(key);}
@@ -628,7 +617,7 @@ function techDraw(rows){
   cv.width=W*dpr;cv.height=H*dpr;
   var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
   ctx.fillStyle='#0b1626';ctx.fillRect(0,0,W,H);
-  if(!rows.length){info.textContent='查無資料：請確認代號為上市股票（上櫃股票暫不支援）。';return;}
+  if(!rows.length){info.textContent='查無資料：請確認代號正確。';return;}
   var data=rows.slice(-techState.range);
   var closes=data.map(function(r){return r.c});
   var bb=data.map(function(_,i){
@@ -672,7 +661,7 @@ function techDraw(rows){
 }
 function techLoad(){
   var info=document.getElementById('tech-info');
-  info.textContent='載入證交所資料中…';
+  info.textContent='載入資料中…';
   techFetch(techState.code).then(function(rows){
     techDraw(techAggregate(rows,techState.interval));
   }).catch(function(){info.textContent='資料載入失敗，請稍後再試。';});

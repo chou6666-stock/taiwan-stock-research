@@ -114,6 +114,44 @@ def main():
         data["sources"].append("臺灣證券交易所 OpenAPI：集中市場每日市場成交資訊 (FMTQIK)")
     run("FMTQIK", f_fmtqik)
 
+    # OpenAPI 盤後常落後一天；官網 MI_INDEX 當日資料較快，較新時以官網為準
+    web = {}
+
+    def f_web_mi():
+        from datetime import datetime, timedelta, timezone
+        today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")
+        j = fetch_json("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX"
+                       f"?date={today}&type=ALLBUT0999&response=json")
+        tables = j.get("tables") or []
+        roc = f"{int(today[:4])-1911}年{int(today[4:6])}月{int(today[6:])}日"
+        if not tables or roc not in str(tables[0].get("title", "")):
+            return
+        iso = f"{today[:4]}-{today[4:6]}-{today[6:]}"
+        if iso <= data.get("trade_date", ""):
+            return
+        web["tables"] = tables
+        data["trade_date"] = iso
+        for r in tables[0]["data"]:
+            if r[0] == "發行量加權股價指數":
+                sign = -1 if "green" in str(r[2]) else 1
+                close, change = num(r[1]), sign * abs(num(r[3]) or 0)
+                total = {}
+                for t in tables:
+                    if "大盤統計資訊" in str(t.get("title", "")):
+                        for row in t["data"]:
+                            if "總計" in str(row[0]):
+                                total = {"trade_value": num(row[1]),
+                                         "trade_volume": num(row[2]),
+                                         "transactions": num(row[3])}
+                data["taiex"] = {"close": close, "change": change,
+                                 "change_pct": sign * abs(num(r[4]) or 0), **total}
+                hist = [h for h in data.get("taiex_history", []) if h["date"] != iso]
+                hist.append({"date": iso, "close": close, "change": change,
+                             "trade_value": total.get("trade_value")})
+                data["taiex_history"] = hist[-20:]
+        data["sources"].append("臺灣證券交易所官網：每日收盤行情 (MI_INDEX，當日資料)")
+    run("WEB_MI_INDEX", f_web_mi)
+
     trade_yyyymmdd = data.get("trade_date", "").replace("-", "")
     stock_info = {}   # code -> {close, change_pct, volume_shares}
     margin_info = {}  # code -> {margin_change_lots, short_change_lots, margin_balance_lots}
@@ -121,6 +159,17 @@ def main():
 
     # --- 大盤/類股指數 ---
     def f_mi_index():
+        if web.get("tables"):
+            sectors = []
+            for r in web["tables"][0]["data"]:
+                if r[0].endswith("類指數") and "報酬" not in r[0]:
+                    sign = -1 if "green" in str(r[2]) else 1
+                    sectors.append({"name": r[0].replace("類指數", ""),
+                                    "close": num(r[1]),
+                                    "change_pct": sign * abs(num(r[4]) or 0)})
+            sectors.sort(key=lambda x: x["change_pct"], reverse=True)
+            data["sectors"] = sectors
+            return
         rows = fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/MI_INDEX")
         sectors = []
         for r in rows:
@@ -137,7 +186,20 @@ def main():
 
     # --- 上市個股：漲跌家數 + 權值股 ---
     def f_stock_day():
-        rows = fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL")
+        if web.get("tables"):
+            rows = []
+            for t in web["tables"]:
+                if "每日收盤行情" in str(t.get("title", "")):
+                    for r in t["data"]:
+                        sign = -1 if "green" in str(r[9]) else 1
+                        rows.append({"Code": r[0].strip(), "Name": r[1].strip(),
+                                     "TradeVolume": r[2], "TradeValue": r[4],
+                                     "ClosingPrice": r[8],
+                                     "Change": sign * abs(num(r[10]) or 0)})
+            if not rows:
+                raise RuntimeError("web MI_INDEX no stock rows")
+        else:
+            rows = fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL")
         up = down = flat = limit_up = limit_down = 0
         weights = {}
         for r in rows:

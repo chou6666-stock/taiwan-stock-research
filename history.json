@@ -261,14 +261,14 @@
    },
    {
     "name": "投信",
-    "buy": 19373455595.0,
-    "sell": 22439073031.0,
-    "net": -3065617436.0
+    "buy": 23322669484.0,
+    "sell": 25405919221.0,
+    "net": -2083249737.0
    },
    {
     "name": "外資及陸資(不含外資自營商)",
-    "buy": 280939845396.0,
-    "sell": 256032567433.0,
+    "buy": 288336767270.0,
+    "sell": 263429489307.0,
     "net": 24907277963.0
    },
    {
@@ -279,9 +279,9 @@
    },
    {
     "name": "合計",
-    "buy": 308232075753.0,
-    "sell": 286235567869.0,
-    "net": 21996507884.0
+    "buy": 319578211516.0,
+    "sell": 296599335933.0,
+    "net": 22978875583.0
    }
   ],
   "institutional_top_buy": [
@@ -334,14 +334,6 @@
     "total_net_lots": 6624.313
    },
    {
-    "code": "4958",
-    "name": "臻鼎-KY",
-    "foreign_net_lots": 8273.75,
-    "trust_net_lots": -3606.0,
-    "dealer_net_lots": 561.163,
-    "total_net_lots": 5228.913
-   },
-   {
     "code": "3189",
     "name": "景碩",
     "foreign_net_lots": 4046.786,
@@ -364,6 +356,14 @@
     "trust_net_lots": -10000.0,
     "dealer_net_lots": -67.618,
     "total_net_lots": 3416.685
+   },
+   {
+    "code": "1102",
+    "name": "亞泥",
+    "foreign_net_lots": 2868.269,
+    "trust_net_lots": 23.0,
+    "dealer_net_lots": 431.584,
+    "total_net_lots": 3322.853
    }
   ],
   "institutional_top_sell": [
@@ -379,9 +379,9 @@
     "code": "2313",
     "name": "華通",
     "foreign_net_lots": -12215.101,
-    "trust_net_lots": 217.0,
+    "trust_net_lots": 227.0,
     "dealer_net_lots": -843.869,
-    "total_net_lots": -12841.97
+    "total_net_lots": -12831.97
    },
    {
     "code": "1303",

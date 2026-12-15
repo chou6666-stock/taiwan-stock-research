@@ -583,6 +583,17 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <p class="muted">產業別來自證交所公司基本資料；千張大戶比來自集保股權分散表（每週更新）。法人與融資為盤後資料。僅供研究參考，非投資建議。</p>
 </section>
 
+<section class="page" id="page-cb">
+<h2>可轉債</h2>
+<p class="lede" id="cb-meta">載入可轉債資料中…</p>
+<div class="controls"><input type="search" id="cb-q" placeholder="搜尋 CB 代號、名稱或標的股票">
+<select id="cb-sort"><option value="premium">溢價率低→高</option><option value="putyield">賣回年化高→低</option><option value="maturity">到期日近→遠</option><option value="volume">成交量大→小</option><option value="converted">已轉換比例高→低</option></select>
+<label class="muted"><input type="checkbox" id="cb-traded"> 只看有成交</label>
+<label class="muted"><input type="checkbox" id="cb-put1y"> 一年內賣回</label></div>
+<div class="card" style="padding:8px 14px"><div class="tablewrap"><table id="cb-table"></table></div></div>
+<div class="card"><h3>怎麼看</h3><p class="muted">轉換價值＝標的股價÷轉換價×100；溢價率＝CB市價÷轉換價值−1，越低代表為「跌有底」付的保護費越少。賣回年化＝以市價買進、賣回日以賣回價賣回的年化報酬（未計稅費）。轉換價為公開資訊觀測站月表最新調整價，交易前請以最新公告為準。CB 流動性差，下單前先看成交量與委買委賣價差。僅供研究參考，非投資建議。</p></div>
+</section>
+
 <section class="page" id="page-chart">
 <p><a href="javascript:history.back()">← 返回</a></p>
 <h2 id="chart-title">走勢圖</h2>
@@ -617,6 +628,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/compare" data-route="compare"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 4"/><path d="M3 21h18"/></svg>股債比較</a>
 <a href="#/chips" data-route="chips"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>籌碼</a>
 <a href="#/sectors" data-route="sectors"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>族群</a>
+<a href="#/cb" data-route="cb"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg>可轉債</a>
 <a href="#/tech" data-route="tech"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg>技術</a>
 <a href="#/masters" data-route="masters"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>高手分點</a>
 </div></nav>
@@ -1075,8 +1087,47 @@ document.querySelectorAll('#chart-ranges button').forEach(function(b){
   window.addEventListener('resize',drawChart);
 })();
 
+
+/* ---------- 可轉債 ---------- */
+var CB=null;
+function renderCB(){
+  if(!CB)return;
+  var q=(document.getElementById('cb-q').value||'').trim();
+  var sort=document.getElementById('cb-sort').value;
+  var traded=document.getElementById('cb-traded').checked;
+  var put1y=document.getElementById('cb-put1y').checked;
+  var rows=CB.rows.filter(function(r){
+    if(traded&&!(r.cb_volume>0))return false;
+    if(put1y&&!(r.put_days!=null&&r.put_days>=0&&r.put_days<=365))return false;
+    if(q&&!(r.code.indexOf(q)>-1||(r.name||'').indexOf(q)>-1||r.issuer.indexOf(q)>-1||(r.issuer_name||'').indexOf(q)>-1))return false;
+    return true;});
+  var key={premium:function(r){return r.premium_pct==null?1e9:r.premium_pct},
+    putyield:function(r){return r.put_yield_pct==null?1e9:-r.put_yield_pct},
+    maturity:function(r){return r.maturity||'9999'},
+    volume:function(r){return -(r.cb_volume||0)},
+    converted:function(r){return -(r.converted_pct||0)}}[sort];
+  rows.sort(function(a,b){var x=key(a),y=key(b);return x<y?-1:x>y?1:0});
+  var fmt=function(v,d){return v==null?'—':Number(v).toFixed(d==null?2:d)};
+  var h='<thead><tr><th>可轉債／標的</th><th>CB價／量(張)</th><th>最新轉換價</th><th>轉換價值</th><th>溢價率</th><th>賣回日／價／年化</th><th>到期日</th><th>已轉換</th></tr></thead><tbody>';
+  rows.slice(0,120).forEach(function(r){
+    h+='<tr><td><b>'+r.name+'</b> '+r.code+'<br><span class="muted"><a href="#/stock/'+r.issuer+'">'+r.issuer_name+' '+r.issuer+'</a> 股價 '+fmt(r.stock_close)+(r.guaranteed?'・有擔保':'')+'</span></td>'
+      +'<td>'+fmt(r.cb_close)+'<br><span class="muted">'+fmt(r.cb_volume,0)+'</span></td>'
+      +'<td>'+fmt(r.conv_price)+'</td><td>'+fmt(r.conv_value)+'</td>'
+      +'<td>'+(r.premium_pct==null?'—':fmt(r.premium_pct)+'%')+'</td>'
+      +'<td>'+(r.put_date||'—')+'<br><span class="muted">'+fmt(r.put_price)+'／'+(r.put_yield_pct==null?'—':fmt(r.put_yield_pct)+'%')+'</span></td>'
+      +'<td>'+(r.maturity||'—')+'</td><td>'+(r.converted_pct==null?'—':fmt(r.converted_pct,1)+'%')+'</td></tr>';});
+  h+='</tbody>';
+  document.getElementById('cb-table').innerHTML=h;
+  document.getElementById('cb-meta').textContent='資料日 '+(CB.trade_date||'—')+'・流通中 '+CB.count+' 檔・顯示 '+Math.min(rows.length,120)+'／'+rows.length+' 檔・櫃買中心公開資料，每日盤後自動更新';
+}
+['cb-q','cb-sort','cb-traded','cb-put1y'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',renderCB);
+  document.getElementById(id).addEventListener('change',renderCB);});
+fetch('cb.json').then(function(r){return r.json()}).then(function(d){CB=d;renderCB()})
+ .catch(function(){document.getElementById('cb-meta').textContent='可轉債資料載入失敗，稍後再試。'});
+
 /* ---------- 路由 ---------- */
-var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors'];
+var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');

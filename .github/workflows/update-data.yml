@@ -47,7 +47,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add stocks.json us.json data.json history.json chips.json chips_history.json etf.json etf_00981a.json etf_00981a_history.json etf_compare.json etf_compare_cache.json constituents.json
+          git add stocks.json us.json us_history.json data.json history.json chips.json chips_history.json etf.json etf_00981a.json etf_00981a_history.json etf_compare.json etf_compare_cache.json constituents.json
           if git diff --cached --quiet; then
             echo "資料無變更（休市或已是最新），不 commit。"
           else

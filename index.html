@@ -150,7 +150,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <section class="page" id="page-overview">
 <h2>台股盤後</h2>
 <p class="lede" id="ov-meta">載入最新盤後資料中…</p>
-<p><a class="branch-link" href="#/trend">📈 趨勢判讀（EMA200／RSI／支撐壓力）→</a></p>
+<p><a class="branch-link" href="#/rebound">🎯 搶反彈篩選（低檔連買＋布林下軌＋爆量）→</a>　<a class="branch-link" href="#/trend">📈 趨勢判讀（EMA200／RSI／支撐壓力）→</a></p>
 <div id="ov-body"></div>
 <details class="card"><summary>2026/12/11 深度分析存檔（黑色星期五）</summary>
 <div id="archive-body" style="margin-top:14px"><div class="card">
@@ -625,6 +625,12 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div class="controls"><input id="trend-q" placeholder="加入代號，如 2603" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;width:150px">
 <button id="trend-add" style="padding:9px 16px;border-radius:10px;border:0;background:var(--accent);color:#081120;font-weight:700">加入</button></div>
 <div id="trend-body"><p class="muted">計算中…</p></div>
+</section>
+
+<section class="page" id="page-rebound">
+<h2>搶反彈篩選</h2>
+<p class="lede">策略條件：①籌碼低檔連續買進（以法人連買＋買超%代理關鍵分點）②股價在布林下軌附近、月線乖離過大 ③Vol 爆量兩天注意、第三天可能轉折。僅供研究參考，非投資建議。</p>
+<div id="rebound-body"><p class="muted">篩選計算中（抓取候選股日資料）…</p></div>
 </section>
 
 <section class="page" id="page-cb">
@@ -1330,7 +1336,7 @@ fetch('cb.json').then(function(r){return r.json()}).then(function(d){CB=d;render
  .catch(function(){document.getElementById('cb-meta').textContent='可轉債資料載入失敗，稍後再試。'});
 
 /* ---------- 路由 ---------- */
-var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend','trend'];
+var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend','trend','rebound'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');
@@ -2004,6 +2010,58 @@ Promise.all([load('etf_compare.json'),
       +'<div class="muted"><span style="color:#f6465d">●</span> 0050　<span style="color:#f5d90a">●</span> 0056　<span style="color:#38bdf8">●</span> 00679B</div>'
       +'<p class="muted">配息於除息日以收盤價再投資，未扣稅費與手續費；0050 已做 2025 年一拆四調整。資料：FinMind。</p>';
   }).catch(function(){});
+})();
+
+
+/* ---------- 搶反彈篩選 ---------- */
+(function(){
+  var done=false;
+  function run(){
+    if(done)return;done=true;
+    load('chips.json').then(function(d){
+      var cand=d.rows.filter(function(r){return r.volume_lots>=500&&r.streak.total>=2})
+        .sort(function(a,b){return b.pct.total-a.pct.total}).slice(0,24);
+      var start=new Date(Date.now()-100*864e5).toISOString().slice(0,10);
+      return Promise.all(cand.map(function(r){
+        return fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id='+r.code+'&start_date='+start)
+          .then(function(x){return x.json()}).then(function(j){
+            var rows=j.data||[];if(rows.length<22)return null;
+            var closes=rows.map(function(x){return x.close});
+            var vols=rows.map(function(x){return x.Trading_Volume/1000});
+            var last20=closes.slice(-20),ma=last20.reduce(function(a,b){return a+b},0)/20;
+            var sd=Math.sqrt(last20.reduce(function(a,b){return a+(b-ma)*(b-ma)},0)/20);
+            var bbPos=sd?(closes[closes.length-1]-(ma-2*sd))/(4*sd)*100:50;
+            var bias=(closes[closes.length-1]/ma-1)*100;
+            var vavg=vols.slice(-22,-2).reduce(function(a,b){return a+b},0)/20;
+            var v1=vols[vols.length-1]/vavg,v2=vols[vols.length-2]/vavg;
+            var score=0;
+            if(bbPos<=10)score+=3;else if(bbPos<=25)score+=2;else if(bbPos<=40)score+=1;
+            if(bias<=-15)score+=3;else if(bias<=-10)score+=2;else if(bias<=-5)score+=1;
+            if(r.streak.total>=5)score+=2;else if(r.streak.total>=3)score+=1;
+            if(v1>=2&&v2>=2)score+=3;else if(v1>=1.5||v2>=1.5)score+=1;
+            var stage=(v1>=2&&v2>=2)?'⚠️ 爆量兩天，明日看轉折':(bbPos<=25&&bias<=-10?'低檔觀察，等爆量':'籌碼強但位置偏高');
+            return {r:r,bbPos:bbPos,bias:bias,v1:v1,v2:v2,score:score,stage:stage};
+          }).catch(function(){return null});
+      })).then(function(list){
+        list=list.filter(Boolean).sort(function(a,b){return b.score-a.score});
+        document.getElementById('rebound-body').innerHTML=
+          '<p class="muted">資料日 '+d.trade_date+'・法人連買≥2日、量≥500張、買超%前24名再評分</p>'
+          +'<div class="tablewrap"><table><thead><tr><th>股票</th><th class="num">評分</th><th class="num">連買</th><th class="num">買超%</th><th class="num">BB位置</th><th class="num">月乖離</th><th class="num">量比今/昨</th><th>階段</th></tr></thead><tbody>'
+          +list.map(function(x){return '<tr><td><a href="#/chart/'+x.r.code+'"><b>'+esc(x.r.name)+'</b></a><span class="code">'+esc(x.r.code)+'</span><span class="sub num">'+fmt(x.r.close,2)+' '+pct(x.r.change_pct)+'</span></td>'
+            +'<td class="num"><b>'+x.score+'</b>/11</td>'
+            +'<td class="num">'+x.r.streak.total+'日</td>'
+            +'<td class="num up">'+fmt(x.r.pct.total,1)+'%</td>'
+            +'<td class="num">'+fmt(x.bbPos,0)+'%</td>'
+            +'<td class="num '+cls(x.bias)+'">'+signed(x.bias,1)+'%</td>'
+            +'<td class="num">'+fmt(x.v1,1)+' / '+fmt(x.v2,1)+'</td>'
+            +'<td>'+esc(x.stage)+'</td></tr>'}).join('')
+          +'</tbody></table></div>'
+          +'<p class="muted">BB位置 0%=貼下軌、50%=中軌、100%=上軌；量比＝成交量÷近20日均量。關鍵分點確認請用籌碼K線截圖判讀。</p>';
+      });
+    }).catch(function(e){fail(document.getElementById('rebound-body'),e.message)});
+  }
+  window.addEventListener('hashchange',function(){if(location.hash==='#/rebound')run()});
+  if(location.hash==='#/rebound')run();
 })();
 
 route();

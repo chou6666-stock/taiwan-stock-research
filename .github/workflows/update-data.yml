@@ -34,6 +34,9 @@ jobs:
       - name: 抓取證交所/櫃買盤後資料
         run: python3 fetch_data.py
 
+      - name: 抓取族群與大戶持股資料
+        run: python3 fetch_sectors.py || echo "族群資料抓取失敗，保留舊 stocks.json"
+
       - name: 抓取美股晨間資料
         run: python3 fetch_us.py || echo "美股資料抓取失敗，保留舊 us.json"
 
@@ -44,7 +47,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add us.json data.json history.json chips.json chips_history.json etf.json etf_00981a.json etf_00981a_history.json etf_compare.json etf_compare_cache.json constituents.json
+          git add stocks.json us.json data.json history.json chips.json chips_history.json etf.json etf_00981a.json etf_00981a_history.json etf_compare.json etf_compare_cache.json constituents.json
           if git diff --cached --quiet; then
             echo "資料無變更（休市或已是最新），不 commit。"
           else

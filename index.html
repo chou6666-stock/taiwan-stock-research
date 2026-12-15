@@ -291,6 +291,9 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/top10" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 16px;text-align:center;text-decoration:none;color:inherit">
 <div style="font-size:34px">🧩</div><div style="font-size:19px;font-weight:800;margin-top:8px">成分股</div>
 <div class="muted" style="font-size:13px;margin-top:4px">0050／0056 成分股籌碼</div></a>
+<a href="#/compare" style="grid-column:1/-1;display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;text-decoration:none;color:inherit">
+<div style="font-size:34px">⚖️</div><div style="font-size:19px;font-weight:800;margin-top:8px">美債20年ETF vs 0050</div>
+<div class="muted" style="font-size:13px;margin-top:4px">股債長期比較＋自選標的股價比較</div></a>
 </div>
 </section>
 <section class="page" id="page-active">
@@ -380,6 +383,8 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </section>
 
 <section class="page" id="page-compare">
+<p><a href="#/etfhub">← 回 ETF</a></p>
+<h2>美債20年ETF vs 0050</h2>
 <div class="card">
 <h3>自選標的股價比較</h3>
 <p class="muted">輸入代號（逗號分隔，最多 6 檔），或選預設組合。圖表為期間漲跌幅（%），起點歸零比較。</p>
@@ -391,13 +396,16 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div class="controls" id="cmp-presets"></div>
 <div id="cmp-body"></div>
 </div>
-<h2>0050 vs 美債20年</h2>
+<h3 style="font-size:19px">0050 vs 美債20年（00679B）歷史比較</h3>
 <p class="lede" id="cmp-meta">載入歷史股價中…</p>
 <div id="cmp-body"></div>
 </section>
 
 <section class="page" id="page-chips">
 <h2>籌碼追蹤</h2>
+<a href="#/masters" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center;text-decoration:none;color:inherit;margin-bottom:14px">
+<div style="font-size:30px">🏆</div><div style="font-size:18px;font-weight:800;margin-top:6px">高手分點</div>
+<div class="muted" style="font-size:13px;margin-top:4px">關鍵分點近20/60日連續買進追蹤，點進去看</div></a>
 <p class="lede">分點行為訊號、三大法人與融資融券，逐日累積成可回測的紀錄。</p>
 <div class="card" id="chips-rank-card">
 <h3 style="font-size:19px">法人籌碼排行</h3>
@@ -491,6 +499,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </section>
 
 <section class="page" id="page-masters">
+<p><a href="#/chips">← 回籌碼</a></p>
 <h2>高手分點追蹤</h2>
 <p class="lede">追蹤關鍵券商分點近 20 日／60 日連續買進、尚未賣出的個股，以及低買高賣的波段習性。點分點連結直達 MoneyDJ 分點進出排行（已預設天數與張數單位）。</p>
 <div class="card">
@@ -577,6 +586,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <button class="segbtn on" data-mode="fine">細產業</button>
 <button class="segbtn" data-mode="concept">概念股</button>
 <button class="segbtn" data-mode="industry">上市產業</button>
+<button class="segbtn" data-mode="etf">ETF分類</button>
 </div>
 <div class="controls" id="sector-pills"></div>
 <div class="card" style="padding:8px 14px"><div class="tablewrap"><table id="sector-table"></table></div></div>
@@ -625,12 +635,10 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/overview" data-route="overview"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg>台股盤後</a>
 <a href="#/us" data-route="us"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>美股盤後</a>
 <a href="#/etfhub" data-route="etfhub"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>ETF</a>
-<a href="#/compare" data-route="compare"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 4"/><path d="M3 21h18"/></svg>股債比較</a>
 <a href="#/chips" data-route="chips"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>籌碼</a>
 <a href="#/sectors" data-route="sectors"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>族群</a>
 <a href="#/cb" data-route="cb"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg>可轉債</a>
 <a href="#/tech" data-route="tech"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg>技術</a>
-<a href="#/masters" data-route="masters"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>高手分點</a>
 </div></nav>
 <script>
 (function(){
@@ -836,8 +844,8 @@ var CONCEPT_GROUPS={
 
 var CHIPS=null, STOCKS=null;
 function stockLink(code,name){return '<a href="#/stock/'+code+'"><b>'+esc(name)+'</b><span class="code">'+code+'</span></a>'}
-Promise.all([load('chips.json'),load('stocks.json')]).then(function(r){
-  CHIPS=r[0]; STOCKS=r[1];
+Promise.all([load('chips.json'),load('stocks.json'),load('etf.json').catch(function(){return null})]).then(function(r){
+  CHIPS=r[0]; STOCKS=r[1]; var ETFD=r[2];
   document.getElementById('sectors-meta').textContent='盤後資料日 '+CHIPS.trade_date+'・大戶比資料日 '+(STOCKS.holders_date||'—')+'・點個股看法人/融資/大戶比';
   var byCode={}; CHIPS.rows.forEach(function(r){byCode[r.code]=r});
   var industryGroups={};
@@ -852,7 +860,12 @@ Promise.all([load('chips.json'),load('stocks.json')]).then(function(r){
     });
     return out;
   }
-  var MODES={fine:codeGroups(FINE_GROUPS),concept:codeGroups(CONCEPT_GROUPS),industry:industryGroups};
+  var etfGroups={};
+  if(ETFD&&ETFD.categories){ETFD.categories.forEach(function(c){
+    var nm={'高股息 ETF':'高息ETF','權值股 ETF':'權值股ETF','美債／債券 ETF':'美債ETF','主動式 ETF':'主動型ETF'}[c.name]||c.name;
+    etfGroups[nm]=c.items.map(function(it){return {code:it.code,name:it.name,close:it.close,change_pct:it.change_pct,volume_lots:it.volume_lots,pct:{total:null},streak:{total:0},margin_change_lots:null,etf:true,scale:it.est_scale,premium:it.premium_pct,holders:it.holders}});
+  });}
+  var MODES={fine:codeGroups(FINE_GROUPS),concept:codeGroups(CONCEPT_GROUPS),industry:industryGroups,etf:etfGroups};
   var groups=MODES.fine;
   var names=Object.keys(groups);
   var cur=names[0];
@@ -874,10 +887,18 @@ Promise.all([load('chips.json'),load('stocks.json')]).then(function(r){
     var q=document.getElementById('sector-q').value.trim();
     var rows=q?CHIPS.rows.filter(function(r){return r.code.indexOf(q)>=0||r.name.indexOf(q)>=0}):groups[cur].slice();
     rows.sort(function(a,b){return (b.volume_lots||0)-(a.volume_lots||0)});
+    var isEtf=rows.length&&rows[0].etf;
     document.getElementById('sector-table').innerHTML=
-      '<tr><th>選</th><th>個股</th><th class="num">收盤</th><th class="num">漲跌</th><th class="num">法人買超%</th><th class="num">連買</th><th class="num">融資增減</th><th class="num">千張大戶%</th></tr>'
+      (isEtf?'<tr><th>選</th><th>ETF</th><th class="num">收盤</th><th class="num">漲跌</th><th class="num">規模(億)</th><th class="num">折溢價%</th><th class="num">成交量(張)</th><th class="num">受益人</th></tr>'
+      :'<tr><th>選</th><th>個股</th><th class="num">收盤</th><th class="num">漲跌</th><th class="num">法人買超%</th><th class="num">連買</th><th class="num">融資增減</th><th class="num">千張大戶%</th></tr>')
       +rows.slice(0,80).map(function(r){
         var st=STOCKS.stocks[r.code]||{};
+        if(r.etf)return '<tr><td><input type="checkbox" class="sector-pick" value="'+r.code+'" style="width:20px;height:20px"></td><td><a href="#/chart/'+r.code+'"><b>'+esc(r.name)+'</b><span class="code">'+r.code+'</span></a></td>'
+        +'<td class="num">'+fmt(r.close,2)+'</td><td class="num '+cls(r.change_pct)+'">'+pct(r.change_pct)+'</td>'
+        +'<td class="num">'+(r.scale?fmt(r.scale/1e8,0):'—')+'</td>'
+        +'<td class="num '+cls(r.premium)+'">'+(r.premium!=null?fmt(r.premium,2)+'%':'—')+'</td>'
+        +'<td class="num">'+fmt(r.volume_lots,0)+'</td>'
+        +'<td class="num">'+(r.holders?fmt(r.holders,0):'—')+'</td></tr>';
         return '<tr><td><input type="checkbox" class="sector-pick" value="'+r.code+'" style="width:20px;height:20px"></td><td>'+stockLink(r.code,r.name)+(q?' <span class="muted">'+esc(st.industry||'')+'</span>':'')+'</td>'
         +'<td class="num">'+fmt(r.close,2)+'</td><td class="num '+cls(r.change_pct)+'">'+pct(r.change_pct)+'</td>'
         +'<td class="num '+cls(r.pct.total)+'">'+fmt(r.pct.total,2)+'%</td>'
@@ -1143,7 +1164,7 @@ function route(){
   if(legacy[h])h=legacy[h];
   if(routes.indexOf(h)<0)h='overview';
   routes.forEach(function(r){document.getElementById('page-'+r).classList.toggle('active',r===h)});
-  var navH=['active','etf','00981a','top10'].indexOf(h)>=0?'etfhub':h;
+  var navH=['active','etf','00981a','top10','compare'].indexOf(h)>=0?'etfhub':(h==='masters'?'chips':h);
   document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')===navH)});
   window.scrollTo(0,0);
 }

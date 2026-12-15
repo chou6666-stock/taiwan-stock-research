@@ -3,24 +3,22 @@
   "臺灣證券交易所 OpenAPI：集中市場每日市場成交資訊 (FMTQIK)",
   "臺灣證券交易所官網：每日收盤行情 (MI_INDEX，當日資料)",
   "臺灣證券交易所 OpenAPI：上市個股日成交資訊 (STOCK_DAY_ALL)",
+  "臺灣證券交易所：三大法人買賣金額統計表 (BFI82U)",
+  "臺灣證券交易所：三大法人買賣超日報 (T86)",
   "臺灣證券交易所 OpenAPI：集中市場融資融券餘額 (MI_MARGN)",
   "證券櫃檯買賣中心 OpenAPI：櫃買指數歷史資料 (tpex_index)",
   "證券櫃檯買賣中心 OpenAPI：上櫃股票三大法人買賣金額彙總表",
   "證券櫃檯買賣中心 OpenAPI：上櫃股票行情"
  ],
- "errors": [
-  "BFI82U: BFI82U stat=很抱歉，沒有符合條件的資料!",
-  "T86: T86 stat=很抱歉，沒有符合條件的資料!",
-  "CHIPS_RANK: T86 或個股行情缺失，略過法人籌碼排行"
- ],
+ "errors": [],
  "trade_date": "2026-12-15",
  "taiex": {
   "close": 36102.06,
   "change": -926.11,
   "change_pct": -2.5,
-  "trade_value": 622553203688.0,
-  "trade_volume": 9519971684.0,
-  "transactions": 4457473.0
+  "trade_value": 628025862366.0,
+  "trade_volume": 9531846684.0,
+  "transactions": 4457510.0
  },
  "taiex_history": [
   {
@@ -87,7 +85,7 @@
    "date": "2026-12-15",
    "close": 36102.06,
    "change": -926.11,
-   "trade_value": 622553203688.0
+   "trade_value": 628025862366.0
   }
  ],
  "sectors": [
@@ -291,7 +289,7 @@
    "close": 2000.0,
    "change": -50.0,
    "change_pct": -2.44,
-   "trade_value": 70251118590.0
+   "trade_value": 72369486903.0
   },
   {
    "code": "2317",
@@ -307,7 +305,7 @@
    "close": 3355.0,
    "change": -95.0,
    "change_pct": -2.75,
-   "trade_value": 24240260760.0
+   "trade_value": 25757825760.0
   },
   {
    "code": "2308",
@@ -347,7 +345,7 @@
    "close": 55.3,
    "change": -1.9,
    "change_pct": -3.32,
-   "trade_value": 3013531198.0
+   "trade_value": 3081962698.0
   },
   {
    "code": "2412",
@@ -382,6 +380,208 @@
    "trade_value": 3429337183.0
   }
  ],
+ "institutions_twse": [
+  {
+   "name": "自營商(自行買賣)",
+   "buy": 6481830118.0,
+   "sell": 5762584673.0,
+   "net": 719245445.0
+  },
+  {
+   "name": "自營商(避險)",
+   "buy": 1940234028.0,
+   "sell": 2126324897.0,
+   "net": -186090869.0
+  },
+  {
+   "name": "投信",
+   "buy": 11763070060.0,
+   "sell": 33162119176.0,
+   "net": -21399049116.0
+  },
+  {
+   "name": "外資及陸資(不含外資自營商)",
+   "buy": 252048739915.0,
+   "sell": 261025514366.0,
+   "net": -8976774451.0
+  },
+  {
+   "name": "外資自營商",
+   "buy": 0.0,
+   "sell": 0.0,
+   "net": 0.0
+  },
+  {
+   "name": "合計",
+   "buy": 272233874121.0,
+   "sell": 302076543112.0,
+   "net": -29842668991.0
+  }
+ ],
+ "institutional_top_buy": [
+  {
+   "code": "2412",
+   "name": "中華電",
+   "foreign_net_lots": 6486.38,
+   "trust_net_lots": 1168.0,
+   "dealer_net_lots": 380.199,
+   "total_net_lots": 8034.579
+  },
+  {
+   "code": "3189",
+   "name": "景碩",
+   "foreign_net_lots": 8507.334,
+   "trust_net_lots": -2100.5,
+   "dealer_net_lots": 46.848,
+   "total_net_lots": 6453.682
+  },
+  {
+   "code": "2887",
+   "name": "台新新光金",
+   "foreign_net_lots": -21210.29,
+   "trust_net_lots": 19929.0,
+   "dealer_net_lots": 7442.833,
+   "total_net_lots": 6161.543
+  },
+  {
+   "code": "1303",
+   "name": "南亞",
+   "foreign_net_lots": 10350.18,
+   "trust_net_lots": -7752.1,
+   "dealer_net_lots": 2029.88,
+   "total_net_lots": 4627.96
+  },
+  {
+   "code": "2344",
+   "name": "華邦電",
+   "foreign_net_lots": 148.123,
+   "trust_net_lots": -2.0,
+   "dealer_net_lots": 4432.352,
+   "total_net_lots": 4578.475
+  },
+  {
+   "code": "3481",
+   "name": "群創",
+   "foreign_net_lots": 1810.048,
+   "trust_net_lots": -120.0,
+   "dealer_net_lots": 1262.607,
+   "total_net_lots": 2952.655
+  },
+  {
+   "code": "2883",
+   "name": "凱基金",
+   "foreign_net_lots": -13348.23,
+   "trust_net_lots": 12046.0,
+   "dealer_net_lots": 3766.979,
+   "total_net_lots": 2464.749
+  },
+  {
+   "code": "2327",
+   "name": "國巨*",
+   "foreign_net_lots": 1577.563,
+   "trust_net_lots": 506.0,
+   "dealer_net_lots": 57.841,
+   "total_net_lots": 2141.404
+  },
+  {
+   "code": "4958",
+   "name": "臻鼎-KY",
+   "foreign_net_lots": 6711.76,
+   "trust_net_lots": -4693.0,
+   "dealer_net_lots": 83.57,
+   "total_net_lots": 2102.33
+  },
+  {
+   "code": "6285",
+   "name": "啟碁",
+   "foreign_net_lots": -594.888,
+   "trust_net_lots": 1964.0,
+   "dealer_net_lots": 470.491,
+   "total_net_lots": 1839.603
+  }
+ ],
+ "institutional_top_sell": [
+  {
+   "code": "1802",
+   "name": "台玻",
+   "foreign_net_lots": -19156.24,
+   "trust_net_lots": -42.0,
+   "dealer_net_lots": 227.786,
+   "total_net_lots": -18970.454
+  },
+  {
+   "code": "2618",
+   "name": "長榮航",
+   "foreign_net_lots": 11264.283,
+   "trust_net_lots": -21542.0,
+   "dealer_net_lots": 559.967,
+   "total_net_lots": -9717.75
+  },
+  {
+   "code": "2330",
+   "name": "台積電",
+   "foreign_net_lots": -9501.813,
+   "trust_net_lots": -1144.2,
+   "dealer_net_lots": 1754.578,
+   "total_net_lots": -8891.435
+  },
+  {
+   "code": "2303",
+   "name": "聯電",
+   "foreign_net_lots": -4242.219,
+   "trust_net_lots": -3538.0,
+   "dealer_net_lots": -744.397,
+   "total_net_lots": -8524.616
+  },
+  {
+   "code": "2610",
+   "name": "華航",
+   "foreign_net_lots": -8949.823,
+   "trust_net_lots": 1657.0,
+   "dealer_net_lots": -189.055,
+   "total_net_lots": -7481.878
+  },
+  {
+   "code": "2324",
+   "name": "仁寶",
+   "foreign_net_lots": -7712.921,
+   "trust_net_lots": 2.0,
+   "dealer_net_lots": 722.096,
+   "total_net_lots": -6988.825
+  },
+  {
+   "code": "2002",
+   "name": "中鋼",
+   "foreign_net_lots": -5869.489,
+   "trust_net_lots": -453.899,
+   "dealer_net_lots": -125.151,
+   "total_net_lots": -6448.539
+  },
+  {
+   "code": "2801",
+   "name": "彰銀",
+   "foreign_net_lots": -5243.06,
+   "trust_net_lots": -678.0,
+   "dealer_net_lots": 163.876,
+   "total_net_lots": -5757.184
+  },
+  {
+   "code": "1301",
+   "name": "台塑",
+   "foreign_net_lots": 3047.255,
+   "trust_net_lots": -8115.0,
+   "dealer_net_lots": -153.437,
+   "total_net_lots": -5221.182
+  },
+  {
+   "code": "1101",
+   "name": "台泥",
+   "foreign_net_lots": 922.45,
+   "trust_net_lots": -7259.0,
+   "dealer_net_lots": 1199.191,
+   "total_net_lots": -5137.359
+  }
+ ],
  "margin_twse": {
   "margin_balance_lots": 8468589.0,
   "margin_change_lots": -28585.0,
@@ -389,26 +589,26 @@
   "short_change_lots": 12233.0
  },
  "tpex": {
-  "date": "2026-12-14",
-  "close": 286.98,
-  "change": -3.72,
-  "change_pct": -1.28,
-  "open": 291.55,
-  "high": 294.94,
-  "low": 286.63
+  "date": "2026-12-15",
+  "close": 280.77,
+  "change": -6.21,
+  "change_pct": -2.16,
+  "open": 285.56,
+  "high": 289.05,
+  "low": 276.49
  },
  "institutions_tpex": [
   {
    "name": "外資及陸資合計",
-   "buy": 51241292566.0,
-   "sell": 47127130367.0,
-   "net": 4114162199.0
+   "buy": 49751526466.0,
+   "sell": 44137508045.0,
+   "net": 5614018421.0
   },
   {
    "name": "外資及陸資(不含自營商)",
-   "buy": 51241292566.0,
-   "sell": 47127130367.0,
-   "net": 4114162199.0
+   "buy": 49751526466.0,
+   "sell": 44137508045.0,
+   "net": 5614018421.0
   },
   {
    "name": "外資自營商",
@@ -418,44 +618,44 @@
   },
   {
    "name": "投信",
-   "buy": 3499969408.0,
-   "sell": 3186859063.0,
-   "net": 313110345.0
+   "buy": 2250284283.0,
+   "sell": 3317824753.0,
+   "net": -1067540470.0
   },
   {
    "name": "自營商合計",
-   "buy": 2541493870.0,
-   "sell": 2612450690.0,
-   "net": -70956820.0
+   "buy": 2612487448.0,
+   "sell": 2094223186.0,
+   "net": 518264262.0
   },
   {
    "name": "自營商(自行買賣)",
-   "buy": 1051830997.0,
-   "sell": 1169097652.0,
-   "net": -117266655.0
+   "buy": 1133861571.0,
+   "sell": 850566314.0,
+   "net": 283295257.0
   },
   {
    "name": "自營商(避險)",
-   "buy": 1489662873.0,
-   "sell": 1443353038.0,
-   "net": 46309835.0
+   "buy": 1478625877.0,
+   "sell": 1243656872.0,
+   "net": 234969005.0
   },
   {
    "name": "三大法人合計*",
-   "buy": 57282755844.0,
-   "sell": 52926440120.0,
-   "net": 4356315724.0
+   "buy": 54614298197.0,
+   "sell": 49549555984.0,
+   "net": 5064742213.0
   }
  ],
  "breadth_tpex": {
-  "up": 280,
-  "down": 512,
-  "flat": 77
+  "up": 207,
+  "down": 601,
+  "flat": 60
  },
  "branch_chips": {
   "status": "semi_auto",
   "note": "證交所買賣日報表查詢系統 (bsr.twse.com.tw/bshtm) 為逐檔查詢且需圖形驗證碼，不適合自動大量抓取。本站以三大法人個股買賣超與融資融券變化作為自動籌碼訊號逐日累積；具名分點明細由人工/AI 定期查證後更新於靜態分析區。"
  },
- "generated_at": "2026-12-15 14:54:38 UTC+08:00",
+ "generated_at": "2026-12-15 19:19:14 UTC+08:00",
  "disclaimer": "資料來源為證交所與櫃買中心官方公開資料，僅供研究參考，非投資建議。"
 }

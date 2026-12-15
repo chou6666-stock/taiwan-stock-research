@@ -148,7 +148,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </div></header>
 <main>
 <section class="page" id="page-overview">
-<h2>盤後總覽</h2>
+<h2>台股盤後</h2>
 <p class="lede" id="ov-meta">載入最新盤後資料中…</p>
 <div id="ov-body"></div>
 <details class="card"><summary>2026/12/11 深度分析存檔（黑色星期五）</summary>
@@ -563,7 +563,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </section>
 
 <section class="page" id="page-us">
-<h2>美股晨間重點</h2>
+<h2>美股盤後</h2>
 <p class="lede" id="us-meta">載入美股資料中…</p>
 <div id="us-body"></div>
 </section>
@@ -583,6 +583,24 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <p class="muted">產業別來自證交所公司基本資料；千張大戶比來自集保股權分散表（每週更新）。法人與融資為盤後資料。僅供研究參考，非投資建議。</p>
 </section>
 
+<section class="page" id="page-chart">
+<p><a href="javascript:history.back()">← 返回</a></p>
+<h2 id="chart-title">走勢圖</h2>
+<p class="lede" id="chart-info">載入中…</p>
+<div class="controls" id="chart-ranges">
+<button class="segbtn" data-days="30">1月</button>
+<button class="segbtn" data-days="90">3月</button>
+<button class="segbtn on" data-days="180">6月</button>
+<button class="segbtn" data-days="365">1年</button>
+<button class="segbtn" data-days="1095">3年</button>
+<button class="segbtn" data-days="9999">全部</button>
+</div>
+<div class="card" style="padding:10px">
+<canvas id="chart-canvas" style="width:100%;height:420px;touch-action:none;cursor:grab"></canvas>
+<p class="muted" style="margin:6px 0 0">雙指縮放／滾輪縮放，拖曳平移，點按看當日開高低收。均線 5/20/60/120。</p>
+</div>
+</section>
+
 <section class="page" id="page-stock">
 <p><a href="#/sectors">← 回族群分類</a></p>
 <div id="stock-body"><p class="muted">載入個股資料中…</p></div>
@@ -593,12 +611,12 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <p>本頁為市場資訊整理與研究筆記，不構成投資建議或買賣推薦。投資決策請自行評估風險。個人庫存與成本不公開於本頁。</p>
 </footer>
 <nav class="bottomnav" aria-label="主要分頁"><div class="bottomnav-in">
-<a href="#/overview" data-route="overview"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg>盤後總覽</a>
+<a href="#/overview" data-route="overview"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg>台股盤後</a>
+<a href="#/us" data-route="us"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>美股盤後</a>
 <a href="#/etfhub" data-route="etfhub"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>ETF</a>
 <a href="#/compare" data-route="compare"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 4"/><path d="M3 21h18"/></svg>股債比較</a>
 <a href="#/chips" data-route="chips"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>籌碼</a>
 <a href="#/sectors" data-route="sectors"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>族群</a>
-<a href="#/us" data-route="us"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>美股</a>
 <a href="#/tech" data-route="tech"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg>技術</a>
 <a href="#/masters" data-route="masters"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>高手分點</a>
 </div></nav>
@@ -739,7 +757,7 @@ techButtons(); techLoad();
 load('us.json').then(function(d){
   document.getElementById('us-meta').textContent='美股交易日 '+d.trade_date+'・每天早上 7 點更新指數與重大事件分析';
   var h='<div class="grid3">'+d.items.map(function(i){
-    return '<div class="kpi"><div class="label">'+esc(i.name)+'</div><div class="value num '+cls(i.change_pct)+'">'+fmt(i.close,2)+'</div><div class="note num '+cls(i.change_pct)+'">'+signed(i.change,2)+'（'+pct(i.change_pct)+'）</div></div>';
+    return '<a class="kpi" style="text-decoration:none;color:inherit;display:block" href="#/chart/'+encodeURIComponent(i.symbol)+'" title="點看走勢圖"><div class="label">'+esc(i.name)+' ›</div><div class="value num '+cls(i.change_pct)+'">'+fmt(i.close,2)+'</div><div class="note num '+cls(i.change_pct)+'">'+signed(i.change,2)+'（'+pct(i.change_pct)+'）</div></a>';
   }).join('')+'</div>';
   if(d.analysis){
     h+='<div class="card"><h3>重大事件與分析（'+esc(d.analysis.date||'')+'）</h3>'
@@ -965,11 +983,107 @@ function runCompare(){
 var savedCmp=sessionStorage.getItem('cmp');
 if(savedCmp){document.getElementById('cmp-input').value=savedCmp+',0050';}
 
+
+/* ---------- 可縮放K線圖 ---------- */
+var CHART={rows:[],view:180,offset:0,name:''};
+function ma(rows,n,i){if(i<n-1)return null;var t=0;for(var j=i-n+1;j<=i;j++)t+=rows[j][4];return t/n}
+function drawChart(){
+  var cv=document.getElementById('chart-canvas'); if(!cv||!CHART.rows.length)return;
+  var dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=420;
+  cv.width=W*dpr; cv.height=H*dpr;
+  var ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  var rows=CHART.rows, end=rows.length-CHART.offset, start=Math.max(0,end-CHART.view);
+  var vis=rows.slice(start,end); if(!vis.length)return;
+  var hi=-1e18,lo=1e18,vmax=0;
+  vis.forEach(function(r){hi=Math.max(hi,r[2]);lo=Math.min(lo,r[3]);vmax=Math.max(vmax,r[5]||0)});
+  var padR=64,padT=14,priceH=H*0.74,volT=H*0.80,volH=H*0.16;
+  var bw=(W-padR)/vis.length;
+  function Y(v){return padT+(hi-v)/((hi-lo)||1)*priceH}
+  ctx.strokeStyle='rgba(255,255,255,.08)';ctx.fillStyle='#8fa3bf';ctx.font='11px sans-serif';
+  for(var g=0;g<=4;g++){var v=lo+(hi-lo)*g/4,y=Y(v);
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W-padR,y);ctx.stroke();
+    ctx.fillText(v.toLocaleString(undefined,{maximumFractionDigits:2}),W-padR+6,y+4);}
+  vis.forEach(function(r,i){
+    var x=i*bw+bw/2, up=r[4]>=r[1], col=up?'#f6465d':'#2ebd85';
+    ctx.strokeStyle=col;ctx.fillStyle=col;
+    ctx.beginPath();ctx.moveTo(x,Y(r[2]));ctx.lineTo(x,Y(r[3]));ctx.stroke();
+    var y1=Y(Math.max(r[1],r[4])),y2=Y(Math.min(r[1],r[4]));
+    ctx.fillRect(x-Math.max(1,bw*0.32),y1,Math.max(2,bw*0.64),Math.max(1,y2-y1));
+    if(vmax){var vh=(r[5]||0)/vmax*volH;ctx.globalAlpha=.55;ctx.fillRect(x-Math.max(1,bw*0.32),volT+volH-vh,Math.max(2,bw*0.64),vh);ctx.globalAlpha=1;}
+  });
+  [[5,'#4cc2ff'],[20,'#7bed9f'],[60,'#f5a623'],[120,'#f5c542']].forEach(function(cfg){
+    ctx.strokeStyle=cfg[1];ctx.lineWidth=1.4;ctx.beginPath();var started=false;
+    vis.forEach(function(r,i){var v=ma(rows,cfg[0],start+i);if(v==null)return;
+      var x=i*bw+bw/2; if(!started){ctx.moveTo(x,Y(v));started=true}else ctx.lineTo(x,Y(v));});
+    ctx.stroke();ctx.lineWidth=1;
+  });
+  ctx.fillStyle='#8fa3bf';
+  ctx.fillText(vis[0][0],2,H-4);
+  var last=vis[vis.length-1][0];
+  ctx.fillText(last,W-padR-ctx.measureText(last).width,H-4);
+  var r=vis[vis.length-1];
+  document.getElementById('chart-info').textContent=CHART.name+'・'+r[0]+' 開 '+fmt(r[1],2)+' 高 '+fmt(r[2],2)+' 低 '+fmt(r[3],2)+' 收 '+fmt(r[4],2);
+}
+function loadChart(key){
+  var names={'TAIEX':'加權指數','^DJI':'道瓊工業','^GSPC':'標普500','^IXIC':'那斯達克','^SOX':'費城半導體','TSM':'台積電ADR','^VIX':'VIX恐慌指數','CL=F':'西德州原油','GC=F':'黃金','TWD=X':'美元/台幣','^TNX':'美債10年殖利率'};
+  CHART.name=names[key]||key; CHART.offset=0;
+  document.getElementById('chart-title').textContent=CHART.name+' 走勢圖';
+  document.getElementById('chart-info').textContent='載入中…';
+  function done(rows){CHART.rows=rows;drawChart()}
+  if(key==='TAIEX'||/^\d{4,6}[A-Z]?$/.test(key)){
+    var start=new Date(Date.now()-5*365*864e5).toISOString().slice(0,10);
+    fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id='+key+'&start_date='+start)
+      .then(function(r){return r.json()})
+      .then(function(j){done(j.data.map(function(d){return [d.date,d.open,d.max,d.min,d.close,d.Trading_Volume]}))})
+      .catch(function(e){document.getElementById('chart-info').textContent='載入失敗：'+e.message});
+  }else{
+    load('us_history.json').then(function(d){
+      var rows=d.history[key];
+      if(!rows) throw new Error('查無此標的歷史資料');
+      done(rows);
+    }).catch(function(e){document.getElementById('chart-info').textContent='載入失敗：'+e.message});
+  }
+}
+document.querySelectorAll('#chart-ranges button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#chart-ranges button').forEach(function(x){x.classList.toggle('on',x===b)});
+    CHART.view=Math.min(+b.dataset.days,CHART.rows.length||+b.dataset.days);CHART.offset=0;drawChart();
+  };
+});
+(function(){
+  var cv=document.getElementById('chart-canvas'),drag=null,pinch=null;
+  cv.addEventListener('wheel',function(e){e.preventDefault();
+    CHART.view=Math.max(10,Math.min(CHART.rows.length,Math.round(CHART.view*(e.deltaY>0?1.15:0.87))));drawChart();
+  },{passive:false});
+  cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,offset:CHART.offset};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    var bw=cv.clientWidth/Math.max(1,CHART.view);
+    CHART.offset=Math.max(0,Math.min(CHART.rows.length-CHART.view,drag.offset+Math.round((e.clientX-drag.x)/bw)));
+    drawChart();
+  });
+  cv.addEventListener('pointerup',function(){drag=null});
+  cv.addEventListener('touchmove',function(e){
+    if(e.touches.length===2){
+      e.preventDefault();
+      var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      if(pinch){CHART.view=Math.max(10,Math.min(CHART.rows.length,Math.round(CHART.view*pinch/d)));drawChart();}
+      pinch=d;
+    }
+  },{passive:false});
+  cv.addEventListener('touchend',function(){pinch=null});
+  window.addEventListener('resize',drawChart);
+})();
+
 /* ---------- 路由 ---------- */
 var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');
+  if(h.indexOf('chart/')===0){
+    document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('active',p.id==='page-chart')});
+    loadChart(decodeURIComponent(h.slice(6))); window.scrollTo(0,0); return;
+  }
   if(h.indexOf('stock/')===0){
     document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('active',p.id==='page-stock')});
     document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')==='sectors')});
@@ -1022,10 +1136,10 @@ load('data.json').then(function(d){
   var instTotal=instTotalRow?(instTotalRow.net||0):instRows.reduce(function(s,r){return s+(r.net||0)},0);
   document.getElementById('ov-meta').textContent='資料基準日 '+d.trade_date+'・產生時間 '+String(d.generated_at||'').replace('T',' ').slice(0,16)+'・證交所／櫃買中心官方公開資料，盤後自動更新';
   document.getElementById('appbar-sub').textContent='資料日 '+d.trade_date+'・盤後自動更新';
-  var h='<div class="hero"><div class="date">加權指數・'+esc(d.trade_date)+'</div>'
+  var h='<a class="hero" style="display:block;text-decoration:none;color:inherit" href="#/chart/TAIEX"><div class="date">加權指數（點看走勢圖）・'+esc(d.trade_date)+'</div>'
     +'<div class="big num">'+fmt(t.close,2)+'</div>'
     +'<div class="chg num '+cls(t.change)+'">'+arrow(t.change)+' '+fmt(Math.abs(t.change||0),2)+'（'+pct(t.change_pct)+'）</div>'
-    +'<div class="muted num" style="margin-top:8px">成交金額 '+yiAbs(t.trade_value)+'・成交量 '+fmt((t.trade_volume||0)/1000)+' 張・櫃買指數 '+fmt(tp.close,2)+' <span class="'+cls(tp.change)+'">'+pct(tp.change_pct)+'</span></div></div>';
+    +'<div class="muted num" style="margin-top:8px">成交金額 '+yiAbs(t.trade_value)+'・成交量 '+fmt((t.trade_volume||0)/1000)+' 張・櫃買指數 '+fmt(tp.close,2)+' <span class="'+cls(tp.change)+'">'+pct(tp.change_pct)+'</span></div></a>';
   h+='<div class="kpis">'
     +'<div class="kpi"><div class="label">三大法人（上市）</div><div class="value num '+cls(instTotal)+'">'+yi(instTotal)+'</div><div class="note">外資、投信、自營商合計</div></div>'
     +'<div class="kpi"><div class="label">上市漲跌家數</div><div class="value num"><span class="up">'+fmt(b.up)+'</span> / <span class="down">'+fmt(b.down)+'</span></div><div class="note num">平盤 '+fmt(b.flat)+'・漲停約 '+fmt(b.limit_up_approx)+'・跌停約 '+fmt(b.limit_down_approx)+'</div></div>'

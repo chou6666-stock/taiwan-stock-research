@@ -23,7 +23,7 @@ SYMBOLS = [
 
 def fetch_symbol(sym):
     url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
-           + urllib.request.quote(sym) + "?range=5d&interval=1d")
+           + urllib.request.quote(sym) + "?range=5y&interval=1d")
     try:
         from curl_cffi import requests as cffi_requests
         j = cffi_requests.get(url, impersonate="chrome", timeout=30).json()
@@ -37,9 +37,16 @@ def fetch_symbol(sym):
     ts, close = pairs[-1]
     prev = pairs[-2][1] if len(pairs) > 1 else close
     date = datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")
+    q = result["indicators"]["quote"][0]
+    history = [[datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d"),
+                round(o, 2), round(h, 2), round(l, 2), round(c, 2), int(v or 0)]
+               for t, o, h, l, c, v in zip(result["timestamp"], q["open"], q["high"],
+                                           q["low"], q["close"], q["volume"])
+               if c and o and h and l]
     return {"symbol": sym, "date": date, "close": round(close, 2),
             "change": round(close - prev, 2),
-            "change_pct": round((close - prev) / prev * 100, 2) if prev else None}
+            "change_pct": round((close - prev) / prev * 100, 2) if prev else None,
+            "_history": history}
 
 
 def main():
@@ -77,6 +84,9 @@ def main():
         "analysis": old.get("analysis"),
         "source": "Yahoo Finance（指數/商品收盤）",
     }
+    histories = {i["symbol"]: i.pop("_history", []) for i in items}
+    with open("us_history.json", "w", encoding="utf-8") as f:
+        json.dump({"generated_at": data["generated_at"], "history": histories}, f)
     with open("us.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print(f"us trade_date={data['trade_date']} items={len(items)} errors={len(errors)}")

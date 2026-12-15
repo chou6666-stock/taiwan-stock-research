@@ -398,6 +398,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <button id="cmp-go" class="segbtn">比較</button>
 </div>
 <div class="controls" id="cmp-presets"></div>
+<div class="card"><h3>含息還原報酬（配息再投資）</h3><div id="tr-body"><p class="muted">計算中…</p></div></div>
 <div id="cmp-body"></div>
 </div>
 <h3 style="font-size:19px">0050 vs 美債20年（00679B）歷史比較</h3>
@@ -1939,6 +1940,71 @@ Promise.all([load('etf_compare.json'),
   h+='<p class="muted">'+esc(d.note||'')+'</p>';
   document.getElementById('cmp-body').innerHTML=h;
 }).catch(function(e){fail(document.getElementById('cmp-body'),e.message)});
+
+
+/* ---------- 含息還原報酬 ---------- */
+(function(){
+  function fetchAll(code,start){
+    var base='https://api.finmindtrade.com/api/v4/data?data_id='+code+'&start_date='+start;
+    return Promise.all([
+      fetch(base+'&dataset=TaiwanStockPrice').then(function(r){return r.json()}).then(function(j){return j.data||[]}),
+      fetch(base+'&dataset=TaiwanStockDividend').then(function(r){return r.json()}).then(function(j){return j.data||[]}).catch(function(){return[]})
+    ]);
+  }
+  function totalReturn(prices,divs,splitDate,splitRatio){
+    var divMap={};
+    divs.forEach(function(d){
+      var ex=d.CashExDividendTradingDate,cash=(d.CashEarningsDistribution||0)+(d.CashStatutorySurplus||0);
+      if(ex&&cash>0){if(splitDate&&ex<splitDate)cash/=splitRatio;divMap[ex]=(divMap[ex]||0)+cash}
+    });
+    var shares=1,series=[];
+    prices.forEach(function(r){
+      var close=r.close;
+      if(splitDate&&r.date<splitDate)close/=splitRatio;
+      if(divMap[r.date])shares+=shares*divMap[r.date]/close;
+      series.push({date:r.date,value:shares*close,close:close});
+    });
+    return series;
+  }
+  function stats(series){
+    var first=series[0],last=series[series.length-1];
+    var years=(new Date(last.date)-new Date(first.date))/(365.25*864e5);
+    return {start:first.date,end:last.date,
+      total:(last.value/first.value-1)*100,
+      cagr:(Math.pow(last.value/first.value,1/years)-1)*100,
+      priceTotal:(last.close/first.close-1)*100};
+  }
+  Promise.all([
+    fetchAll('0050','2003-06-01'),fetchAll('0056','2007-01-01'),fetchAll('00679B','2017-01-01')
+  ]).then(function(res){
+    var defs=[
+      {code:'0050',name:'元大台灣50',color:'#f6465d',series:totalReturn(res[0][0],res[0][1],'2025-06-18',4)},
+      {code:'0056',name:'元大高股息',color:'#f5d90a',series:totalReturn(res[1][0],res[1][1],null,1)},
+      {code:'00679B',name:'元大美債20年',color:'#38bdf8',series:totalReturn(res[2][0],res[2][1],null,1)}
+    ].filter(function(x){return x.series.length});
+    var el=document.getElementById('tr-body');if(!el)return;
+    var common='2017-01-01';
+    var chartSeries=defs.map(function(x){
+      var rows=x.series.filter(function(r){return r.date>=common});
+      var base=rows[0].value;
+      var monthly={},order=[];
+      rows.forEach(function(r){var m=r.date.slice(0,7);if(!(m in monthly))order.push(m);monthly[m]=r.value/base*100});
+      return {points:order.map(function(m){return{y:monthly[m]}}),color:x.color};
+    });
+    el.innerHTML='<div class="tablewrap"><table><thead><tr><th>標的</th><th class="num">含息總報酬</th><th class="num">含息年化</th><th class="num">價格報酬</th><th>期間</th></tr></thead><tbody>'
+      +defs.map(function(x){var st=stats(x.series);
+        return '<tr><td><span style="color:'+x.color+'">●</span> <b>'+x.code+'</b> '+x.name+'</td>'
+          +'<td class="num '+cls(st.total)+'"><b>'+signed(st.total,1)+'%</b></td>'
+          +'<td class="num '+cls(st.cagr)+'">'+signed(st.cagr,2)+'%</td>'
+          +'<td class="num '+cls(st.priceTotal)+'">'+signed(st.priceTotal,1)+'%</td>'
+          +'<td class="muted num">'+st.start+'～'+st.end+'</td></tr>'}).join('')
+      +'</tbody></table></div>'
+      +'<h3 style="margin-top:16px">共同期間含息指數化走勢（2017-01 = 100，配息再投資）</h3>'
+      +lineChart(chartSeries)
+      +'<div class="muted"><span style="color:#f6465d">●</span> 0050　<span style="color:#f5d90a">●</span> 0056　<span style="color:#38bdf8">●</span> 00679B</div>'
+      +'<p class="muted">配息於除息日以收盤價再投資，未扣稅費與手續費；0050 已做 2025 年一拆四調整。資料：FinMind。</p>';
+  }).catch(function(){});
+})();
 
 route();
 })();

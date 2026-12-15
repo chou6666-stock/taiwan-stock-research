@@ -32,10 +32,11 @@ def fetch_symbol(sym):
         with urllib.request.urlopen(req, timeout=30) as r:
             j = json.load(r)
     result = j["chart"]["result"][0]
-    closes = [c for c in result["indicators"]["quote"][0]["close"] if c]
-    ts = result["timestamp"][-1]
+    pairs = [(t, c) for t, c in zip(result["timestamp"],
+             result["indicators"]["quote"][0]["close"]) if c]
+    ts, close = pairs[-1]
+    prev = pairs[-2][1] if len(pairs) > 1 else close
     date = datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")
-    close, prev = closes[-1], closes[-2] if len(closes) > 1 else closes[-1]
     return {"symbol": sym, "date": date, "close": round(close, 2),
             "change": round(close - prev, 2),
             "change_pct": round((close - prev) / prev * 100, 2) if prev else None}

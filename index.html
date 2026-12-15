@@ -2023,7 +2023,7 @@ Promise.all([load('etf_compare.json'),
     if(done)return;done=true;
     load('chips.json').then(function(d){
       var cand=d.rows.filter(function(r){return r.volume_lots>=500&&r.change_pct<0})
-        .sort(function(a,b){return a.change_pct-b.change_pct}).slice(0,36);
+        .sort(function(a,b){return a.change_pct-b.change_pct}).slice(0,24);
       var start=new Date(Date.now()-100*864e5).toISOString().slice(0,10);
       return Promise.all(cand.map(function(r){
         return fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id='+r.code+'&start_date='+start)
@@ -2050,10 +2050,10 @@ Promise.all([load('etf_compare.json'),
             return {r:r,bbPos:bbPos,bias:bias,vRatio1:vRatio1,vRatio2:vRatio2,score:score,stage:stage,burst2:burst2};
           }).catch(function(){return null});
       })).then(function(list){
-        list=list.filter(Boolean).sort(function(a,b){return b.score-a.score});
+        if(!list.filter(Boolean).length){document.getElementById('rebound-body').innerHTML='<p class="muted">資料抓取失敗，請稍後重新整理。</p>';done=false;return}list=list.filter(Boolean).sort(function(a,b){return b.score-a.score});
         var watch=list.filter(function(x){return x.burst2});
         document.getElementById('rebound-body').innerHTML=
-          '<p class="muted">資料日 '+d.trade_date+'・今日下跌且量≥500張跌幅前36名再評分；連兩天爆量下跌名單 '+watch.length+' 檔</p>'
+          '<p class="muted">資料日 '+d.trade_date+'・今日下跌且量≥500張跌幅前24名再評分；連兩天爆量下跌名單 '+watch.length+' 檔</p>'
           +'<div class="tablewrap"><table><thead><tr><th>股票</th><th class="num">評分</th><th class="num">BB位置</th><th class="num">月乖離</th><th class="num">量增倍數今/昨</th><th>階段</th></tr></thead><tbody>'
           +list.map(function(x){return '<tr><td><a href="#/chart/'+x.r.code+'"><b>'+esc(x.r.name)+'</b></a><span class="code">'+esc(x.r.code)+'</span><span class="sub num">'+fmt(x.r.close,2)+' '+pct(x.r.change_pct)+'</span></td>'
             +'<td class="num"><b>'+x.score+'</b>/11</td>'

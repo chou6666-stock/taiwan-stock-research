@@ -572,6 +572,11 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <h2>族群分類</h2>
 <p class="lede" id="sectors-meta">載入族群資料中…</p>
 <div class="controls"><input type="search" id="sector-q" placeholder="搜尋代號或名稱，點個股看詳細"></div>
+<div class="controls" id="sector-mode">
+<button class="segbtn on" data-mode="fine">細產業</button>
+<button class="segbtn" data-mode="concept">概念股</button>
+<button class="segbtn" data-mode="industry">上市產業</button>
+</div>
 <div class="controls" id="sector-pills"></div>
 <div class="card" style="padding:8px 14px"><div class="tablewrap"><table id="sector-table"></table></div></div>
 <p class="muted">產業別來自證交所公司基本資料；千張大戶比來自集保股權分散表（每週更新）。法人與融資為盤後資料。僅供研究參考，非投資建議。</p>
@@ -749,18 +754,85 @@ load('us.json').then(function(d){
 
 
 /* ---------- 族群分類 + 個股詳細 + 自選比較 ---------- */
+
+var FINE_GROUPS={
+ 'ABF載板':['3037','8046','3189','2383','6274'],
+ 'IC設計':['2454','3034','2379','3661','3443','6415','4966','5269','8016','8299'],
+ '晶圓代工':['2330','2303','6770'],
+ '封測':['3711','2449','6239','8150','2325'],
+ '記憶體':['2408','2344','2337','8299','3260'],
+ 'PCB':['2313','2368','3044','4958','6269','3037','8046'],
+ '矽光子/CPO':['3081','4979','3363','3450','6442','3163'],
+ 'AI伺服器':['2317','2382','3231','6669','2376','2356','2324'],
+ '電腦廠':['2357','2376','2353','2395','2377','2324','2356'],
+ '面板':['3481','2409','6116','8069'],
+ '被動元件':['2327','2492','3026','2472','2375'],
+ '散熱':['3017','3324','2421','6230','3653'],
+ '電源供應器':['2308','2301','6282','3015'],
+ '電池':['6781','5227','6558','6127','1533','1560'],
+ '能源/綠電':['6806','6873','6869','1513','1519','1503','1605'],
+ '重電':['1513','1519','1503','1609','2371'],
+ '金融股':['2881','2882','2886','2891','2892','2884','2885','2880','2883','5880','2890','2887','5871','2834'],
+ '航運':['2603','2609','2615','2618','2610','2606','2637'],
+ '生技醫療':['6446','4743','1795','1762','4105','4142','6472'],
+ '軍工':['2634','6753','8222','2645','5371'],
+ '機器人':['2049','1597','4583','4571','2359','6215'],
+ '低軌衛星':['2313','6285','3491','6271','4906'],
+ '蘋果供應鏈':['2317','2382','3008','3406','6269','2474','3231'],
+ '車用電子':['2317','6279','3665','2439','1522','1536'],
+ '電信服務':['2412','3045','4904'],
+ '消費電子':['2357','2385','4938','2374','2324'],
+ '食品':['1216','1210','1227','1217','1234'],
+ '水泥鋼鐵':['1101','1102','2002','2014','2027'],
+ '塑膠石化':['1301','1303','1326','1304','6505'],
+ '營建':['5522','2542','2534','2501','9943'],
+ '觀光餐旅':['2727','2731','2707','2723','1268']
+};
+var CONCEPT_GROUPS={
+ 'AI概念':['2330','2317','2382','3231','6669','2454','3661','3037','3017','2308'],
+ 'CoWoS':['2330','3711','3131','3583','6640','5443'],
+ 'HBM/記憶體':['2408','2344','2337','8299'],
+ '電動車':['2317','2308','1533','3665','6279','1522'],
+ '充電樁':['2308','1519','1605','2371'],
+ '綠能/儲能':['6806','6873','6869','6781','5227'],
+ '資產股':['1402','1419','1434','1464','1220'],
+ '高殖利率':['2886','2892','2880','1303','2412'],
+ '0050成分':['2330','2317','2454','2308','3711','2383','2891','2881'],
+ '矽光子':['3081','4979','3363','3450','6442'],
+ '機器人':['2049','1597','4583','2359','6215'],
+ '低軌衛星':['2313','6285','3491','6271']
+};
+
 var CHIPS=null, STOCKS=null;
 function stockLink(code,name){return '<a href="#/stock/'+code+'"><b>'+esc(name)+'</b><span class="code">'+code+'</span></a>'}
 Promise.all([load('chips.json'),load('stocks.json')]).then(function(r){
   CHIPS=r[0]; STOCKS=r[1];
   document.getElementById('sectors-meta').textContent='盤後資料日 '+CHIPS.trade_date+'・大戶比資料日 '+(STOCKS.holders_date||'—')+'・點個股看法人/融資/大戶比';
-  var groups={};
+  var byCode={}; CHIPS.rows.forEach(function(r){byCode[r.code]=r});
+  var industryGroups={};
   CHIPS.rows.forEach(function(row){
     var ind=(STOCKS.stocks[row.code]||{}).industry||'其他';
-    (groups[ind]=groups[ind]||[]).push(row);
+    (industryGroups[ind]=industryGroups[ind]||[]).push(row);
   });
-  var names=Object.keys(groups).sort(function(a,b){return groups[b].length-groups[a].length});
+  function codeGroups(map){
+    var out={};
+    Object.keys(map).forEach(function(k){
+      out[k]=map[k].map(function(c){return byCode[c]}).filter(Boolean);
+    });
+    return out;
+  }
+  var MODES={fine:codeGroups(FINE_GROUPS),concept:codeGroups(CONCEPT_GROUPS),industry:industryGroups};
+  var groups=MODES.fine;
+  var names=Object.keys(groups);
   var cur=names[0];
+  document.querySelectorAll('#sector-mode button').forEach(function(b){
+    b.onclick=function(){
+      document.querySelectorAll('#sector-mode button').forEach(function(x){x.classList.toggle('on',x===b)});
+      groups=MODES[b.dataset.mode];
+      names=Object.keys(groups).sort(function(a,b2){return b.dataset.mode==='industry'?groups[b2].length-groups[a].length:0});
+      cur=names[0]; pills(); render();
+    };
+  });
   function pills(){
     document.getElementById('sector-pills').innerHTML=names.map(function(n){
       return '<button class="segbtn'+(n===cur?' on':'')+'" data-sector="'+esc(n)+'">'+esc(n)+' '+groups[n].length+'</button>';

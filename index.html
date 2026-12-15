@@ -412,6 +412,11 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div class="muted" style="font-size:13px;margin-top:4px">關鍵分點近20/60日連續買進追蹤，點進去看</div></a>
 <p class="lede">分點行為訊號、三大法人與融資融券，逐日累積成可回測的紀錄。</p>
 <div class="card" id="chips-rank-card">
+<div class="card"><h3>法人產業資金流向</h3>
+<div class="controls">
+<button class="segbtn on" data-flow="total">三大法人</button><button class="segbtn" data-flow="foreign">外資</button><button class="segbtn" data-flow="trust">投信</button>
+</div><div id="flow-body"><p class="muted">計算中…</p></div>
+<p class="muted">以個股法人買賣超張數×收盤價估算金額（億元），依上市產業分類彙總。</p></div>
 <h3 style="font-size:19px">法人籌碼排行</h3>
 <p class="muted" id="rank-meta" style="margin:0 0 12px">載入法人籌碼排行中…</p>
 <div class="controls">
@@ -1444,6 +1449,31 @@ load('data.json').then(function(d){
     +'<p class="muted" style="margin:8px 0 0">'+esc((d.branch_chips||{}).note||'')+'</p></div>';
 }).catch(function(e){fail(document.getElementById('ov-body'),e.message)});
 
+
+
+/* ---------- 法人產業資金流向 ---------- */
+(function(){
+  var chips=null,stocks=null,cat='total';
+  function render(){
+    if(!chips||!stocks)return;
+    var agg={};
+    chips.rows.forEach(function(r){
+      var ind=(stocks[r.code]||{}).industry;if(!ind)return;
+      agg[ind]=(agg[ind]||0)+(r.net[cat]||0)*r.close*1000/1e8;
+    });
+    var list=Object.keys(agg).map(function(k){return{name:k,v:agg[k]}}).sort(function(a,b){return b.v-a.v});
+    var show=list.slice(0,6).concat(list.slice(-6).reverse());
+    var mx=Math.max.apply(null,show.map(function(r){return Math.abs(r.v)}).concat([1]));
+    document.getElementById('flow-body').innerHTML=barRows(show,mx,function(v){return signed(v,1)+' 億'});
+  }
+  document.querySelectorAll('[data-flow]').forEach(function(b){
+    b.addEventListener('click',function(){cat=b.dataset.flow;
+      document.querySelectorAll('[data-flow]').forEach(function(x){x.classList.toggle('on',x===b)});render()});
+  });
+  Promise.all([load('chips.json'),load('stocks.json')]).then(function(a){
+    chips=a[0];stocks=a[1].stocks;render();
+  }).catch(function(){});
+})();
 
 /* ---------- 法人籌碼排行 ---------- */
 (function(){

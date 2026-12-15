@@ -293,7 +293,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div style="font-size:34px">🧩</div><div style="font-size:19px;font-weight:800;margin-top:8px">成分股</div>
 <div class="muted" style="font-size:13px;margin-top:4px">0050／0056 成分股籌碼</div></a>
 <a href="#/compare" style="grid-column:1/-1;display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;text-decoration:none;color:inherit">
-<div style="font-size:34px">⚖️</div><div style="font-size:19px;font-weight:800;margin-top:8px">美債20年ETF vs 0050</div>
+<div style="font-size:34px">⚖️</div><div style="font-size:19px;font-weight:800;margin-top:8px">0050 vs 0056 vs 美債20年ETF</div>
 <div class="muted" style="font-size:13px;margin-top:4px">股債長期比較＋自選標的股價比較</div></a>
 <a href="#/dividend" style="grid-column:1/-1;display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;text-decoration:none;color:inherit">
 <div style="font-size:34px">📅</div><div style="font-size:19px;font-weight:800;margin-top:8px">除權息月曆</div>
@@ -388,7 +388,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 
 <section class="page" id="page-compare">
 <p><a href="#/etfhub">← 回 ETF</a></p>
-<h2>美債20年ETF vs 0050</h2>
+<h2>0050 vs 0056 vs 美債20年ETF</h2>
 <div class="card">
 <h3>自選標的股價比較</h3>
 <p class="muted">輸入代號（逗號分隔，最多 6 檔），或選預設組合。圖表為期間漲跌幅（%），起點歸零比較。</p>
@@ -1863,8 +1863,36 @@ function lineChart(seriesList){
   });
   return svg+'</svg>';
 }
-load('etf_compare.json').then(function(d){
+Promise.all([load('etf_compare.json'),
+  fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=0056&start_date=2007-01-01')
+    .then(function(r){return r.json()}).then(function(j){return j.data}).catch(function(){return []})
+]).then(function(arr){var d=arr[0],raw56=arr[1];
   var a=d.a,b=d.b,sa=a.stats,sb=b.stats;
+  var c=null,sc=null;
+  if(raw56&&raw56.length){
+    var byM={},yr={};
+    raw56.forEach(function(r){var m=r.date.slice(0,7),y=r.date.slice(0,4);
+      byM[m]=r.close;
+      if(!yr[y])yr[y]={year:y,high:r.max,low:r.min,first:r.close,last:r.close};
+      yr[y].high=Math.max(yr[y].high,r.max);yr[y].low=Math.min(yr[y].low,r.min);yr[y].last=r.close;});
+    var months=Object.keys(byM).sort().map(function(m){return{month:m,close:byM[m]}});
+    var closes=raw56.map(function(r){return r.close});
+    var hi=raw56.reduce(function(x,r){return r.max>x.max?r:x}),lo=raw56.reduce(function(x,r){return r.min<x.min?r:x});
+    var peak=closes[0],mdd=0,mp='',mt='';
+    raw56.forEach(function(r){if(r.close>peak){peak=r.close;mp=r.date}
+      var dd=(r.close/peak-1)*100;if(dd<mdd){mdd=dd;mt=r.date}});
+    var rets=[];for(var i=1;i<months.length;i++)rets.push(months[i].close/months[i-1].close-1);
+    var mean=rets.reduce(function(x,y){return x+y},0)/rets.length;
+    var vol=Math.sqrt(rets.reduce(function(x,y){return x+(y-mean)*(y-mean)},0)/rets.length)*Math.sqrt(12)*100;
+    var years=(new Date(raw56[raw56.length-1].date)-new Date(raw56[0].date))/(365.25*864e5);
+    sc={last_close:closes[closes.length-1],start:raw56[0].date,end:raw56[raw56.length-1].date,
+      total_return_pct:(closes[closes.length-1]/closes[0]-1)*100,
+      cagr_pct:(Math.pow(closes[closes.length-1]/closes[0],1/years)-1)*100,
+      volatility_pct:vol,high:hi.max,high_date:hi.date,low:lo.min,low_date:lo.date,
+      max_drawdown_pct:mdd,mdd_peak:mp,mdd_trough:mt,
+      yearly:Object.keys(yr).sort().map(function(y){var o=yr[y];o.change_pct=(o.last/o.first-1)*100;return o})};
+    c={code:'0056',name:'元大高股息',monthly:months};
+  }
   document.getElementById('cmp-meta').textContent='0050 自 2003 年、00679B 自 2017 年上市起・價格報酬（未含配息還原）・最新 '+sa.end;
   function statCard(x,s,color){
     return '<div class="card"><h3><span style="color:'+color+'">●</span> '+esc(x.code)+' '+esc(x.name)+'</h3>'
@@ -1879,7 +1907,7 @@ load('etf_compare.json').then(function(d){
       +'<tr><td>最大回撤</td><td class="num down">'+fmt(s.max_drawdown_pct,1)+'% <span class="muted">'+esc(s.mdd_peak)+' → '+esc(s.mdd_trough)+'</span></td></tr>'
       +'</tbody></table></div>';
   }
-  var h='<div class="grid2">'+statCard(a,sa,'#f6465d')+statCard(b,sb,'#38bdf8')+'</div>';
+  var h='<div class="grid2">'+statCard(a,sa,'#f6465d')+(c?statCard(c,sc,'#f5d90a'):'')+statCard(b,sb,'#38bdf8')+'</div>';
   var startMonth=(d.common||{}).start||'2017-01';
   function indexed(x){
     var rows=x.monthly.filter(function(r){return r.month>=startMonth});
@@ -1887,8 +1915,8 @@ load('etf_compare.json').then(function(d){
     return rows.map(function(r){return{y:r.close/base*100}});
   }
   h+='<div class="card"><h3>共同期間指數化走勢（'+esc(startMonth)+' = 100）</h3>'
-    +lineChart([{points:indexed(a),color:'#f6465d'},{points:indexed(b),color:'#38bdf8'}])
-    +'<div class="muted"><span style="color:#f6465d">●</span> 0050 元大台灣50　<span style="color:#38bdf8">●</span> 00679B 元大美債20年</div>'
+    +lineChart([{points:indexed(a),color:'#f6465d'}].concat(c?[{points:indexed(c),color:'#f5d90a'}]:[]).concat([{points:indexed(b),color:'#38bdf8'}]))
+    + '<div class="muted"><span style="color:#f6465d">●</span> 0050 元大台灣50　<span style="color:#f5d90a">●</span> 0056 元大高股息　<span style="color:#38bdf8">●</span> 00679B 元大美債20年</div>'
     +'<p class="num" style="margin:10px 0 0">共同期間：0050 <b class="'+cls(d.common.a_return_pct)+'">'+signed(d.common.a_return_pct,1)+'%</b>・00679B <b class="'+cls(d.common.b_return_pct)+'">'+signed(d.common.b_return_pct,1)+'%</b>・60/40 年再平衡示範 <b class="'+cls(d.common.mix6040_return_pct)+'">'+signed(d.common.mix6040_return_pct,1)+'%</b>・月報酬相關係數 <b>'+fmt(d.correlation_monthly,2)+'</b></p></div>';
   h+='<div class="card"><h3>怎麼看這組股債搭配</h3><ul style="margin:0;padding-left:20px">'
     +'<li>兩者月報酬相關係數接近 0（'+fmt(d.correlation_monthly,2)+'），長期走勢幾乎不同步，搭配的主要價值在降低整體波動，而不是提高報酬。</li>'
@@ -1899,7 +1927,15 @@ load('etf_compare.json').then(function(d){
       +s.yearly.slice().reverse().map(function(r){return '<tr><td class="num">'+esc(r.year)+'</td><td class="num up">'+fmt(r.high,2)+'</td><td class="num down">'+fmt(r.low,2)+'</td><td class="num '+cls(r.change_pct)+'">'+pct(r.change_pct,1)+'</td></tr>'}).join('')
       +'</tbody></table></div></div>';
   }
-  h+='<div class="grid2">'+yearly(a,sa)+yearly(b,sb)+'</div>';
+  h+='<div class="card"><h3>高低轉折與事件對照</h3><ul style="margin:0;padding-left:20px">'
+    +'<li><b>2007–2008 金融海嘯</b>：0050/0056 同步重挫（0056 上市不久即遇熊市），高息無法避開系統性下跌；債券當時是避風港。</li>'
+    +'<li><b>2020 疫情與低利率</b>：00679B 衝上歷史高點（2020-03），股市急跌後 V 型反彈；0056 因金融/傳產權重高，反彈落後 0050。</li>'
+    +'<li><b>2022 全球升息</b>：股債同跌，00679B 長空開始；0056 靠高股息題材與成分股調整相對抗跌，吸引大量存股資金。</li>'
+    +'<li><b>2023–2024 AI 行情</b>：0050 由台積電領軍大幅領先；0056 漲幅溫和但配息穩定；00679B 在高利率下續弱。</li>'
+    +'<li><b>2025 0050 分割（一拆四）</b>：價格門檻降低、受益人數大增；比較時已做分割調整。</li>'
+    +'<li><b>判讀</b>：0050＝成長引擎、波動最大；0056＝現金流導向、波動中間、牛市落後；00679B＝利率反向工具，降息循環才有價格動能。三者皆為價格報酬，0056/00679B 含息後差距明顯縮小。</li>'
+    +'</ul></div>';
+  h+='<div class="grid2">'+yearly(a,sa)+(c?yearly(c,sc):'')+yearly(b,sb)+'</div>';
   h+='<p class="muted">'+esc(d.note||'')+'</p>';
   document.getElementById('cmp-body').innerHTML=h;
 }).catch(function(e){fail(document.getElementById('cmp-body'),e.message)});

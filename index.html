@@ -1089,6 +1089,19 @@ load('etf_00981a.json').then(function(d){
       +'<div class="kpi"><div class="label">'+esc(mv.date)+' 賣出/減碼</div><div class="value num down">'+fmt(sellLots)+' 張</div><div class="note">減碼＋出清合計（推估）</div></div>'
       +'<div class="kpi"><div class="label">未明顯異動</div><div class="value num">'+fmt(mv.diff.unchanged)+' 檔</div><div class="note">與前一揭露日比較</div></div></div>';
   }
+  if(d.dividends&&d.dividends.length){
+    var divs=d.dividends.slice().reverse(),latest=divs[0];
+    var totalDiv=d.dividends.reduce(function(s2,r){return s2+r.amount},0);
+    h+='<div class="card"><h3>配息與除息（季配）</h3>'
+      +'<p style="margin:0 0 10px">最近一季 <b>'+esc(latest.label)+'</b>：每單位配息 <b class="num">'+fmt(latest.amount,2)+' 元</b>（每張 '+fmt(latest.amount*1000)+' 元）'
+      +(latest.estimated?'，低於預估 '+fmt(latest.estimated,2)+' 元':'')
+      +'・最後買進日 <b class="num">'+esc(latest.last_buy_date)+'</b>・除息日 <b class="num">'+esc(latest.ex_date)+'</b>・發放日 <b class="num">'+esc(latest.pay_date)+'</b></p>'
+      +(latest.note?'<p class="muted" style="margin:0 0 10px">'+esc(latest.note)+'</p>':'')
+      +'<div class="tablewrap"><table><thead><tr><th>季別</th><th>每單位配息</th><th>最後買進日</th><th>除息日</th><th>發放日</th></tr></thead><tbody>'
+      +divs.map(function(r){return '<tr><td>'+esc(r.label)+'</td><td class="num"><b>'+fmt(r.amount,2)+' 元</b></td><td class="num">'+esc(r.last_buy_date)+'</td><td class="num">'+esc(r.ex_date)+'</td><td class="num">'+esc(r.pay_date)+'</td></tr>'}).join('')
+      +'</tbody></table></div>'
+      +'<p class="muted" style="margin:10px 0 0">歷次合計每單位 '+fmt(totalDiv,2)+' 元。配息來源可能為收益平準金，不代表基金實際報酬；除息後淨值會扣除配息金額。資料來源：統一投信收益分配公告。</p></div>';
+  }
   h+='<div class="card"><h3>成分股權重</h3>'+donut(d.all_holdings||[],d.holdings_count,d.weight_sum)+'</div>';
   h+='<div class="card"><h3>最近交易日買進／賣出（推估）</h3>';
   (d.moves||[]).slice(0,5).forEach(function(m){

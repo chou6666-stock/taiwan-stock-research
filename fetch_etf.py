@@ -368,6 +368,19 @@ def build_00981a(errors):
         "top_holdings": top[:15],
         "all_holdings": top,
         "moves": moves[::-1],
+        # 配息紀錄（統一投信收益分配公告，季配；新一季公告後手動加一筆）
+        "dividends": [
+            {"label": "2026 Q1", "amount": 0.41, "ex_date": "2026-03-17",
+             "pay_date": "2026-04-10", "last_buy_date": "2026-03-16"},
+            {"label": "2026 Q2", "amount": 0.63, "ex_date": "2026-06-16",
+             "pay_date": "2026-07-09", "last_buy_date": "2026-06-15"},
+            {"label": "2026 Q3", "amount": 0.63, "ex_date": "2026-09-16",
+             "pay_date": "2026-10-13", "last_buy_date": "2026-09-15"},
+            {"label": "2026 Q4", "amount": 0.16, "ex_date": "2026-12-16",
+             "pay_date": "2027-01-11", "last_buy_date": "2026-12-15",
+             "estimated": 0.47,
+             "note": "實際配發 0.16 元，低於 12/1 預估 0.47 元；配息來源全數為股利所得"},
+        ],
         "history_days": len(history),
         "note": ("持股為統一投信每日揭露之投資組合（每營業日 16:30 後更新），"
                  "經公開鏡像取得並與證交所淨值交叉驗證；買賣判定以股數變化"

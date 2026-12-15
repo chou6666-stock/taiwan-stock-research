@@ -294,6 +294,9 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/compare" style="grid-column:1/-1;display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;text-decoration:none;color:inherit">
 <div style="font-size:34px">⚖️</div><div style="font-size:19px;font-weight:800;margin-top:8px">美債20年ETF vs 0050</div>
 <div class="muted" style="font-size:13px;margin-top:4px">股債長期比較＋自選標的股價比較</div></a>
+<a href="#/dividend" style="grid-column:1/-1;display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;text-decoration:none;color:inherit">
+<div style="font-size:34px">📅</div><div style="font-size:19px;font-weight:800;margin-top:8px">除權息月曆</div>
+<div class="muted" style="font-size:13px;margin-top:4px">未來90天除權息預告（ETF＋個股）</div></a>
 </div>
 </section>
 <section class="page" id="page-active">
@@ -597,6 +600,15 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div class="controls" id="sector-pills"></div>
 <div class="card" style="padding:8px 14px"><div class="tablewrap"><table id="sector-table"></table></div></div>
 <p class="muted">產業別來自證交所公司基本資料；千張大戶比來自集保股權分散表（每週更新）。法人與融資為盤後資料。僅供研究參考，非投資建議。</p>
+</section>
+
+<section class="page" id="page-dividend">
+<p><a href="#/etfhub">← 回 ETF</a></p>
+<h2>除權息月曆</h2>
+<p class="lede" id="div-meta">載入除權息預告中…</p>
+<div class="controls"><input id="div-q" placeholder="搜尋代號或名稱" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px">
+<label class="muted"><input type="checkbox" id="div-etf"> 只看 ETF</label></div>
+<div id="div-body"></div>
 </section>
 
 <section class="page" id="page-cb">
@@ -1170,6 +1182,40 @@ document.querySelectorAll('#chart-ranges button').forEach(function(b){
 })();
 
 
+
+/* ---------- 除權息月曆 ---------- */
+(function(){
+  var rows=[];
+  function render(){
+    var q=document.getElementById('div-q').value.trim();
+    var etfOnly=document.getElementById('div-etf').checked;
+    var today=new Date().toISOString().slice(0,10);
+    var list=rows.filter(function(r){
+      if(etfOnly&&!/^00/.test(r.code))return false;
+      if(q&&r.code.indexOf(q)<0&&r.name.indexOf(q)<0)return false;
+      return true;});
+    var byDate={};
+    list.forEach(function(r){(byDate[r.date]=byDate[r.date]||[]).push(r)});
+    var h=Object.keys(byDate).sort().map(function(d){
+      var tag=d===today?'（今天）':(d<today?'（已除）':'');
+      return '<div class="card"><h3>'+d+tag+'・'+byDate[d].length+' 檔</h3><div class="tablewrap"><table>'
+        +'<thead><tr><th>標的</th><th>除權息</th><th class="num">現金股利</th><th class="num">配股率</th></tr></thead><tbody>'
+        +byDate[d].map(function(r){return '<tr><td><b>'+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td>'
+          +'<td>'+esc(r.type||'')+'</td><td class="num">'+(r.cash==null?'—':fmt(r.cash,3))+'</td>'
+          +'<td class="num">'+(r.stock_ratio==null?'—':fmt(r.stock_ratio,4))+'</td></tr>'}).join('')
+        +'</tbody></table></div></div>';
+    }).join('');
+    document.getElementById('div-body').innerHTML=h||'<p class="muted">沒有符合的除權息預告。</p>';
+  }
+  document.getElementById('div-q').addEventListener('input',render);
+  document.getElementById('div-etf').addEventListener('change',render);
+  load('dividend.json').then(function(d){
+    rows=d.rows||[];
+    document.getElementById('div-meta').textContent='未來90天除權息預告共 '+rows.length+' 筆・來源：'+d.source+'・最後買進日為除息日前一交易日';
+    render();
+  }).catch(function(e){fail(document.getElementById('div-body'),e.message)});
+})();
+
 /* ---------- 可轉債 ---------- */
 var CB=null;
 function renderCB(){
@@ -1209,7 +1255,7 @@ fetch('cb.json').then(function(r){return r.json()}).then(function(d){CB=d;render
  .catch(function(){document.getElementById('cb-meta').textContent='可轉債資料載入失敗，稍後再試。'});
 
 /* ---------- 路由 ---------- */
-var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb'];
+var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');
@@ -1225,7 +1271,7 @@ function route(){
   if(legacy[h])h=legacy[h];
   if(routes.indexOf(h)<0)h='overview';
   routes.forEach(function(r){document.getElementById('page-'+r).classList.toggle('active',r===h)});
-  var navH=['active','etf','00981a','top10','compare'].indexOf(h)>=0?'etfhub':(h==='masters'?'chips':h);
+  var navH=['active','etf','00981a','top10','compare','dividend'].indexOf(h)>=0?'etfhub':(h==='masters'?'chips':h);
   document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')===navH)});
   window.scrollTo(0,0);
 }

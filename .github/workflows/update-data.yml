@@ -44,6 +44,8 @@ jobs:
         run: python3 fetch_cb.py || echo "可轉債資料抓取失敗，保留舊 cb.json"
       - name: 更新除權息月曆
         run: python3 fetch_dividend.py || echo "除權息抓取失敗，保留舊 dividend.json"
+      - name: 更新策略篩選
+        run: python3 fetch_strategy.py || echo "策略抓取失敗，保留舊 strategy.json"
 
       - name: 抓取 ETF 專欄資料（行情/00981A 持股/0050 與美債20年歷史/0050 與 0056 成分股）
         run: python3 fetch_etf.py
@@ -52,7 +54,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dividend.json cb.json stocks.json us.json us_history.json data.json history.json chips.json chips_history.json etf.json etf_00981a.json etf_00981a_history.json etf_compare.json etf_compare_cache.json constituents.json
+          git add strategy.json dividend.json cb.json stocks.json us.json us_history.json data.json history.json chips.json chips_history.json etf.json etf_00981a.json etf_00981a_history.json etf_compare.json etf_compare_cache.json constituents.json
           if git diff --cached --quiet; then
             echo "資料無變更（休市或已是最新），不 commit。"
           else

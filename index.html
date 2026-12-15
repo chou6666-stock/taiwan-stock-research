@@ -1164,14 +1164,23 @@ function loadChart(key){
   var names={'TAIEX':'加權指數','^DJI':'道瓊工業','^GSPC':'標普500','^IXIC':'那斯達克','^SOX':'費城半導體','TSM':'台積電ADR','^VIX':'VIX恐慌指數','CL=F':'西德州原油','GC=F':'黃金','TWD=X':'美元/台幣','^TNX':'美債10年殖利率'};
   CHART.name=names[key]||key; CHART.offset=0;
   document.getElementById('chart-title').textContent=CHART.name+' 走勢圖';
+  if(/^\d{4,6}[A-Z]?$/.test(key)){
+    Promise.all([load('chips.json').catch(function(){return null}),load('strategy.json').catch(function(){return null})]).then(function(ds){
+      var nm='';
+      ds.forEach(function(d){if(d&&d.rows){var m=d.rows.filter(function(r){return r.code===key})[0];if(m&&m.name)nm=m.name}});
+      if(nm){CHART.name=key+' '+nm;document.getElementById('chart-title').textContent=CHART.name+' 走勢圖';if(CHART.rows.length)drawChart()}
+    });
+  }
   document.getElementById('chart-info').textContent='載入中…';
   function done(rows){CHART.rows=rows;drawChart()}
   if(key==='TAIEX'||/^\d{4,6}[A-Z]?$/.test(key)){
-    var start=new Date(Date.now()-5*365*864e5).toISOString().slice(0,10);
-    fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id='+key+'&start_date='+start)
-      .then(function(r){return r.json()})
-      .then(function(j){done(j.data.map(function(d){return [d.date,d.open,d.max,d.min,d.close,d.Trading_Volume]}))})
-      .catch(function(e){document.getElementById('chart-info').textContent='載入失敗：'+e.message});
+    var start=new Date(Date.now()-3*365*864e5).toISOString().slice(0,10);
+    (function attempt(n){
+      fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id='+key+'&start_date='+start)
+        .then(function(r){return r.json()})
+        .then(function(j){if(!j.data||!j.data.length)throw new Error('查無資料');done(j.data.map(function(d){return [d.date,d.open,d.max,d.min,d.close,d.Trading_Volume]}))})
+        .catch(function(e){if(n<3)setTimeout(function(){attempt(n+1)},1200*n);else document.getElementById('chart-info').textContent='載入失敗，請稍後重新整理。'});
+    })(1);
   }else{
     load('us_history.json').then(function(d){
       var rows=d.history[key];

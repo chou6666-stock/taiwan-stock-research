@@ -59,12 +59,22 @@ def main():
         print("MIS CB quotes",len(mis))
     except Exception as e: print("MIS skip",e)
     q={r.get("SecuritiesCompanyCode"):r for r in quotes}
-    listed={}
+    listed={}; chips_trade=None
     try:
         chips=json.load(open(os.path.join(BASE,"chips.json")))
         listed={r["code"]:r for r in chips.get("rows",[])}
+        chips_trade=chips.get("trade_date")
     except Exception: pass
-    rows=[]; trade=None
+    # 資料日：優先 CB 報價（MIS 的 d 欄，YYYYMMDD），其次櫃買行情日期（民國年），再退回籌碼資料日
+    def roc_date(ds):
+        ds=str(ds or "")
+        return f"{int(ds[:3])+1911}-{ds[3:5]}-{ds[5:7]}" if len(ds)==7 and ds.isdigit() else None
+    mis_dates=[d8(str(it.get("d") or "")) for it in mis.values()]
+    mis_dates=[d for d in mis_dates if d and d<=today.isoformat()]
+    quote_dates=[roc_date(r.get("Date")) for r in quotes]
+    quote_dates=[d for d in quote_dates if d and d<=today.isoformat()]
+    trade=(max(mis_dates) if mis_dates else None) or (max(quote_dates) if quote_dates else None) or chips_trade
+    rows=[]
     for r in terms:
         code=(r.get("BondCode") or "").strip(); mat=r.get("MaturityDate") or ""
         if not code or not mat or mat<today.strftime("%Y%m%d"): continue
@@ -84,8 +94,6 @@ def main():
         if put_date and put_price and cb_close:
             put_days=(datetime.strptime(put_date,"%Y-%m-%d").date()-today).days
             if put_days>0: put_yield=round(((put_price/cb_close)**(365/put_days)-1)*100,2)
-        if cq and cq.get("Date"):
-            ds=cq["Date"]; trade=f"{int(ds[:3])+1911}-{ds[3:5]}-{ds[5:7]}" if len(ds)==7 else trade
         rows.append({"code":code,"name":r.get("ShortName"),"issuer":issuer,"issuer_name":r.get("IssuerName"),
           "cb_close":cb_close,"cb_volume":cb_vol,"stock_close":stock_close,"conv_price":conv,"conv_price_issue":f(r.get("Conversion/ExchangePriceAtIssuance")),
           "conv_value":conv_value,"premium_pct":premium,"issue_date":d8(r.get("IssueDate") or ""),

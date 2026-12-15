@@ -572,6 +572,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <h2>族群分類</h2>
 <p class="lede" id="sectors-meta">載入族群資料中…</p>
 <div class="controls"><input type="search" id="sector-q" placeholder="搜尋代號或名稱，點個股看詳細"></div>
+<div class="controls"><button class="segbtn" id="sector-cmp">比較選取（0）</button><span class="muted">勾選 2-6 檔後按比較</span></div>
 <div class="controls" id="sector-mode">
 <button class="segbtn on" data-mode="fine">細產業</button>
 <button class="segbtn" data-mode="concept">概念股</button>
@@ -844,10 +845,10 @@ Promise.all([load('chips.json'),load('stocks.json')]).then(function(r){
     var rows=q?CHIPS.rows.filter(function(r){return r.code.indexOf(q)>=0||r.name.indexOf(q)>=0}):groups[cur].slice();
     rows.sort(function(a,b){return (b.volume_lots||0)-(a.volume_lots||0)});
     document.getElementById('sector-table').innerHTML=
-      '<tr><th>個股</th><th class="num">收盤</th><th class="num">漲跌</th><th class="num">法人買超%</th><th class="num">連買</th><th class="num">融資增減</th><th class="num">千張大戶%</th></tr>'
+      '<tr><th>選</th><th>個股</th><th class="num">收盤</th><th class="num">漲跌</th><th class="num">法人買超%</th><th class="num">連買</th><th class="num">融資增減</th><th class="num">千張大戶%</th></tr>'
       +rows.slice(0,80).map(function(r){
         var st=STOCKS.stocks[r.code]||{};
-        return '<tr><td>'+stockLink(r.code,r.name)+(q?' <span class="muted">'+esc(st.industry||'')+'</span>':'')+'</td>'
+        return '<tr><td><input type="checkbox" class="sector-pick" value="'+r.code+'" style="width:20px;height:20px"></td><td>'+stockLink(r.code,r.name)+(q?' <span class="muted">'+esc(st.industry||'')+'</span>':'')+'</td>'
         +'<td class="num">'+fmt(r.close,2)+'</td><td class="num '+cls(r.change_pct)+'">'+pct(r.change_pct)+'</td>'
         +'<td class="num '+cls(r.pct.total)+'">'+fmt(r.pct.total,2)+'%</td>'
         +'<td class="num">'+streak(r.streak.total)+'</td>'
@@ -856,6 +857,16 @@ Promise.all([load('chips.json'),load('stocks.json')]).then(function(r){
       }).join('');
   }
   document.getElementById('sector-q').addEventListener('input',render);
+  document.getElementById('sector-cmp').onclick=function(){
+    var picks=Array.prototype.map.call(document.querySelectorAll('.sector-pick:checked'),function(x){return x.value});
+    if(picks.length<2){alert('請勾選至少 2 檔');return}
+    document.getElementById('cmp-input').value=picks.slice(0,6).join(',');
+    location.hash='#/compare'; setTimeout(runCompare,300);
+  };
+  document.getElementById('sector-table').addEventListener('change',function(){
+    var n=document.querySelectorAll('.sector-pick:checked').length;
+    document.getElementById('sector-cmp').textContent='比較選取（'+n+'）';
+  });
   pills(); render();
   if(location.hash.indexOf('#/stock/')===0) renderStock(location.hash.split('/')[2]);
 }).catch(function(e){fail(document.getElementById('sector-table'),e.message)});

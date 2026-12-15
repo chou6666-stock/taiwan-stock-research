@@ -550,7 +550,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 
 <section class="page" id="page-tech">
 <h2>個股技術分析</h2>
-<p class="lede">輸入台股代號看 K 線走勢，預設載入布林通道與成交量（Vol），可切換日線／週線／月線／季線／半年線／年線與近60／120／240根。資料來源：FinMind 整理之證交所／櫃買中心日成交資訊（上市櫃皆可查，近10年），布林通道（20期、±2σ）與成交量由本站計算。</p>
+<p class="lede">輸入台股代號看 K 線走勢，預設載入布林通道與成交量（Vol），可切換日線／週線／月線／季線／半年線／年線與近60／120／240根。資料來源：FinMind 整理之證交所／櫃買中心日成交資訊（上市櫃皆可查，近10年），布林通道（中軌20MA、上/下通道±2.00）與成交量由本站計算。</p>
 <div class="card">
 <p style="margin:0 0 10px">
 <input id="tech-code" inputmode="numeric" placeholder="輸入代號，如 2330" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;width:150px">
@@ -559,7 +559,13 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <p style="margin:0" id="tech-quick"></p>
 <p style="margin:10px 0 0" id="tech-intervals"></p>
 </div>
-<div class="card" style="padding:6px"><div id="tech-info" class="muted" style="padding:6px 8px"></div><canvas id="tech-canvas" style="width:100%;height:520px;display:block"></canvas></div>
+<div class="card"><div class="controls ind-controls">
+<button class="segbtn" data-overlay="ma">MA</button><button class="segbtn on" data-overlay="bband">BBAND</button>
+<span class="muted">｜副圖</span>
+<button class="segbtn on" data-sub="macd">MACD</button><button class="segbtn" data-sub="kd">KD</button>
+<span class="muted">布林：中軌20MA・上/下通道±2.00</span></div>
+</div>
+<div class="card" style="padding:6px"><div id="tech-info" class="muted" style="padding:6px 8px"></div><canvas id="tech-canvas" style="width:100%;height:640px;display:block"></canvas></div>
 <div class="card">
 <h3>判讀提醒</h3>
 <ul style="margin:0;padding-left:20px">
@@ -616,9 +622,14 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <button class="segbtn" data-days="1095">3年</button>
 <button class="segbtn" data-days="9999">全部</button>
 </div>
+<div class="controls ind-controls">
+<button class="segbtn" data-overlay="ma">MA</button><button class="segbtn on" data-overlay="bband">BBAND</button>
+<span class="muted">｜副圖</span>
+<button class="segbtn on" data-sub="macd">MACD</button><button class="segbtn" data-sub="kd">KD</button>
+<span class="muted">布林：中軌20MA・上/下通道±2.00</span></div>
 <div class="card" style="padding:10px">
-<canvas id="chart-canvas" style="width:100%;height:420px;touch-action:none;cursor:grab"></canvas>
-<p class="muted" style="margin:6px 0 0">雙指縮放／滾輪縮放，拖曳平移，點按看當日開高低收。均線 5/20/60/120。</p>
+<canvas id="chart-canvas" style="width:100%;height:640px;touch-action:none;cursor:grab"></canvas>
+<p class="muted" style="margin:6px 0 0">雙指縮放／滾輪縮放，拖曳平移。主圖可切 MA／BBAND（中軌20MA、上下±2.00），下方 VOL，副圖可切 MACD／KD。</p>
 </div>
 </section>
 
@@ -708,56 +719,111 @@ function techAggregate(rows,interval){
   });
   return order.map(function(k){return groups[k];});
 }
-function techDraw(rows){
-  var cv=document.getElementById('tech-canvas'),info=document.getElementById('tech-info');
-  var dpr=window.devicePixelRatio||1,W=cv.clientWidth||800,H=520;
+
+/* ---------- 券商式K線（主圖MA/BBAND＋VOL＋MACD/KD） ---------- */
+var IND={overlay:'bband',sub:'macd'};
+function emaArr(vals,n){var k=2/(n+1),out=[],prev=null;vals.forEach(function(v){prev=prev==null?v:v*k+prev*(1-k);out.push(prev)});return out}
+function smaArr(vals,n){return vals.map(function(_,i){if(i<n-1)return null;var t=0;for(var j=i-n+1;j<=i;j++)t+=vals[j];return t/n})}
+function drawBroker(cv,rows,start,end){
+  var dpr=window.devicePixelRatio||1,W=cv.clientWidth||800,H=640;
   cv.width=W*dpr;cv.height=H*dpr;
   var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
-  ctx.fillStyle='#0b1626';ctx.fillRect(0,0,W,H);
-  if(!rows.length){info.textContent='查無資料：請確認代號正確。';return;}
-  var period=Math.min(20,rows.length);
-  var closesAll=rows.map(function(r){return r.c});
-  var bbAll=rows.map(function(_,i){
-    if(i<period-1)return null;
-    var slice=closesAll.slice(i-period+1,i+1),mean=slice.reduce(function(a,b){return a+b},0)/period;
-    var sd=Math.sqrt(slice.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/period);
-    return{mid:mean,up:mean+2*sd,dn:Math.max(0,mean-2*sd)};
-  });
-  var data=rows.slice(-techState.range);
-  var bb=bbAll.slice(-techState.range);
-  var maxP=-Infinity,minP=Infinity,maxV=0;
-  data.forEach(function(r,i){maxP=Math.max(maxP,r.h,bb[i]?bb[i].up:-Infinity);minP=Math.min(minP,r.l,bb[i]?bb[i].dn:Infinity);maxV=Math.max(maxV,r.v);});
-  var pad=(maxP-minP)*0.06||1;maxP+=pad;minP-=pad;
-  var L=8,R=58,T=14,priceH=H*0.72,volT=T+priceH+18,volH=H-volT-26;
-  var x=function(i){return L+(W-L-R)*(i+0.5)/data.length};
-  var y=function(p){return T+priceH*(1-(p-minP)/(maxP-minP))};
-  var bw=Math.max(1,(W-L-R)/data.length*0.62);
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  var vis=rows.slice(start,end);if(!vis.length)return null;
+  var closes=rows.map(function(r){return r[4]}),vols=rows.map(function(r){return r[5]||0});
+  var ma5=smaArr(closes,5),ma10=smaArr(closes,10),ma20=smaArr(closes,20),ma60=smaArr(closes,60);
+  var bb=rows.map(function(_,i){if(i<19)return null;var sl=closes.slice(i-19,i+1),m=ma20[i];
+    var sd=Math.sqrt(sl.reduce(function(a,b){return a+(b-m)*(b-m)},0)/20);
+    return{up:m+2*sd,mid:m,dn:Math.max(0,m-2*sd)}});
+  var vma5=smaArr(vols,5),vma10=smaArr(vols,10);
+  var e12=emaArr(closes,12),e26=emaArr(closes,26);
+  var dif=closes.map(function(_,i){return e12[i]-e26[i]}),dem=emaArr(dif,9);
+  var osc=dif.map(function(v,i){return v-dem[i]});
+  var kdK=[],kdD=[],pk=50,pd=50;
+  rows.forEach(function(r,i){var lo=1e18,hi=-1e18;for(var j=Math.max(0,i-8);j<=i;j++){lo=Math.min(lo,rows[j][3]);hi=Math.max(hi,rows[j][2])}
+    var rsv=hi>lo?(r[4]-lo)/(hi-lo)*100:50;pk=pk*2/3+rsv/3;pd=pd*2/3+pk/3;kdK.push(pk);kdD.push(pd)});
+  var padR=64,L=4,priceT=26,priceH=H*0.52,volLabT=priceT+priceH+8,volT=volLabT+20,volH=H*0.15,subLabT=volT+volH+8,subT=subLabT+20,subH=H-subT-24;
+  var hi=-1e18,lo=1e18,vmax=0;
+  vis.forEach(function(r,i){var gi=start+i;hi=Math.max(hi,r[2]);lo=Math.min(lo,r[3]);vmax=Math.max(vmax,r[5]||0);
+    if(IND.overlay==='bband'&&bb[gi]){hi=Math.max(hi,bb[gi].up);lo=Math.min(lo,bb[gi].dn)}});
+  var pad=(hi-lo)*0.05||1;hi+=pad;lo-=pad;
+  var bw=(W-padR-L)/vis.length;
+  function X(i){return L+i*bw+bw/2}
+  function Y(v){return priceT+(hi-v)/((hi-lo)||1)*priceH}
   ctx.font='11px sans-serif';
-  for(var g=0;g<=4;g++){var p=minP+(maxP-minP)*g/4,yy=y(p);
-    ctx.strokeStyle='rgba(255,255,255,.08)';ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(W-R,yy);ctx.stroke();
-    ctx.fillStyle='#8fa3bf';ctx.fillText(p.toFixed(p<100?1:0),W-R+6,yy+4);}
-  function line(key,color){ctx.strokeStyle=color;ctx.lineWidth=1.2;ctx.beginPath();var started=false;
-    bb.forEach(function(b,i){if(!b)return;var xx=x(i),yy=y(b[key]);if(!started){ctx.moveTo(xx,yy);started=true;}else ctx.lineTo(xx,yy);});ctx.stroke();}
-  line('up','rgba(96,165,250,.85)');line('mid','rgba(250,204,21,.85)');line('dn','rgba(96,165,250,.85)');
-  data.forEach(function(r,i){
-    var up=r.c>=r.o,col=up?'#f87171':'#34d399';
-    ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(x(i),y(r.h));ctx.lineTo(x(i),y(r.l));ctx.stroke();
-    var top=y(Math.max(r.o,r.c)),bot=y(Math.min(r.o,r.c));
-    ctx.fillRect(x(i)-bw/2,top,bw,Math.max(1,bot-top));
-    var vh=volH*(r.v/maxV);
-    ctx.globalAlpha=.75;ctx.fillRect(x(i)-bw/2,volT+volH-vh,bw,vh);ctx.globalAlpha=1;
-  });
-  ctx.fillStyle='#8fa3bf';
-  ctx.fillText(data[0].date,L,H-8);
-  var last=data[data.length-1];
-  ctx.fillText(last.date,W-R-62,H-8);
-  ctx.fillText('Vol（張）',L,volT-5);
-  var lb=bb[bb.length-1];
+  for(var g=0;g<=4;g++){var v=lo+(hi-lo)*g/4,y=Y(v);
+    ctx.strokeStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-padR,y);ctx.stroke();
+    ctx.fillStyle='#ccc';ctx.fillText(v.toLocaleString(undefined,{maximumFractionDigits:v<100?2:0}),W-padR+6,y+4);}
+  function line(arr,color,top,hgt,mn,mx){
+    ctx.strokeStyle=color;ctx.lineWidth=1.3;ctx.beginPath();var st=false;
+    vis.forEach(function(r,i){var val=arr[start+i];if(val==null)return;
+      var yy=top+(mx-val)/((mx-mn)||1)*hgt;
+      if(!st){ctx.moveTo(X(i),yy);st=true}else ctx.lineTo(X(i),yy)});ctx.stroke();ctx.lineWidth=1;}
+  vis.forEach(function(r,i){var up=r[4]>=r[1],col=up?'#f6465d':'#2ebd85';
+    ctx.strokeStyle=col;ctx.fillStyle=col;
+    ctx.beginPath();ctx.moveTo(X(i),Y(r[2]));ctx.lineTo(X(i),Y(r[3]));ctx.stroke();
+    var y1=Y(Math.max(r[1],r[4])),y2=Y(Math.min(r[1],r[4]));
+    ctx.fillRect(X(i)-Math.max(1,bw*0.32),y1,Math.max(2,bw*0.64),Math.max(1,y2-y1));});
+  var lastI=end-1,lab='';
+  if(IND.overlay==='bband'){
+    line(bb.map(function(b){return b?b.up:null}),'#f5d90a',priceT,priceH,lo,hi);
+    line(ma20,'#4cc2ff',priceT,priceH,lo,hi);
+    line(bb.map(function(b){return b?b.dn:null}),'#c04df9',priceT,priceH,lo,hi);
+    if(bb[lastI])lab='BBAND 上:'+bb[lastI].up.toFixed(2)+' T20:'+bb[lastI].mid.toFixed(2)+' 下:'+bb[lastI].dn.toFixed(2);
+  }else{
+    line(ma5,'#f5d90a',priceT,priceH,lo,hi);line(ma10,'#4cc2ff',priceT,priceH,lo,hi);
+    line(ma20,'#c04df9',priceT,priceH,lo,hi);line(ma60,'#2ebd85',priceT,priceH,lo,hi);
+    lab='MA 5:'+(ma5[lastI]?ma5[lastI].toFixed(2):'—')+' 10:'+(ma10[lastI]?ma10[lastI].toFixed(2):'—')+' 20:'+(ma20[lastI]?ma20[lastI].toFixed(2):'—')+' 60:'+(ma60[lastI]?ma60[lastI].toFixed(2):'—');
+  }
+  ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText(lab,L+4,16);ctx.font='11px sans-serif';
+  ctx.fillStyle='#fff';ctx.fillText('VOL 5T:'+Math.round(vma5[lastI]||0).toLocaleString()+' 10T:'+Math.round(vma10[lastI]||0).toLocaleString(),L+4,volLabT+12);
+  vis.forEach(function(r,i){var up=r[4]>=r[1];ctx.fillStyle=up?'#f6465d':'#2ebd85';
+    var vh=vmax?(r[5]||0)/vmax*volH:0;
+    ctx.fillRect(X(i)-Math.max(1,bw*0.32),volT+volH-vh,Math.max(2,bw*0.64),vh);});
+  line(vma5,'#f5d90a',volT,volH,0,vmax||1);line(vma10,'#4cc2ff',volT,volH,0,vmax||1);
+  ctx.fillStyle='#ccc';ctx.fillText(vmax.toLocaleString(),W-padR+6,volT+10);
+  if(IND.sub==='macd'){
+    var mn=1e18,mx=-1e18;vis.forEach(function(r,i){var gi=start+i;mn=Math.min(mn,dif[gi],dem[gi],osc[gi]);mx=Math.max(mx,dif[gi],dem[gi],osc[gi])});
+    var y0=subT+(mx-0)/((mx-mn)||1)*subH;
+    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.moveTo(L,y0);ctx.lineTo(W-padR,y0);ctx.stroke();
+    vis.forEach(function(r,i){var val=osc[start+i];ctx.fillStyle=val>=0?'#f6465d':'#2ebd85';
+      var yy=subT+(mx-val)/((mx-mn)||1)*subH;
+      ctx.fillRect(X(i)-Math.max(1,bw*0.32),Math.min(y0,yy),Math.max(2,bw*0.64),Math.max(1,Math.abs(yy-y0)));});
+    line(dif,'#f5d90a',subT,subH,mn,mx);line(dem,'#4cc2ff',subT,subH,mn,mx);
+    ctx.fillStyle='#fff';ctx.fillText('MACD DIF12-26:'+dif[lastI].toFixed(2)+' MACD9:'+dem[lastI].toFixed(2)+' OSC:'+osc[lastI].toFixed(2),L+4,subLabT+12);
+  }else{
+    [20,50,80].forEach(function(v){var yy=subT+(100-v)/100*subH;
+      ctx.strokeStyle='rgba(255,255,255,.15)';ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(W-padR,yy);ctx.stroke();
+      ctx.fillStyle='#ccc';ctx.fillText(v,W-padR+6,yy+4);});
+    line(kdK,'#f5d90a',subT,subH,0,100);line(kdD,'#4cc2ff',subT,subH,0,100);
+    ctx.fillStyle='#fff';ctx.fillText('KD(9,3,3) K:'+kdK[lastI].toFixed(1)+' D:'+kdD[lastI].toFixed(1),L+4,subLabT+12);
+  }
+  ctx.fillStyle='#ccc';
+  ctx.fillText(vis[0][0],L,H-6);
+  var ld=vis[vis.length-1][0];ctx.fillText(ld,W-padR-ctx.measureText(ld).width,H-6);
+  return {bb:bb[lastI],dif:dif[lastI],dem:dem[lastI],k:kdK[lastI],d:kdD[lastI]};
+}
+function bindIndControls(redraw){
+  document.querySelectorAll('[data-overlay]').forEach(function(b){b.onclick=function(){IND.overlay=b.dataset.overlay;
+    document.querySelectorAll('[data-overlay]').forEach(function(x){x.classList.toggle('on',x.dataset.overlay===IND.overlay)});redraw()}});
+  document.querySelectorAll('[data-sub]').forEach(function(b){b.onclick=function(){IND.sub=b.dataset.sub;
+    document.querySelectorAll('[data-sub]').forEach(function(x){x.classList.toggle('on',x.dataset.sub===IND.sub)});redraw()}});
+}
+
+var techRowsCache=[];
+function techDraw(rows){
+  techRowsCache=rows;
+  var cv=document.getElementById('tech-canvas'),info=document.getElementById('tech-info');
+  if(!rows.length){info.textContent='查無資料：請確認代號正確。';return;}
+  var norm=rows.map(function(r){return [r.date,r.o,r.h,r.l,r.c,r.v]});
+  var start=Math.max(0,rows.length-techState.range);
+  var res=drawBroker(cv,norm,start,rows.length);
+  var last=rows[rows.length-1];
   info.innerHTML='<b style="color:var(--text)">'+esc(techState.code)+'</b> 收盤 '+fmt(last.c,2)+'（'+last.date+'）'
-    +(lb?'・布林('+period+'期)上軌 '+fmt(lb.up,2)+'／中軌 '+fmt(lb.mid,2)+'／下軌 '+fmt(lb.dn,2):'')
+    +(res&&res.bb?'・BBAND上 '+fmt(res.bb.up,2)+'／T20 '+fmt(res.bb.mid,2)+'／下 '+fmt(res.bb.dn,2):'')
     +'・成交量 '+fmt(Math.round(last.v))+' 張';
 }
+bindIndControls(function(){if(techRowsCache.length)techDraw(techRowsCache);drawChart();});
 function techLoad(){
   var info=document.getElementById('tech-info');
   info.textContent='載入資料中…';
@@ -1022,39 +1088,9 @@ var CHART={rows:[],view:180,offset:0,name:''};
 function ma(rows,n,i){if(i<n-1)return null;var t=0;for(var j=i-n+1;j<=i;j++)t+=rows[j][4];return t/n}
 function drawChart(){
   var cv=document.getElementById('chart-canvas'); if(!cv||!CHART.rows.length)return;
-  var dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=420;
-  cv.width=W*dpr; cv.height=H*dpr;
-  var ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
-  var rows=CHART.rows, end=rows.length-CHART.offset, start=Math.max(0,end-CHART.view);
-  var vis=rows.slice(start,end); if(!vis.length)return;
-  var hi=-1e18,lo=1e18,vmax=0;
-  vis.forEach(function(r){hi=Math.max(hi,r[2]);lo=Math.min(lo,r[3]);vmax=Math.max(vmax,r[5]||0)});
-  var padR=64,padT=14,priceH=H*0.74,volT=H*0.80,volH=H*0.16;
-  var bw=(W-padR)/vis.length;
-  function Y(v){return padT+(hi-v)/((hi-lo)||1)*priceH}
-  ctx.strokeStyle='rgba(255,255,255,.08)';ctx.fillStyle='#8fa3bf';ctx.font='11px sans-serif';
-  for(var g=0;g<=4;g++){var v=lo+(hi-lo)*g/4,y=Y(v);
-    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W-padR,y);ctx.stroke();
-    ctx.fillText(v.toLocaleString(undefined,{maximumFractionDigits:2}),W-padR+6,y+4);}
-  vis.forEach(function(r,i){
-    var x=i*bw+bw/2, up=r[4]>=r[1], col=up?'#f6465d':'#2ebd85';
-    ctx.strokeStyle=col;ctx.fillStyle=col;
-    ctx.beginPath();ctx.moveTo(x,Y(r[2]));ctx.lineTo(x,Y(r[3]));ctx.stroke();
-    var y1=Y(Math.max(r[1],r[4])),y2=Y(Math.min(r[1],r[4]));
-    ctx.fillRect(x-Math.max(1,bw*0.32),y1,Math.max(2,bw*0.64),Math.max(1,y2-y1));
-    if(vmax){var vh=(r[5]||0)/vmax*volH;ctx.globalAlpha=.55;ctx.fillRect(x-Math.max(1,bw*0.32),volT+volH-vh,Math.max(2,bw*0.64),vh);ctx.globalAlpha=1;}
-  });
-  [[5,'#4cc2ff'],[20,'#7bed9f'],[60,'#f5a623'],[120,'#f5c542']].forEach(function(cfg){
-    ctx.strokeStyle=cfg[1];ctx.lineWidth=1.4;ctx.beginPath();var started=false;
-    vis.forEach(function(r,i){var v=ma(rows,cfg[0],start+i);if(v==null)return;
-      var x=i*bw+bw/2; if(!started){ctx.moveTo(x,Y(v));started=true}else ctx.lineTo(x,Y(v));});
-    ctx.stroke();ctx.lineWidth=1;
-  });
-  ctx.fillStyle='#8fa3bf';
-  ctx.fillText(vis[0][0],2,H-4);
-  var last=vis[vis.length-1][0];
-  ctx.fillText(last,W-padR-ctx.measureText(last).width,H-4);
-  var r=vis[vis.length-1];
+  var rows=CHART.rows,end=rows.length-CHART.offset,start=Math.max(0,end-CHART.view);
+  drawBroker(cv,rows,start,end);
+  var r=rows[end-1];
   document.getElementById('chart-info').textContent=CHART.name+'・'+r[0]+' 開 '+fmt(r[1],2)+' 高 '+fmt(r[2],2)+' 低 '+fmt(r[3],2)+' 收 '+fmt(r[4],2);
 }
 function loadChart(key){

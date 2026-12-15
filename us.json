@@ -1,6 +1,6 @@
 {
  "trade_date": "2026-12-15",
- "generated_at": "2026-12-15 14:08:07 UTC+08:00",
+ "generated_at": "2026-12-15 14:54:43 UTC+08:00",
  "items": [
   {
    "symbol": "^DJI",
@@ -53,25 +53,25 @@
   {
    "symbol": "CL=F",
    "date": "2026-12-15",
-   "close": 77.95,
-   "change": 0.43,
-   "change_pct": 0.55,
+   "close": 77.88,
+   "change": 0.36,
+   "change_pct": 0.46,
    "name": "西德州原油"
   },
   {
    "symbol": "GC=F",
    "date": "2026-12-15",
-   "close": 3718.0,
-   "change": 28.4,
-   "change_pct": 0.77,
+   "close": 3716.3,
+   "change": 26.7,
+   "change_pct": 0.72,
    "name": "黃金"
   },
   {
    "symbol": "TWD=X",
    "date": "2026-12-15",
-   "close": 33.1,
-   "change": 0.06,
-   "change_pct": 0.17,
+   "close": 33.12,
+   "change": 0.07,
+   "change_pct": 0.21,
    "name": "美元/台幣"
   },
   {

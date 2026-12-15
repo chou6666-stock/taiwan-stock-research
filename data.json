@@ -18,9 +18,9 @@
   "close": 36102.06,
   "change": -926.11,
   "change_pct": -2.5,
-  "trade_value": 601983041610.0,
-  "trade_volume": 9382564600.0,
-  "transactions": 2521742.0
+  "trade_value": 622553203688.0,
+  "trade_volume": 9519971684.0,
+  "transactions": 4457473.0
  },
  "taiex_history": [
   {
@@ -87,7 +87,7 @@
    "date": "2026-12-15",
    "close": 36102.06,
    "change": -926.11,
-   "trade_value": 601983041610.0
+   "trade_value": 622553203688.0
   }
  ],
  "sectors": [
@@ -291,7 +291,7 @@
    "close": 2000.0,
    "change": -50.0,
    "change_pct": -2.44,
-   "trade_value": 64525885000.0
+   "trade_value": 70251118590.0
   },
   {
    "code": "2317",
@@ -299,7 +299,7 @@
    "close": 206.0,
    "change": -3.0,
    "change_pct": -1.44,
-   "trade_value": 5246786000.0
+   "trade_value": 5355923177.0
   },
   {
    "code": "2454",
@@ -307,7 +307,7 @@
    "close": 3355.0,
    "change": -95.0,
    "change_pct": -2.75,
-   "trade_value": 21956510000.0
+   "trade_value": 24240260760.0
   },
   {
    "code": "2308",
@@ -315,7 +315,7 @@
    "close": 919.0,
    "change": -21.0,
    "change_pct": -2.23,
-   "trade_value": 13297403000.0
+   "trade_value": 13744542811.0
   },
   {
    "code": "2382",
@@ -323,7 +323,7 @@
    "close": 258.5,
    "change": -6.5,
    "change_pct": -2.45,
-   "trade_value": 2012136000.0
+   "trade_value": 2042432863.0
   },
   {
    "code": "2881",
@@ -331,7 +331,7 @@
    "close": 117.5,
    "change": -3.0,
    "change_pct": -2.49,
-   "trade_value": 2911608500.0
+   "trade_value": 2939199039.0
   },
   {
    "code": "2882",
@@ -339,7 +339,7 @@
    "close": 90.6,
    "change": -2.9,
    "change_pct": -3.1,
-   "trade_value": 2111156200.0
+   "trade_value": 2135050518.0
   },
   {
    "code": "2891",
@@ -347,7 +347,7 @@
    "close": 55.3,
    "change": -1.9,
    "change_pct": -3.32,
-   "trade_value": 2977592600.0
+   "trade_value": 3013531198.0
   },
   {
    "code": "2412",
@@ -355,7 +355,7 @@
    "close": 172.5,
    "change": 3.5,
    "change_pct": 2.07,
-   "trade_value": 2790923000.0
+   "trade_value": 2837087900.0
   },
   {
    "code": "2303",
@@ -363,7 +363,7 @@
    "close": 79.7,
    "change": -2.8,
    "change_pct": -3.39,
-   "trade_value": 5246522000.0
+   "trade_value": 5321205142.0
   },
   {
    "code": "3711",
@@ -371,7 +371,7 @@
    "close": 482.5,
    "change": -21.5,
    "change_pct": -4.27,
-   "trade_value": 7261598500.0
+   "trade_value": 7499027323.0
   },
   {
    "code": "3231",
@@ -379,7 +379,7 @@
    "close": 141.0,
    "change": -5.5,
    "change_pct": -3.75,
-   "trade_value": 3373623000.0
+   "trade_value": 3429337183.0
   }
  ],
  "margin_twse": {
@@ -456,6 +456,6 @@
   "status": "semi_auto",
   "note": "證交所買賣日報表查詢系統 (bsr.twse.com.tw/bshtm) 為逐檔查詢且需圖形驗證碼，不適合自動大量抓取。本站以三大法人個股買賣超與融資融券變化作為自動籌碼訊號逐日累積；具名分點明細由人工/AI 定期查證後更新於靜態分析區。"
  },
- "generated_at": "2026-12-15 14:08:01 UTC+08:00",
+ "generated_at": "2026-12-15 14:54:38 UTC+08:00",
  "disclaimer": "資料來源為證交所與櫃買中心官方公開資料，僅供研究參考，非投資建議。"
 }

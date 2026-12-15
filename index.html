@@ -903,7 +903,7 @@ techButtons(); techLoad();
 
 /* ---------- 美股晨間重點 ---------- */
 load('us.json').then(function(d){
-  document.getElementById('us-meta').textContent='美股交易日 '+d.trade_date+'・每天早上 7 點更新指數與重大事件分析';
+  document.getElementById('us-meta').textContent='台灣時間 '+new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})+'・美股 '+d.trade_date+' 收盤（台灣凌晨）・每天早上 7 點更新';
   var banner=document.getElementById('us-banner');
   if(banner&&d.analysis){
     var ev=d.analysis.next_event||(d.analysis.points||[]).slice(-1)[0]||'';

@@ -114,7 +114,7 @@ select.sort{background:var(--panel);border:1px solid var(--line);color:var(--ink
 details.card summary{cursor:pointer;font-weight:800;font-size:16px}
 footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);font-size:13.5px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#081120;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(9,1fr)}
+.bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(10,1fr)}
 .bottomnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700;min-height:58px;justify-content:center}
 .bottomnav a svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bottomnav a.active{color:var(--accent)}
@@ -527,6 +527,12 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </ul>
 </div>
 </section>
+
+<section class="page" id="page-us">
+<h2>美股晨間重點</h2>
+<p class="lede" id="us-meta">載入美股資料中…</p>
+<div id="us-body"></div>
+</section>
 </main>
 <footer>
 <p><b>資料來源</b>：臺灣證券交易所、證券櫃檯買賣中心官方公開資料；00981A 持股為統一投信每日揭露之投資組合；0050／0056 成分股為元大投信每日揭露之持股比重。歷史分析存檔來源見盤後總覽頁。</p>
@@ -540,6 +546,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/top10" data-route="top10"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>成分股</a>
 <a href="#/compare" data-route="compare"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 4"/><path d="M3 21h18"/></svg>股債比較</a>
 <a href="#/chips" data-route="chips"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>籌碼</a>
+<a href="#/us" data-route="us"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>美股</a>
 <a href="#/tech" data-route="tech"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg>技術</a>
 <a href="#/masters" data-route="masters"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>高手分點</a>
 </div></nav>
@@ -675,8 +682,27 @@ document.getElementById('tech-go').addEventListener('click',function(){
 document.getElementById('tech-code').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('tech-go').click();});
 techButtons(); techLoad();
 
+
+/* ---------- 美股晨間重點 ---------- */
+load('us.json').then(function(d){
+  document.getElementById('us-meta').textContent='美股交易日 '+d.trade_date+'・每天早上 7 點更新指數與重大事件分析';
+  var h='<div class="grid3">'+d.items.map(function(i){
+    return '<div class="kpi"><div class="label">'+esc(i.name)+'</div><div class="value num '+cls(i.change_pct)+'">'+fmt(i.close,2)+'</div><div class="note num '+cls(i.change_pct)+'">'+signed(i.change,2)+'（'+pct(i.change_pct)+'）</div></div>';
+  }).join('')+'</div>';
+  if(d.analysis){
+    h+='<div class="card"><h3>重大事件與分析（'+esc(d.analysis.date||'')+'）</h3>'
+      +(d.analysis.points||[]).map(function(pt){return '<p style="margin:0 0 10px">'+esc(pt)+'</p>'}).join('')
+      +(d.analysis.outlook?'<p style="margin:0"><b>對今日台股的影響：</b>'+esc(d.analysis.outlook)+'</p>':'')
+      +'</div>';
+  }else{
+    h+='<div class="card"><h3>重大事件與分析</h3><p class="muted" style="margin:0">分析整理中，每天早上 7 點後更新。</p></div>';
+  }
+  h+='<p class="muted">資料來源：'+esc(d.source||'')+'。僅供研究參考，非投資建議。</p>';
+  document.getElementById('us-body').innerHTML=h;
+}).catch(function(e){fail(document.getElementById('us-body'),e.message)});
+
 /* ---------- 路由 ---------- */
-var routes=['overview','active','etf','00981a','top10','compare','chips','masters','tech'];
+var routes=['overview','active','etf','00981a','top10','compare','chips','masters','tech','us'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');

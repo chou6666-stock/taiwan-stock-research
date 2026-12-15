@@ -724,6 +724,7 @@ function techAggregate(rows,interval){
 var IND={overlay:'bband',sub:'macd'};
 function emaArr(vals,n){var k=2/(n+1),out=[],prev=null;vals.forEach(function(v){prev=prev==null?v:v*k+prev*(1-k);out.push(prev)});return out}
 function smaArr(vals,n){return vals.map(function(_,i){if(i<n-1)return null;var t=0;for(var j=i-n+1;j<=i;j++)t+=vals[j];return t/n})}
+var CURSOR={};
 function drawBroker(cv,rows,start,end){
   var dpr=window.devicePixelRatio||1,W=cv.clientWidth||800,H=640;
   cv.width=W*dpr;cv.height=H*dpr;
@@ -798,9 +799,21 @@ function drawBroker(cv,rows,start,end){
     line(kdK,'#f5d90a',subT,subH,0,100);line(kdD,'#4cc2ff',subT,subH,0,100);
     ctx.fillStyle='#fff';ctx.fillText('KD(9,3,3) K:'+kdK[lastI].toFixed(1)+' D:'+kdD[lastI].toFixed(1),L+4,subLabT+12);
   }
+  var cur=CURSOR[cv.id];
+  if(cur!=null&&cur>=start&&cur<end){
+    var ci=cur-start,cx=X(ci),cr=rows[cur];
+    ctx.strokeStyle='rgba(255,255,255,.65)';ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(cx,priceT);ctx.lineTo(cx,subT+subH);ctx.stroke();ctx.setLineDash([]);
+    var txt=cr[0]+' 開'+cr[1].toFixed(2)+' 高'+cr[2].toFixed(2)+' 低'+cr[3].toFixed(2)+' 收'+cr[4].toFixed(2)+' 量'+Math.round(cr[5]||0).toLocaleString();
+    ctx.font='bold 12px sans-serif';
+    var tw=ctx.measureText(txt).width+12,tx=Math.min(Math.max(L,cx-tw/2),W-padR-tw);
+    ctx.fillStyle='rgba(20,30,50,.92)';ctx.fillRect(tx,priceT+2,tw,20);
+    ctx.fillStyle='#fff';ctx.fillText(txt,tx+6,priceT+16);ctx.font='11px sans-serif';
+  }
   ctx.fillStyle='#ccc';
   ctx.fillText(vis[0][0],L,H-6);
   var ld=vis[vis.length-1][0];ctx.fillText(ld,W-padR-ctx.measureText(ld).width,H-6);
+  cv._geo={start:start,end:end,L:L,padR:padR,W:W};
   return {bb:bb[lastI],dif:dif[lastI],dem:dem[lastI],k:kdK[lastI],d:kdD[lastI]};
 }
 function bindIndControls(redraw){
@@ -824,6 +837,18 @@ function techDraw(rows){
     +'・成交量 '+fmt(Math.round(last.v))+' 張';
 }
 bindIndControls(function(){if(techRowsCache.length)techDraw(techRowsCache);drawChart();});
+function bindCrosshair(id,redraw){
+  var cv=document.getElementById(id);if(!cv)return;
+  function move(e){var g=cv._geo;if(!g)return;var rect=cv.getBoundingClientRect();
+    var x=e.clientX-rect.left,bw=(g.W-g.padR-g.L)/(g.end-g.start);
+    var idx=g.start+Math.floor((x-g.L)/bw);
+    CURSOR[id]=Math.max(g.start,Math.min(g.end-1,idx));redraw();}
+  cv.addEventListener('pointermove',move);
+  cv.addEventListener('pointerdown',move);
+  cv.addEventListener('pointerleave',function(){CURSOR[id]=null;redraw()});
+}
+bindCrosshair('tech-canvas',function(){if(techRowsCache.length)techDraw(techRowsCache)});
+bindCrosshair('chart-canvas',drawChart);
 function techLoad(){
   var info=document.getElementById('tech-info');
   info.textContent='載入資料中…';

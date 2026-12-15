@@ -114,7 +114,7 @@ select.sort{background:var(--panel);border:1px solid var(--line);color:var(--ink
 details.card summary{cursor:pointer;font-weight:800;font-size:16px}
 footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);font-size:13.5px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#081120;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(11,1fr)}
+.bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(8,1fr)}
 .bottomnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700;min-height:58px;justify-content:center}
 .bottomnav a svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bottomnav a.active{color:var(--accent)}
@@ -274,7 +274,27 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </details>
 </section>
 
+
+<section class="page" id="page-etfhub">
+<h2>ETF</h2>
+<p class="lede">選擇要看的 ETF 資訊</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+<a href="#/active" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 16px;text-align:center;text-decoration:none;color:inherit">
+<div style="font-size:34px">⚡</div><div style="font-size:19px;font-weight:800;margin-top:8px">主動ETF</div>
+<div class="muted" style="font-size:13px;margin-top:4px">主動式 ETF 卡片牆</div></a>
+<a href="#/etf" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 16px;text-align:center;text-decoration:none;color:inherit">
+<div style="font-size:34px">🗂️</div><div style="font-size:19px;font-weight:800;margin-top:8px">ETF總覽</div>
+<div class="muted" style="font-size:13px;margin-top:4px">全部 ETF 搜尋分類</div></a>
+<a href="#/00981a" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 16px;text-align:center;text-decoration:none;color:inherit">
+<div style="font-size:34px">🎯</div><div style="font-size:19px;font-weight:800;margin-top:8px">00981A</div>
+<div class="muted" style="font-size:13px;margin-top:4px">每日買賣與配息除息</div></a>
+<a href="#/top10" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 16px;text-align:center;text-decoration:none;color:inherit">
+<div style="font-size:34px">🧩</div><div style="font-size:19px;font-weight:800;margin-top:8px">成分股</div>
+<div class="muted" style="font-size:13px;margin-top:4px">0050／0056 成分股籌碼</div></a>
+</div>
+</section>
 <section class="page" id="page-active">
+<p><a href="#/etfhub">← 回 ETF</a></p>
 <h2>主動 ETF 日報</h2>
 <p class="lede" id="active-meta">載入主動式 ETF 資料中…</p>
 <div class="controls">
@@ -287,6 +307,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </section>
 
 <section class="page" id="page-etf">
+<p><a href="#/etfhub">← 回 ETF</a></p>
 <h2>ETF 總覽</h2>
 <p class="lede" id="etf-meta">載入 ETF 資料中…</p>
 <input class="search" id="etf-search" type="search" placeholder="輸入代號或名稱即時過濾，如 0050、高股息">
@@ -303,12 +324,14 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </section>
 
 <section class="page" id="page-00981a">
+<p><a href="#/etfhub">← 回 ETF</a></p>
 <h2>00981A 成分股與每日動向</h2>
 <p class="lede" id="a81-meta">載入 00981A 持股資料中…</p>
 <div id="a81-body"></div>
 </section>
 
 <section class="page" id="page-top10">
+<p><a href="#/etfhub">← 回 ETF</a></p>
 <h2>0050・0056 成分股籌碼</h2>
 <p class="lede" id="top-meta">載入成分股與法人籌碼中…</p>
 <div class="controls">
@@ -565,10 +588,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </footer>
 <nav class="bottomnav" aria-label="主要分頁"><div class="bottomnav-in">
 <a href="#/overview" data-route="overview"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg>盤後總覽</a>
-<a href="#/active" data-route="active"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>主動ETF</a>
-<a href="#/etf" data-route="etf"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>ETF總覽</a>
-<a href="#/00981a" data-route="00981a"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 4"/></svg>00981A</a>
-<a href="#/top10" data-route="top10"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>成分股</a>
+<a href="#/etfhub" data-route="etfhub"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>ETF</a>
 <a href="#/compare" data-route="compare"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 4"/><path d="M3 21h18"/></svg>股債比較</a>
 <a href="#/chips" data-route="chips"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>籌碼</a>
 <a href="#/sectors" data-route="sectors"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>族群</a>
@@ -863,7 +883,7 @@ var savedCmp=sessionStorage.getItem('cmp');
 if(savedCmp){document.getElementById('cmp-input').value=savedCmp+',0050';}
 
 /* ---------- 路由 ---------- */
-var routes=['overview','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors'];
+var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');
@@ -875,7 +895,8 @@ function route(){
   if(legacy[h])h=legacy[h];
   if(routes.indexOf(h)<0)h='overview';
   routes.forEach(function(r){document.getElementById('page-'+r).classList.toggle('active',r===h)});
-  document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')===h)});
+  var navH=['active','etf','00981a','top10'].indexOf(h)>=0?'etfhub':h;
+  document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')===navH)});
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);

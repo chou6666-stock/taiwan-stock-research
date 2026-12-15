@@ -1333,7 +1333,18 @@ load('data.json').then(function(d){
 /* ---------- 法人籌碼排行 ---------- */
 (function(){
   var state={side:'buy',cat:'total',period:'1',sort:'pct',minvol:true,q:''};
-  var data=null;
+  var data=null,hist=null;
+  var catIdx={foreign:0,trust:1,dealer:2,total:3};
+  function spark(code){
+    if(!hist)return '';
+    var cum=0,pts=[];
+    hist.slice(-20).forEach(function(day){var n=(day.nets||{})[code];cum+=n?n[catIdx[state.cat]]||0:0;pts.push(cum)});
+    if(pts.length<2)return '';
+    var mx=Math.max.apply(null,pts),mn=Math.min.apply(null,pts);
+    var line=pts.map(function(v,i){return (i*(76/(pts.length-1))).toFixed(1)+','+(26-(v-mn)/Math.max(1,mx-mn)*22).toFixed(1)}).join(' ');
+    var col=pts[pts.length-1]>=pts[0]?'#f6465d':'#2ebd85';
+    return '<svg width="76" height="28" style="vertical-align:middle"><polyline points="'+line+'" fill="none" stroke="'+col+'" stroke-width="1.8"/></svg>';
+  }
   var catName={total:'三大法人',foreign:'外資',trust:'投信',dealer:'自營商'};
   function fields(){return state.period==='1'?['net','pct']:(state.period==='5'?['net5','pct5']:['net20','pct20'])}
   function render(){
@@ -1360,7 +1371,7 @@ load('data.json').then(function(d){
     var sideWord=state.side==='buy'?'買超':'賣超';
     var perWord=state.period==='1'?'當日':state.period+'日累計';
     if(!rows.length){body.innerHTML='<p class="muted">沒有符合條件的股票，試著放寬成交量或清除搜尋。</p>';return}
-    var h='<div class="tablewrap"><table class="rank-table"><thead><tr><th>股票</th><th>'+perWord+sideWord+'(張)</th><th>'+sideWord+'%</th><th>連'+(state.side==='buy'?'買':'賣')+'</th><th>融資增減(張)</th></tr></thead><tbody>';
+    var h='<div class="tablewrap"><table class="rank-table"><thead><tr><th>股票</th><th>'+perWord+sideWord+'(張)</th><th>'+sideWord+'%</th><th>連'+(state.side==='buy'?'買':'賣')+'</th><th>融資增減(張)</th><th>近20日累計</th></tr></thead><tbody>';
     rows.slice(0,50).forEach(function(r,i){
       var net=r[netKey][state.cat],pc=r[pctKey][state.cat],st=r.streak[state.cat];
       var stTxt=st>0?('連買 '+st+(st>=data.history_days?'+':'')+' 日'):(st<0?('連賣 '+(-st)+((-st)>=data.history_days?'+':'')+' 日'):'—');
@@ -1369,7 +1380,8 @@ load('data.json').then(function(d){
         +'<td class="num '+cls(net)+'"><b>'+signed(net)+'</b></td>'
         +'<td class="num '+cls(pc)+'"><b>'+(pc==null?'—':signed(pc,2)+'%')+'</b></td>'
         +'<td class="num"><span class="pill '+(st>0?'u':(st<0?'d':''))+'">'+stTxt+'</span></td>'
-        +'<td class="num '+cls(r.margin_change_lots)+'">'+signed(r.margin_change_lots)+'</td></tr>';
+        +'<td class="num '+cls(r.margin_change_lots)+'">'+signed(r.margin_change_lots)+'</td>'
+        +'<td>'+spark(r.code)+'</td></tr>';
     });
     h+='</tbody></table></div><p class="muted" style="margin:8px 0 0">顯示前 '+Math.min(50,rows.length)+' 名，共 '+fmt(rows.length)+' 檔符合（'+esc(catName[state.cat])+'・'+perWord+sideWord+(state.minvol?'・成交量 ≥ 500 張':'')+'）。</p>';
     body.innerHTML=h;
@@ -1391,6 +1403,7 @@ load('data.json').then(function(d){
   if(mv)mv.addEventListener('change',function(){state.minvol=mv.checked;render()});
   var q=document.getElementById('rank-search');
   if(q)q.addEventListener('input',function(){state.q=q.value.trim();render()});
+  load('chips_history.json').then(function(h){hist=h;render()}).catch(function(){});
   load('chips.json').then(function(d){
     data=d;
     document.getElementById('rank-meta').textContent='資料基準日 '+d.trade_date+'・上市一般股票 '+fmt(d.rows.length)+' 檔・連買天數依近 '+d.history_days+' 個交易日累積計算';

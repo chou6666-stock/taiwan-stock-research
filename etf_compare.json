@@ -1133,18 +1133,18 @@
    },
    {
     "month": "2026-12",
-    "close": 87.05
+    "close": 85.0
    }
   ],
   "stats": {
    "label": "元大台灣50",
    "start": "2003-06-30",
-   "end": "2026-12-14",
-   "days": 5771,
+   "end": "2026-12-15",
+   "days": 5772,
    "first_close": 9.27,
-   "last_close": 87.05,
-   "total_return_pct": 839.1,
-   "cagr_pct": 10.02,
+   "last_close": 85.0,
+   "total_return_pct": 816.9,
+   "cagr_pct": 9.91,
    "volatility_pct": 21.3,
    "high": 116.6,
    "high_date": "2026-10-06",
@@ -1391,8 +1391,8 @@
      "low": 65.8,
      "low_date": "2026-01-02",
      "first_close": 66.95,
-     "last_close": 87.05,
-     "change_pct": 32.7
+     "last_close": 85.0,
+     "change_pct": 29.6
     }
    ]
   },
@@ -2117,15 +2117,15 @@
    }
   ]
  },
- "correlation_monthly": -0.057,
+ "correlation_monthly": -0.058,
  "common": {
   "start": "2017-01",
   "end": "2026-12",
-  "a_return_pct": 375.2,
+  "a_return_pct": 364.0,
   "b_return_pct": -31.5,
-  "mix6040_return_pct": 133.1
+  "mix6040_return_pct": 129.6
  },
  "note": "0050 原始價經分割調整（2025-06-18 一拆四，分割前價格除以 4），兩者皆為價格報酬、未含配息還原：0050 半年配、00679B 季配，含息報酬會高於圖表數字，債券 ETF 尤其明顯。00679B 2017-01 上市，歷史較短。轉折點以約半年滾動高低與 15% 幅度篩選，為事後標記、非預測。",
- "generated_at": "2026-12-15 13:21:11 UTC+08:00",
+ "generated_at": "2026-12-15 14:10:09 UTC+08:00",
  "errors": []
 }

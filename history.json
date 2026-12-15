@@ -454,5 +454,34 @@
    "short_balance_lots": 215368.0,
    "short_change_lots": 12233.0
   }
+ },
+ {
+  "trade_date": "2026-12-15",
+  "taiex": {
+   "close": 36102.06,
+   "change": -926.11,
+   "change_pct": -2.5,
+   "trade_value": 601983041610.0,
+   "trade_volume": 9382564600.0,
+   "transactions": 2521742.0
+  },
+  "tpex": {
+   "date": "2026-12-14",
+   "close": 286.98,
+   "change": -3.72,
+   "change_pct": -1.28,
+   "open": 291.55,
+   "high": 294.94,
+   "low": 286.63
+  },
+  "institutions_twse": null,
+  "institutional_top_buy": null,
+  "institutional_top_sell": null,
+  "margin_twse": {
+   "margin_balance_lots": 8468589.0,
+   "margin_change_lots": -28585.0,
+   "short_balance_lots": 215368.0,
+   "short_change_lots": 12233.0
+  }
  }
 ]

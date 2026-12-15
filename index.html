@@ -1278,6 +1278,29 @@ load('data.json').then(function(d){
     +'<div class="kpi"><div class="label">上市漲跌家數</div><div class="value num"><span class="up">'+fmt(b.up)+'</span> / <span class="down">'+fmt(b.down)+'</span></div><div class="note num">平盤 '+fmt(b.flat)+'・漲停約 '+fmt(b.limit_up_approx)+'・跌停約 '+fmt(b.limit_down_approx)+'</div></div>'
     +'<div class="kpi"><div class="label">融資餘額</div><div class="value num">'+fmt(m.margin_balance_lots)+' 張</div><div class="note num">單日 <span class="'+cls(m.margin_change_lots)+'">'+signed(m.margin_change_lots)+' 張</span></div></div>'
     +'<div class="kpi"><div class="label">融券餘額</div><div class="value num">'+fmt(m.short_balance_lots)+' 張</div><div class="note num">單日 <span class="'+cls(m.short_change_lots)+'">'+signed(m.short_change_lots)+' 張</span></div></div></div>';
+  (function(){
+    function breadthBar(label,bb){
+      var up=bb.up||0,dn=bb.down||0,fl=bb.flat||0,tot=Math.max(1,up+dn+fl);
+      return '<div style="margin:8px 0"><div class="muted" style="margin-bottom:4px">'+label+'　<span class="up">漲 '+fmt(up)+'</span>・平 '+fmt(fl)+'・<span class="down">跌 '+fmt(dn)+'</span></div>'
+        +'<div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:#334155">'
+        +'<div style="width:'+(up/tot*100)+'%;background:#f6465d"></div>'
+        +'<div style="width:'+(fl/tot*100)+'%;background:#64748b"></div>'
+        +'<div style="width:'+(dn/tot*100)+'%;background:#2ebd85"></div></div></div>';
+    }
+    h+='<div class="card"><h3>漲跌家數</h3>'+breadthBar('上市',b)+breadthBar('上櫃',d.breadth_tpex||{})+'</div>';
+    if(d.sectors&&d.sectors.length){
+      var cells=d.sectors.slice().sort(function(a,b2){return b2.change_pct-a.change_pct}).map(function(r){
+        var v=r.change_pct,a=Math.min(0.92,0.18+Math.abs(v)/6*0.74);
+        var bg=v>=0?'rgba(246,70,93,'+a+')':'rgba(46,189,133,'+a+')';
+        return '<a href="#/sectors" style="background:'+bg+';border-radius:8px;padding:10px 6px;text-align:center;color:#fff;text-decoration:none">'
+          +'<div style="font-size:13px;font-weight:700">'+esc(r.name)+'</div>'
+          +'<div class="num" style="font-size:13px">'+pct(v)+'</div></a>';
+      }).join('');
+      h+='<div class="card"><h3>市場熱力圖（類股漲跌）</h3>'
+        +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px">'+cells+'</div>'
+        +'<p class="muted" style="margin:8px 0 0">紅漲綠跌，顏色越深幅度越大；點任一類股進族群頁看成分股。</p></div>';
+    }
+  })();
   if(d.taiex_history&&d.taiex_history.length){
     var mx=Math.max.apply(null,d.taiex_history.map(function(r){return r.close}));
     var mn=Math.min.apply(null,d.taiex_history.map(function(r){return r.close}));

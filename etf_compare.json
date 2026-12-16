@@ -1133,18 +1133,18 @@
    },
    {
     "month": "2026-12",
-    "close": 85.0
+    "close": 86.5
    }
   ],
   "stats": {
    "label": "元大台灣50",
    "start": "2003-06-30",
-   "end": "2026-12-15",
-   "days": 5772,
+   "end": "2026-12-16",
+   "days": 5773,
    "first_close": 9.27,
-   "last_close": 85.0,
-   "total_return_pct": 816.9,
-   "cagr_pct": 9.91,
+   "last_close": 86.5,
+   "total_return_pct": 833.1,
+   "cagr_pct": 9.99,
    "volatility_pct": 21.3,
    "high": 116.6,
    "high_date": "2026-10-06",
@@ -1391,8 +1391,8 @@
      "low": 65.8,
      "low_date": "2026-01-02",
      "first_close": 66.95,
-     "last_close": 85.0,
-     "change_pct": 29.6
+     "last_close": 86.5,
+     "change_pct": 31.9
     }
    ]
   },
@@ -1966,19 +1966,19 @@
    },
    {
     "month": "2026-12",
-    "close": 26.91
+    "close": 26.93
    }
   ],
   "stats": {
    "label": "元大美債20年",
    "start": "2017-01-17",
-   "end": "2026-12-15",
-   "days": 2414,
+   "end": "2026-12-16",
+   "days": 2415,
    "first_close": 39.69,
-   "last_close": 26.91,
-   "total_return_pct": -32.2,
-   "cagr_pct": -3.85,
-   "volatility_pct": 13.9,
+   "last_close": 26.93,
+   "total_return_pct": -32.1,
+   "cagr_pct": -3.84,
+   "volatility_pct": 13.8,
    "high": 54.6,
    "high_date": "2020-03-09",
    "low": 24.29,
@@ -2084,8 +2084,8 @@
      "low": 24.29,
      "low_date": "2026-10-06",
      "first_close": 27.05,
-     "last_close": 26.91,
-     "change_pct": -1.2
+     "last_close": 26.93,
+     "change_pct": -1.1
     }
    ]
   },
@@ -2117,15 +2117,15 @@
    }
   ]
  },
- "correlation_monthly": -0.061,
+ "correlation_monthly": -0.06,
  "common": {
   "start": "2017-01",
   "end": "2026-12",
-  "a_return_pct": 364.0,
-  "b_return_pct": -31.2,
-  "mix6040_return_pct": 130.0
+  "a_return_pct": 372.2,
+  "b_return_pct": -31.1,
+  "mix6040_return_pct": 132.6
  },
  "note": "0050 原始價經分割調整（2025-06-18 一拆四，分割前價格除以 4），兩者皆為價格報酬、未含配息還原：0050 半年配、00679B 季配，含息報酬會高於圖表數字，債券 ETF 尤其明顯。00679B 2017-01 上市，歷史較短。轉折點以約半年滾動高低與 15% 幅度篩選，為事後標記、非預測。",
- "generated_at": "2026-12-16 08:14:42 UTC+08:00",
+ "generated_at": "2026-12-16 19:15:28 UTC+08:00",
  "errors": []
 }

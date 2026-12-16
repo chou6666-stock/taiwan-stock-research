@@ -1,7 +1,7 @@
 {
  "sources": [
   "臺灣證券交易所 OpenAPI：集中市場每日市場成交資訊 (FMTQIK)",
-  "臺灣證券交易所 OpenAPI：每日收盤行情-大盤統計資訊 (MI_INDEX)",
+  "臺灣證券交易所官網：每日收盤行情 (MI_INDEX，當日資料)",
   "臺灣證券交易所 OpenAPI：上市個股日成交資訊 (STOCK_DAY_ALL)",
   "臺灣證券交易所：三大法人買賣金額統計表 (BFI82U)",
   "臺灣證券交易所：三大法人買賣超日報 (T86)",
@@ -11,14 +11,14 @@
   "證券櫃檯買賣中心 OpenAPI：上櫃股票行情"
  ],
  "errors": [],
- "trade_date": "2026-12-15",
+ "trade_date": "2026-12-16",
  "taiex": {
-  "close": 36102.06,
-  "change": -926.11,
-  "trade_value": 628025862366.0,
-  "trade_volume": 9531846684.0,
-  "transactions": 4457510.0,
-  "change_pct": -2.5
+  "close": 36866.52,
+  "change": 764.46,
+  "change_pct": 2.12,
+  "trade_value": 895544782252.0,
+  "trade_volume": 14726584662.0,
+  "transactions": 5197272.0
  },
  "taiex_history": [
   {
@@ -86,324 +86,330 @@
    "close": 36102.06,
    "change": -926.11,
    "trade_value": 628025862366.0
+  },
+  {
+   "date": "2026-12-16",
+   "close": 36866.52,
+   "change": 764.46,
+   "trade_value": 895544782252.0
   }
  ],
  "sectors": [
   {
-   "name": "食品",
-   "close": 1901.17,
-   "change_pct": -0.06
-  },
-  {
-   "name": "貿易百貨",
-   "close": 213.32,
-   "change_pct": -0.34
-  },
-  {
-   "name": "通信網路",
-   "close": 228.57,
-   "change_pct": -0.35
-  },
-  {
-   "name": "其他",
-   "close": 246.99,
-   "change_pct": -0.38
-  },
-  {
-   "name": "汽車",
-   "close": 266.41,
-   "change_pct": -0.51
-  },
-  {
-   "name": "造紙",
-   "close": 222.96,
-   "change_pct": -0.56
-  },
-  {
-   "name": "綠能環保",
-   "close": 86.56,
-   "change_pct": -0.81
-  },
-  {
-   "name": "觀光餐旅",
-   "close": 91.0,
-   "change_pct": -0.84
-  },
-  {
-   "name": "數位雲端",
-   "close": 36.58,
-   "change_pct": -0.84
-  },
-  {
-   "name": "資訊服務",
-   "close": 259.4,
-   "change_pct": -1.11
-  },
-  {
-   "name": "水泥",
-   "close": 113.02,
-   "change_pct": -1.13
-  },
-  {
-   "name": "生技醫療",
-   "close": 85.11,
-   "change_pct": -1.15
-  },
-  {
-   "name": "鋼鐵",
-   "close": 109.17,
-   "change_pct": -1.15
-  },
-  {
-   "name": "光電",
-   "close": 50.16,
-   "change_pct": -1.34
-  },
-  {
-   "name": "建材營造",
-   "close": 412.89,
-   "change_pct": -1.39
-  },
-  {
-   "name": "化學生技醫療",
-   "close": 141.63,
-   "change_pct": -1.54
-  },
-  {
-   "name": "橡膠",
-   "close": 166.13,
-   "change_pct": -1.58
-  },
-  {
-   "name": "電器電纜",
-   "close": 80.74,
-   "change_pct": -1.67
-  },
-  {
-   "name": "紡織纖維",
-   "close": 463.14,
-   "change_pct": -1.68
+   "name": "電子零組件",
+   "close": 564.86,
+   "change_pct": 4.79
   },
   {
    "name": "電子通路",
-   "close": 280.76,
-   "change_pct": -1.69
+   "close": 293.98,
+   "change_pct": 4.71
   },
   {
-   "name": "航運",
-   "close": 200.88,
-   "change_pct": -1.81
-  },
-  {
-   "name": "其他電子",
-   "close": 201.5,
-   "change_pct": -2.05
-  },
-  {
-   "name": "運動休閒",
-   "close": 48.53,
-   "change_pct": -2.14
-  },
-  {
-   "name": "電機機械",
-   "close": 404.01,
-   "change_pct": -2.38
-  },
-  {
-   "name": "機電",
-   "close": 12284.57,
-   "change_pct": -2.5
-  },
-  {
-   "name": "電子工業",
-   "close": 2233.53,
-   "change_pct": -2.5
-  },
-  {
-   "name": "半導體",
-   "close": 1234.71,
-   "change_pct": -2.55
-  },
-  {
-   "name": "化學",
-   "close": 141.05,
-   "change_pct": -2.67
-  },
-  {
-   "name": "油電燃氣",
-   "close": 95.97,
-   "change_pct": -2.72
-  },
-  {
-   "name": "金融保險",
-   "close": 2903.3,
-   "change_pct": -2.8
-  },
-  {
-   "name": "水泥窯製",
-   "close": 573.53,
-   "change_pct": -2.82
+   "name": "光電",
+   "close": 52.44,
+   "change_pct": 4.55
   },
   {
    "name": "電腦及週邊設備",
-   "close": 333.45,
-   "change_pct": -2.96
+   "close": 348.48,
+   "change_pct": 4.51
   },
   {
-   "name": "電子零組件",
-   "close": 539.04,
-   "change_pct": -3.12
-  },
-  {
-   "name": "塑膠化工",
-   "close": 948.79,
-   "change_pct": -4.09
-  },
-  {
-   "name": "居家生活",
-   "close": 88.7,
-   "change_pct": -4.41
-  },
-  {
-   "name": "玻璃陶瓷",
-   "close": 125.85,
-   "change_pct": -5.89
+   "name": "電機機械",
+   "close": 419.54,
+   "change_pct": 3.84
   },
   {
    "name": "塑膠",
-   "close": 310.99,
-   "change_pct": -5.94
+   "close": 322.83,
+   "change_pct": 3.81
+  },
+  {
+   "name": "塑膠化工",
+   "close": 973.54,
+   "change_pct": 2.61
+  },
+  {
+   "name": "電器電纜",
+   "close": 82.82,
+   "change_pct": 2.58
+  },
+  {
+   "name": "綠能環保",
+   "close": 88.76,
+   "change_pct": 2.54
+  },
+  {
+   "name": "機電",
+   "close": 12592.89,
+   "change_pct": 2.51
+  },
+  {
+   "name": "電子工業",
+   "close": 2289.16,
+   "change_pct": 2.49
+  },
+  {
+   "name": "其他電子",
+   "close": 206.44,
+   "change_pct": 2.45
+  },
+  {
+   "name": "居家生活",
+   "close": 90.77,
+   "change_pct": 2.33
+  },
+  {
+   "name": "通信網路",
+   "close": 233.49,
+   "change_pct": 2.15
+  },
+  {
+   "name": "半導體",
+   "close": 1258.49,
+   "change_pct": 1.93
+  },
+  {
+   "name": "化學",
+   "close": 143.56,
+   "change_pct": 1.78
+  },
+  {
+   "name": "紡織纖維",
+   "close": 470.4,
+   "change_pct": 1.57
+  },
+  {
+   "name": "數位雲端",
+   "close": 37.15,
+   "change_pct": 1.56
+  },
+  {
+   "name": "汽車",
+   "close": 269.65,
+   "change_pct": 1.22
+  },
+  {
+   "name": "化學生技醫療",
+   "close": 143.25,
+   "change_pct": 1.14
+  },
+  {
+   "name": "生技醫療",
+   "close": 85.9,
+   "change_pct": 0.93
+  },
+  {
+   "name": "鋼鐵",
+   "close": 109.5,
+   "change_pct": 0.3
+  },
+  {
+   "name": "金融保險",
+   "close": 2911.88,
+   "change_pct": 0.3
+  },
+  {
+   "name": "橡膠",
+   "close": 166.38,
+   "change_pct": 0.15
+  },
+  {
+   "name": "水泥",
+   "close": 113.18,
+   "change_pct": 0.14
+  },
+  {
+   "name": "其他",
+   "close": 247.14,
+   "change_pct": 0.06
+  },
+  {
+   "name": "造紙",
+   "close": 223.06,
+   "change_pct": 0.04
+  },
+  {
+   "name": "資訊服務",
+   "close": 259.07,
+   "change_pct": -0.13
+  },
+  {
+   "name": "建材營造",
+   "close": 411.88,
+   "change_pct": -0.24
+  },
+  {
+   "name": "水泥窯製",
+   "close": 571.68,
+   "change_pct": -0.32
+  },
+  {
+   "name": "觀光餐旅",
+   "close": 90.52,
+   "change_pct": -0.53
+  },
+  {
+   "name": "油電燃氣",
+   "close": 95.38,
+   "change_pct": -0.61
+  },
+  {
+   "name": "運動休閒",
+   "close": 48.22,
+   "change_pct": -0.64
+  },
+  {
+   "name": "貿易百貨",
+   "close": 211.68,
+   "change_pct": -0.77
+  },
+  {
+   "name": "食品",
+   "close": 1885.27,
+   "change_pct": -0.84
+  },
+  {
+   "name": "航運",
+   "close": 198.87,
+   "change_pct": -1.0
+  },
+  {
+   "name": "玻璃陶瓷",
+   "close": 124.33,
+   "change_pct": -1.21
   }
  ],
  "breadth_twse": {
-  "up": 199,
-  "down": 809,
-  "flat": 80,
-  "limit_up_approx": 12,
-  "limit_down_approx": 3
+  "up": 726,
+  "down": 281,
+  "flat": 90,
+  "limit_up_approx": 30,
+  "limit_down_approx": 0
  },
  "weight_stocks": [
   {
    "code": "2330",
    "name": "台積電",
-   "close": 2000.0,
-   "change": -50.0,
-   "change_pct": -2.44,
-   "trade_value": 72369486903.0
+   "close": 2020.0,
+   "change": 20.0,
+   "change_pct": 1.0,
+   "trade_value": 82160257906.0
   },
   {
    "code": "2317",
    "name": "鴻海",
-   "close": 206.0,
-   "change": -3.0,
-   "change_pct": -1.44,
-   "trade_value": 5355923177.0
+   "close": 212.0,
+   "change": 6.0,
+   "change_pct": 2.91,
+   "trade_value": 10598915604.0
   },
   {
    "code": "2454",
    "name": "聯發科",
-   "close": 3355.0,
-   "change": -95.0,
-   "change_pct": -2.75,
-   "trade_value": 25757825760.0
+   "close": 3510.0,
+   "change": 155.0,
+   "change_pct": 4.62,
+   "trade_value": 44849392495.0
   },
   {
    "code": "2308",
    "name": "台達電",
-   "close": 919.0,
-   "change": -21.0,
-   "change_pct": -2.23,
-   "trade_value": 13744542811.0
+   "close": 971.0,
+   "change": 52.0,
+   "change_pct": 5.66,
+   "trade_value": 19429909591.0
   },
   {
    "code": "2382",
    "name": "廣達",
-   "close": 258.5,
-   "change": -6.5,
-   "change_pct": -2.45,
-   "trade_value": 2042432863.0
+   "close": 264.0,
+   "change": 5.5,
+   "change_pct": 2.13,
+   "trade_value": 3627796068.0
   },
   {
    "code": "2881",
    "name": "富邦金",
-   "close": 117.5,
-   "change": -3.0,
-   "change_pct": -2.49,
-   "trade_value": 2939199039.0
+   "close": 122.5,
+   "change": 5.0,
+   "change_pct": 4.26,
+   "trade_value": 4796712851.0
   },
   {
    "code": "2882",
    "name": "國泰金",
-   "close": 90.6,
-   "change": -2.9,
-   "change_pct": -3.1,
-   "trade_value": 2135050518.0
+   "close": 90.8,
+   "change": 0.2,
+   "change_pct": 0.22,
+   "trade_value": 3520943641.0
   },
   {
    "code": "2891",
    "name": "中信金",
-   "close": 55.3,
-   "change": -1.9,
-   "change_pct": -3.32,
-   "trade_value": 3081962698.0
+   "close": 54.6,
+   "change": -0.7,
+   "change_pct": -1.27,
+   "trade_value": 10315603525.0
   },
   {
    "code": "2412",
    "name": "中華電",
-   "close": 172.5,
-   "change": 3.5,
-   "change_pct": 2.07,
-   "trade_value": 2837087900.0
+   "close": 173.5,
+   "change": 1.0,
+   "change_pct": 0.58,
+   "trade_value": 3593064278.0
   },
   {
    "code": "2303",
    "name": "聯電",
-   "close": 79.7,
-   "change": -2.8,
-   "change_pct": -3.39,
-   "trade_value": 5321205142.0
+   "close": 82.6,
+   "change": 2.9,
+   "change_pct": 3.64,
+   "trade_value": 7812001667.0
   },
   {
    "code": "3711",
    "name": "日月光投控",
-   "close": 482.5,
-   "change": -21.5,
-   "change_pct": -4.27,
-   "trade_value": 7499027323.0
+   "close": 492.0,
+   "change": 9.5,
+   "change_pct": 1.97,
+   "trade_value": 12984376626.0
   },
   {
    "code": "3231",
    "name": "緯創",
-   "close": 141.0,
-   "change": -5.5,
-   "change_pct": -3.75,
-   "trade_value": 3429337183.0
+   "close": 143.0,
+   "change": 2.0,
+   "change_pct": 1.42,
+   "trade_value": 6690605043.0
   }
  ],
  "institutions_twse": [
   {
    "name": "自營商(自行買賣)",
-   "buy": 6481830118.0,
-   "sell": 5762584673.0,
-   "net": 719245445.0
+   "buy": 13084969034.0,
+   "sell": 13796667456.0,
+   "net": -711698422.0
   },
   {
    "name": "自營商(避險)",
-   "buy": 1940234028.0,
-   "sell": 2126324897.0,
-   "net": -186090869.0
+   "buy": 6647345249.0,
+   "sell": 2560902614.0,
+   "net": 4086442635.0
   },
   {
    "name": "投信",
-   "buy": 14922459518.0,
-   "sell": 34792674956.0,
-   "net": -19870215438.0
+   "buy": 34939267610.0,
+   "sell": 34014670935.0,
+   "net": 924596675.0
   },
   {
    "name": "外資及陸資(不含外資自營商)",
-   "buy": 257521092557.0,
-   "sell": 266497867008.0,
-   "net": -8976774451.0
+   "buy": 355460156798.0,
+   "sell": 355404492747.0,
+   "net": 55664051.0
   },
   {
    "name": "外資自營商",
@@ -413,173 +419,173 @@
   },
   {
    "name": "合計",
-   "buy": 280865616221.0,
-   "sell": 309179451534.0,
-   "net": -28313835313.0
+   "buy": 410131738691.0,
+   "sell": 405776733752.0,
+   "net": 4355004939.0
   }
  ],
  "institutional_top_buy": [
   {
-   "code": "2412",
-   "name": "中華電",
-   "foreign_net_lots": 6486.38,
-   "trust_net_lots": 1168.0,
-   "dealer_net_lots": 380.199,
-   "total_net_lots": 8034.579
-  },
-  {
-   "code": "2887",
-   "name": "台新新光金",
-   "foreign_net_lots": -21210.29,
-   "trust_net_lots": 19929.0,
-   "dealer_net_lots": 7442.833,
-   "total_net_lots": 6161.543
-  },
-  {
-   "code": "2344",
-   "name": "華邦電",
-   "foreign_net_lots": 148.123,
-   "trust_net_lots": -2.0,
-   "dealer_net_lots": 4432.352,
-   "total_net_lots": 4578.475
-  },
-  {
-   "code": "1303",
-   "name": "南亞",
-   "foreign_net_lots": 10350.18,
-   "trust_net_lots": -7824.1,
-   "dealer_net_lots": 2029.88,
-   "total_net_lots": 4555.96
-  },
-  {
-   "code": "3189",
-   "name": "景碩",
-   "foreign_net_lots": 8507.334,
-   "trust_net_lots": -4174.5,
-   "dealer_net_lots": 46.848,
-   "total_net_lots": 4379.682
-  },
-  {
-   "code": "6285",
-   "name": "啟碁",
-   "foreign_net_lots": -594.888,
-   "trust_net_lots": 3324.0,
-   "dealer_net_lots": 470.491,
-   "total_net_lots": 3199.603
+   "code": "2409",
+   "name": "友達",
+   "foreign_net_lots": 33379.064,
+   "trust_net_lots": 1.0,
+   "dealer_net_lots": 5680.61,
+   "total_net_lots": 39060.674
   },
   {
    "code": "3481",
    "name": "群創",
-   "foreign_net_lots": 1810.048,
-   "trust_net_lots": -120.0,
-   "dealer_net_lots": 1262.607,
-   "total_net_lots": 2952.655
-  },
-  {
-   "code": "2883",
-   "name": "凱基金",
-   "foreign_net_lots": -13348.23,
-   "trust_net_lots": 12046.0,
-   "dealer_net_lots": 3766.979,
-   "total_net_lots": 2464.749
-  },
-  {
-   "code": "4958",
-   "name": "臻鼎-KY",
-   "foreign_net_lots": 6711.76,
-   "trust_net_lots": -4693.0,
-   "dealer_net_lots": 83.57,
-   "total_net_lots": 2102.33
-  },
-  {
-   "code": "2327",
-   "name": "國巨*",
-   "foreign_net_lots": 1577.563,
-   "trust_net_lots": 210.0,
-   "dealer_net_lots": 57.841,
-   "total_net_lots": 1845.404
-  }
- ],
- "institutional_top_sell": [
-  {
-   "code": "1802",
-   "name": "台玻",
-   "foreign_net_lots": -19156.24,
-   "trust_net_lots": -42.0,
-   "dealer_net_lots": 227.786,
-   "total_net_lots": -18970.454
-  },
-  {
-   "code": "2618",
-   "name": "長榮航",
-   "foreign_net_lots": 11264.283,
-   "trust_net_lots": -21542.0,
-   "dealer_net_lots": 559.967,
-   "total_net_lots": -9717.75
+   "foreign_net_lots": 19993.111,
+   "trust_net_lots": 29.274,
+   "dealer_net_lots": 1461.268,
+   "total_net_lots": 21483.653
   },
   {
    "code": "2303",
    "name": "聯電",
-   "foreign_net_lots": -4242.219,
-   "trust_net_lots": -3883.0,
-   "dealer_net_lots": -744.397,
-   "total_net_lots": -8869.616
+   "foreign_net_lots": 17683.609,
+   "trust_net_lots": -2817.266,
+   "dealer_net_lots": 1032.334,
+   "total_net_lots": 15898.677
   },
   {
-   "code": "2330",
-   "name": "台積電",
-   "foreign_net_lots": -9501.813,
-   "trust_net_lots": -1110.874,
-   "dealer_net_lots": 1754.578,
-   "total_net_lots": -8858.109
+   "code": "2887",
+   "name": "台新新光金",
+   "foreign_net_lots": -33484.772,
+   "trust_net_lots": 41384.936,
+   "dealer_net_lots": 5199.683,
+   "total_net_lots": 13099.847
   },
   {
-   "code": "2610",
-   "name": "華航",
-   "foreign_net_lots": -8949.823,
-   "trust_net_lots": 1657.0,
-   "dealer_net_lots": -189.055,
-   "total_net_lots": -7481.878
+   "code": "2883",
+   "name": "凱基金",
+   "foreign_net_lots": -32187.941,
+   "trust_net_lots": 40020.124,
+   "dealer_net_lots": 4975.192,
+   "total_net_lots": 12807.375
   },
   {
-   "code": "2324",
-   "name": "仁寶",
-   "foreign_net_lots": -7712.921,
-   "trust_net_lots": 2.0,
-   "dealer_net_lots": 722.096,
-   "total_net_lots": -6988.825
+   "code": "6770",
+   "name": "力積電",
+   "foreign_net_lots": 12510.743,
+   "trust_net_lots": -203.207,
+   "dealer_net_lots": -1301.916,
+   "total_net_lots": 11005.62
+  },
+  {
+   "code": "1802",
+   "name": "台玻",
+   "foreign_net_lots": 4796.744,
+   "trust_net_lots": 2883.0,
+   "dealer_net_lots": 111.34,
+   "total_net_lots": 7791.084
+  },
+  {
+   "code": "2317",
+   "name": "鴻海",
+   "foreign_net_lots": 12154.185,
+   "trust_net_lots": 260.2,
+   "dealer_net_lots": -5584.514,
+   "total_net_lots": 6829.871
+  },
+  {
+   "code": "2353",
+   "name": "宏碁",
+   "foreign_net_lots": 2508.165,
+   "trust_net_lots": 2608.463,
+   "dealer_net_lots": 1372.738,
+   "total_net_lots": 6489.366
+  },
+  {
+   "code": "2885",
+   "name": "元大金",
+   "foreign_net_lots": 6140.863,
+   "trust_net_lots": -1472.765,
+   "dealer_net_lots": 1671.739,
+   "total_net_lots": 6339.837
+  }
+ ],
+ "institutional_top_sell": [
+  {
+   "code": "2891",
+   "name": "中信金",
+   "foreign_net_lots": 28268.529,
+   "trust_net_lots": -47762.19,
+   "dealer_net_lots": 4342.652,
+   "total_net_lots": -15151.009
+  },
+  {
+   "code": "2890",
+   "name": "永豐金",
+   "foreign_net_lots": -26191.141,
+   "trust_net_lots": 8008.158,
+   "dealer_net_lots": 6280.37,
+   "total_net_lots": -11902.613
+  },
+  {
+   "code": "2845",
+   "name": "遠東銀",
+   "foreign_net_lots": 2903.188,
+   "trust_net_lots": -10232.0,
+   "dealer_net_lots": 128.0,
+   "total_net_lots": -7200.812
+  },
+  {
+   "code": "1101",
+   "name": "台泥",
+   "foreign_net_lots": -4702.792,
+   "trust_net_lots": -1179.0,
+   "dealer_net_lots": -564.357,
+   "total_net_lots": -6446.149
+  },
+  {
+   "code": "2313",
+   "name": "華通",
+   "foreign_net_lots": -7055.549,
+   "trust_net_lots": 1226.0,
+   "dealer_net_lots": 768.023,
+   "total_net_lots": -5061.526
+  },
+  {
+   "code": "9904",
+   "name": "寶成",
+   "foreign_net_lots": -4955.326,
+   "trust_net_lots": 0.0,
+   "dealer_net_lots": 459.457,
+   "total_net_lots": -4495.869
+  },
+  {
+   "code": "6116",
+   "name": "彩晶",
+   "foreign_net_lots": -5287.254,
+   "trust_net_lots": 0.0,
+   "dealer_net_lots": 1141.45,
+   "total_net_lots": -4145.804
+  },
+  {
+   "code": "8033",
+   "name": "雷虎",
+   "foreign_net_lots": -3870.05,
+   "trust_net_lots": 0.0,
+   "dealer_net_lots": -98.0,
+   "total_net_lots": -3968.05
+  },
+  {
+   "code": "4916",
+   "name": "事欣科",
+   "foreign_net_lots": -3352.095,
+   "trust_net_lots": 0.0,
+   "dealer_net_lots": -133.306,
+   "total_net_lots": -3485.401
   },
   {
    "code": "2002",
    "name": "中鋼",
-   "foreign_net_lots": -5869.489,
-   "trust_net_lots": -453.899,
-   "dealer_net_lots": -125.151,
-   "total_net_lots": -6448.539
-  },
-  {
-   "code": "2801",
-   "name": "彰銀",
-   "foreign_net_lots": -5243.06,
-   "trust_net_lots": -678.0,
-   "dealer_net_lots": 163.876,
-   "total_net_lots": -5757.184
-  },
-  {
-   "code": "2891",
-   "name": "中信金",
-   "foreign_net_lots": 3892.527,
-   "trust_net_lots": -13776.0,
-   "dealer_net_lots": 4553.72,
-   "total_net_lots": -5329.753
-  },
-  {
-   "code": "1301",
-   "name": "台塑",
-   "foreign_net_lots": 3047.255,
-   "trust_net_lots": -8115.0,
-   "dealer_net_lots": -153.437,
-   "total_net_lots": -5221.182
+   "foreign_net_lots": -4168.478,
+   "trust_net_lots": 0.0,
+   "dealer_net_lots": 696.527,
+   "total_net_lots": -3471.951
   }
  ],
  "margin_twse": {
@@ -589,26 +595,26 @@
   "short_change_lots": -11748.0
  },
  "tpex": {
-  "date": "2026-12-15",
-  "close": 280.77,
-  "change": -6.21,
-  "change_pct": -2.16,
-  "open": 285.56,
-  "high": 289.05,
-  "low": 276.49
+  "date": "2026-12-16",
+  "close": 290.92,
+  "change": 10.15,
+  "change_pct": 3.62,
+  "open": 279.87,
+  "high": 290.92,
+  "low": 265.21
  },
  "institutions_tpex": [
   {
    "name": "外資及陸資合計",
-   "buy": 49751526466.0,
-   "sell": 44137508045.0,
-   "net": 5614018421.0
+   "buy": 61911459010.0,
+   "sell": 58673743528.0,
+   "net": 3237715482.0
   },
   {
    "name": "外資及陸資(不含自營商)",
-   "buy": 49751526466.0,
-   "sell": 44137508045.0,
-   "net": 5614018421.0
+   "buy": 61911459010.0,
+   "sell": 58673743528.0,
+   "net": 3237715482.0
   },
   {
    "name": "外資自營商",
@@ -618,44 +624,44 @@
   },
   {
    "name": "投信",
-   "buy": 2380637783.0,
-   "sell": 4467917753.0,
-   "net": -2087279970.0
+   "buy": 4396795970.0,
+   "sell": 2911788691.0,
+   "net": 1485007279.0
   },
   {
    "name": "自營商合計",
-   "buy": 2612487448.0,
-   "sell": 2094223186.0,
-   "net": 518264262.0
+   "buy": 5205570995.0,
+   "sell": 3843480427.0,
+   "net": 1362090568.0
   },
   {
    "name": "自營商(自行買賣)",
-   "buy": 1133861571.0,
-   "sell": 850566314.0,
-   "net": 283295257.0
+   "buy": 2188156938.0,
+   "sell": 1758943445.0,
+   "net": 429213493.0
   },
   {
    "name": "自營商(避險)",
-   "buy": 1478625877.0,
-   "sell": 1243656872.0,
-   "net": 234969005.0
+   "buy": 3017414057.0,
+   "sell": 2084536982.0,
+   "net": 932877075.0
   },
   {
    "name": "三大法人合計*",
-   "buy": 54744651697.0,
-   "sell": 50699648984.0,
-   "net": 4045002713.0
+   "buy": 71513825975.0,
+   "sell": 65429012646.0,
+   "net": 6084813329.0
   }
  ],
  "breadth_tpex": {
-  "up": 207,
-  "down": 601,
-  "flat": 60
+  "up": 568,
+  "down": 241,
+  "flat": 65
  },
  "branch_chips": {
   "status": "semi_auto",
   "note": "證交所買賣日報表查詢系統 (bsr.twse.com.tw/bshtm) 為逐檔查詢且需圖形驗證碼，不適合自動大量抓取。本站以三大法人個股買賣超與融資融券變化作為自動籌碼訊號逐日累積；具名分點明細由人工/AI 定期查證後更新於靜態分析區。"
  },
- "generated_at": "2026-12-16 08:12:11 UTC+08:00",
+ "generated_at": "2026-12-16 19:13:19 UTC+08:00",
  "disclaimer": "資料來源為證交所與櫃買中心官方公開資料，僅供研究參考，非投資建議。"
 }

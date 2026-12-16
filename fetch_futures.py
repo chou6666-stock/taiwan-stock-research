@@ -9,7 +9,7 @@ def get(url):
         except Exception:
             time.sleep(5*(n+1))
     raise RuntimeError('taifex fetch failed')
-today=datetime.date.today()-datetime.timedelta(days=1);start=today-datetime.timedelta(days=7)
+today=datetime.date.today();start=today-datetime.timedelta(days=7)
 fmt=lambda d:d.strftime('%Y/%m/%d')
 out={'contracts':{}}
 trade_date=None
@@ -65,6 +65,23 @@ try:
             time.sleep(8*(n+1))
     if fut is None: raise RuntimeError('openapi failed')
     sf_map=json.load(open('sf_map.json'))
+    agg={}
+    for r in fut:
+        if r.get('TradingSession')!='一般': continue
+        code=r['Contract']
+        if code not in sf_map: continue
+        def num(x):
+            try:return int(float(x))
+            except:return 0
+        vol=num(r['Volume']);oi=num(r['OpenInterest'])
+        a=agg.setdefault(code,{'vol':0,'oi':0,'last':0,'chg':0,'best':-1})
+        a['vol']+=vol;a['oi']+=oi
+        if vol>a['best']:
+            a['best']=vol
+            try:a['last']=float(r['Last'])
+            except:a['last']=0
+            try:a['chg']=float(str(r['%']).strip('%'))
+            except:a['chg']=0
     rows=[]
     for code,a in agg.items():
         if a['vol']<100: continue

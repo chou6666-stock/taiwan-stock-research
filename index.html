@@ -870,7 +870,14 @@ function drawBroker(cv,rows,start,end){
   if(cur!=null&&cur>=start&&cur<end){
     var ci=cur-start,cx=X(ci),cr=rows[cur];
     ctx.strokeStyle='rgba(255,255,255,.65)';ctx.setLineDash([4,3]);
-    ctx.beginPath();ctx.moveTo(cx,priceT);ctx.lineTo(cx,subT+subH);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(cx,priceT);ctx.lineTo(cx,subT+subH);ctx.stroke();
+    var cy=Y(cr[4]);ctx.beginPath();ctx.moveTo(L,cy);ctx.lineTo(W-padR,cy);ctx.stroke();ctx.setLineDash([]);
+    ctx.font='bold 11px sans-serif';
+    ctx.fillStyle='#f5d90a';ctx.fillRect(W-padR+2,cy-9,padR-4,18);
+    ctx.fillStyle='#000';ctx.fillText(cr[4].toFixed(2),W-padR+6,cy+4);
+    var dw=ctx.measureText(cr[0]).width+10,dx=Math.min(Math.max(L,cx-dw/2),W-padR-dw);
+    ctx.fillStyle='#f5d90a';ctx.fillRect(dx,H-22,dw,18);
+    ctx.fillStyle='#000';ctx.fillText(cr[0],dx+5,H-9);ctx.font='11px sans-serif';
     var txt=cr[0]+' 開'+cr[1].toFixed(2)+' 高'+cr[2].toFixed(2)+' 低'+cr[3].toFixed(2)+' 收'+cr[4].toFixed(2)+' 量'+Math.round(cr[5]||0).toLocaleString();
     ctx.font='bold 12px sans-serif';
     var tw=ctx.measureText(txt).width+12,tx=Math.min(Math.max(L,cx-tw/2),W-padR-tw);

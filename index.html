@@ -672,7 +672,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <p class="lede" id="chart-info">載入中…</p>
 <div class="controls" id="chart-ranges">
 <button class="segbtn" data-days="30">1月</button>
-<button class="segbtn" data-days="90">3月</button>
+<button class="segbtn on" data-period="day">日K</button><button class="segbtn" data-period="week">週K</button><span class="muted">｜</span><button class="segbtn" data-days="90">3月</button>
 <button class="segbtn on" data-days="180">6月</button>
 <button class="segbtn" data-days="365">1年</button>
 <button class="segbtn" data-days="1095">3年</button>
@@ -1188,11 +1188,18 @@ if(savedCmp){document.getElementById('cmp-input').value=savedCmp+',0050';}
 
 
 /* ---------- 可縮放K線圖 ---------- */
-var CHART={rows:[],view:180,offset:0,name:''};
+var CHART={rows:[],view:180,offset:0,name:'',period:'day'};
+function aggWeek(rows){var out=[],key=null;
+  rows.forEach(function(r){var d=new Date(r[0]+'T00:00:00');var day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
+    var k=d.toISOString().slice(0,10);
+    if(k!==key){key=k;out.push([r[0],r[1],r[2],r[3],r[4],r[5]||0])}
+    else{var o=out[out.length-1];o[0]=r[0];o[2]=Math.max(o[2],r[2]);o[3]=Math.min(o[3],r[3]);o[4]=r[4];o[5]+=(r[5]||0)}});
+  return out}
+function chartRows(){return CHART.period==='week'?aggWeek(CHART.rows):CHART.rows}
 function ma(rows,n,i){if(i<n-1)return null;var t=0;for(var j=i-n+1;j<=i;j++)t+=rows[j][4];return t/n}
 function drawChart(){
   var cv=document.getElementById('chart-canvas'); if(!cv||!CHART.rows.length)return;
-  var rows=CHART.rows,end=rows.length-CHART.offset,start=Math.max(0,end-CHART.view);
+  var rows=chartRows(),end=rows.length-CHART.offset,start=Math.max(0,end-CHART.view);
   drawBroker(cv,rows,start,end);
   var r=rows[end-1];
   document.getElementById('chart-info').textContent=CHART.name+'・'+r[0]+' 開 '+fmt(r[1],2)+' 高 '+fmt(r[2],2)+' 低 '+fmt(r[3],2)+' 收 '+fmt(r[4],2);
@@ -1228,7 +1235,13 @@ function loadChart(key){
     }).catch(function(e){document.getElementById('chart-info').textContent='載入失敗：'+e.message});
   }
 }
-document.querySelectorAll('#chart-ranges button').forEach(function(b){
+document.querySelectorAll('#chart-ranges [data-period]').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#chart-ranges [data-period]').forEach(function(x){x.classList.toggle('on',x===b)});
+    CHART.period=b.dataset.period;CHART.offset=0;CHART.view=CHART.period==='week'?104:180;drawChart();
+  };
+});
+document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
   b.onclick=function(){
     document.querySelectorAll('#chart-ranges button').forEach(function(x){x.classList.toggle('on',x===b)});
     CHART.view=Math.min(+b.dataset.days,CHART.rows.length||+b.dataset.days);CHART.offset=0;drawChart();
@@ -1237,13 +1250,13 @@ document.querySelectorAll('#chart-ranges button').forEach(function(b){
 (function(){
   var cv=document.getElementById('chart-canvas'),drag=null,pinch=null;
   cv.addEventListener('wheel',function(e){e.preventDefault();
-    CHART.view=Math.max(10,Math.min(CHART.rows.length,Math.round(CHART.view*(e.deltaY>0?1.15:0.87))));drawChart();
+    CHART.view=Math.max(10,Math.min(chartRows().length,Math.round(CHART.view*(e.deltaY>0?1.15:0.87))));drawChart();
   },{passive:false});
   cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,offset:CHART.offset};cv.setPointerCapture(e.pointerId)});
   cv.addEventListener('pointermove',function(e){
     if(!drag)return;
     var bw=cv.clientWidth/Math.max(1,CHART.view);
-    CHART.offset=Math.max(0,Math.min(CHART.rows.length-CHART.view,drag.offset+Math.round((e.clientX-drag.x)/bw)));
+    CHART.offset=Math.max(0,Math.min(Math.max(0,chartRows().length-CHART.view),drag.offset+Math.round((e.clientX-drag.x)/bw)));
     drawChart();
   });
   cv.addEventListener('pointerup',function(){drag=null});
@@ -1251,7 +1264,7 @@ document.querySelectorAll('#chart-ranges button').forEach(function(b){
     if(e.touches.length===2){
       e.preventDefault();
       var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-      if(pinch){CHART.view=Math.max(10,Math.min(CHART.rows.length,Math.round(CHART.view*pinch/d)));drawChart();}
+      if(pinch){CHART.view=Math.max(10,Math.min(chartRows().length,Math.round(CHART.view*pinch/d)));drawChart();}
       pinch=d;
     }
   },{passive:false});

@@ -1243,8 +1243,9 @@ document.querySelectorAll('#chart-ranges [data-period]').forEach(function(b){
 });
 document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
   b.onclick=function(){
-    document.querySelectorAll('#chart-ranges button').forEach(function(x){x.classList.toggle('on',x===b)});
-    CHART.view=Math.min(+b.dataset.days,CHART.rows.length||+b.dataset.days);CHART.offset=0;drawChart();
+    document.querySelectorAll('#chart-ranges [data-days]').forEach(function(x){x.classList.toggle('on',x===b)});
+    var bars=CHART.period==='week'?Math.max(10,Math.round(+b.dataset.days/7)):+b.dataset.days;
+    CHART.view=Math.min(bars,chartRows().length||bars);CHART.offset=0;drawChart();
   };
 });
 (function(){
@@ -1254,7 +1255,7 @@ document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
   },{passive:false});
   cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,offset:CHART.offset};cv.setPointerCapture(e.pointerId)});
   cv.addEventListener('pointermove',function(e){
-    if(!drag)return;
+    if(!drag||pinch)return;
     var bw=cv.clientWidth/Math.max(1,CHART.view);
     CHART.offset=Math.max(0,Math.min(Math.max(0,chartRows().length-CHART.view),drag.offset+Math.round((e.clientX-drag.x)/bw)));
     drawChart();
@@ -1262,7 +1263,7 @@ document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
   cv.addEventListener('pointerup',function(){drag=null});
   cv.addEventListener('touchmove',function(e){
     if(e.touches.length===2){
-      e.preventDefault();
+      e.preventDefault();drag=null;
       var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
       if(pinch){CHART.view=Math.max(10,Math.min(chartRows().length,Math.round(CHART.view*pinch/d)));drawChart();}
       pinch=d;

@@ -5,7 +5,7 @@ chips=json.load(open('chips.json'));td=chips['trade_date']
 cand=sorted([r for r in chips['rows'] if r['volume_lots']>=2000],key=lambda r:-r['volume_lots'])[:200]
 start=(datetime.date.fromisoformat(td)-datetime.timedelta(days=160)).isoformat()
 def ma(a,n): return sum(a[-n:])/n
-res={'s2':[],'s3':[],'s6':[],'kin':[]}
+res={'s2':[],'s3':[],'s6':[],'kin':[],'gua':[]}
 for r in cand:
     url=f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id={r['code']}&start_date={start}"
     try: d=json.loads(urllib.request.urlopen(url,timeout=30).read())['data']
@@ -44,6 +44,16 @@ for r in cand:
             stop=max(key,lows[-1]) if '突破' in sig else key
             res['kin'].append({**base,'score':round(vr*2+(c[-1]/key-1)*100,1),
               'note':f"{sig} 關鍵價{key:.2f} 停損{stop:.2f} 量比{vr:.1f}"})
+
+        # 呱呱突破策略2.0：大量支撐跌破後，跌不下去或站回支撐進場
+        sup=big['min']
+        broke=any(c[-i]<sup for i in range(2,11))
+        if broke and sup<=c[-1]<=sup*1.15 and c[-1]>c[-2]:
+            res['gua'].append({**base,'score':round((c[-1]/sup-1)*100+vr,1),
+              'note':f"站回大量支撐 支撐{sup:.2f} 停損{sup:.2f} 量比{vr:.1f}"})
+        elif broke and lows[-1]>=sup*0.97 and c[-1]>=lows[-1]*1.01 and c[-1]>c[-2]:
+            res['gua'].append({**base,'score':round(vr,1),
+              'note':f"支撐區跌不下去 支撐{sup:.2f} 停損{sup*0.97:.2f} 量比{vr:.1f}"})
     time.sleep(0.25)
 picks={}
 try:

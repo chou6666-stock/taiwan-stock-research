@@ -2049,12 +2049,12 @@ Promise.all([load('etf_compare.json'),
 
 /* AI實習策略 2/3/6（底層摺疊） */
 (function(){
- var done=false,names={s1:'1. 搶地板',s2:'2. 均線多頭突破',s3:'3. 量縮整理突破',s6:'6. 強勢股回檔買點',kin:'Kin突破策略1.0'};
+ var done=false,names={s1:'1. 搶地板',s2:'2. 均線多頭突破',s3:'3. 量縮整理突破',s6:'6. 強勢股回檔買點',kin:'Kin突破策略1.0',gua:'呱呱突破策略2.0'};
  function run(){if(done)return;done=true;
   load('ai_strategy.json').then(function(d){
    var h='<details style="margin:14px 0"><summary style="cursor:pointer;font-weight:700">AI實習策略（未完成）</summary>'
     +'<p class="muted">資料日 '+d.trade_date+'・每日各選3檔量能大標的（量≥2,000張，跳過無量股）・模擬追蹤20個交易日結案看績效，非投資建議</p>';
-   ['s1','s2','s3','s6','kin'].forEach(function(k){
+   ['s1','s2','s3','s6','kin','gua'].forEach(function(k){
      h+='<h4>'+names[k]+'</h4>';
      if(!d.picks[k].length)h+='<p class="muted">今日無符合標的，不硬選</p>';
      else h+='<div class="tablewrap"><table><tbody>'+d.picks[k].map(function(x){
@@ -2062,7 +2062,7 @@ Promise.all([load('etf_compare.json'),
    });
    if(d.track&&d.track.length){
      h+='<h4>模擬追蹤績效</h4><div class="tablewrap"><table><thead><tr><th>選股日</th><th>策略</th><th>股票</th><th class="num">進場</th><th class="num">現價</th><th class="num">報酬</th><th class="num">天數</th></tr></thead><tbody>'
-      +d.track.slice().reverse().map(function(p){return '<tr><td>'+p.date.slice(5)+'</td><td>'+p.strategy==='kin'?'Kin':names[p.strategy].slice(0,2)+'</td><td>'+esc(p.name)+' '+p.code+'</td><td class="num">'+fmt(p.entry,2)+'</td><td class="num">'+(p.cur?fmt(p.cur,2):'–')+'</td><td class="num '+cls(p.ret||0)+'">'+(p.ret!=null?signed(p.ret,2)+'%':'–')+'</td><td class="num">'+p.days+'/20'+(p.done?' 結案':'')+'</td></tr>'}).join('')
+      +d.track.slice().reverse().map(function(p){return '<tr><td>'+p.date.slice(5)+'</td><td>'+p.strategy==='kin'?'Kin':p.strategy==='gua'?'呱呱':names[p.strategy].slice(0,2)+'</td><td>'+esc(p.name)+' '+p.code+'</td><td class="num">'+fmt(p.entry,2)+'</td><td class="num">'+(p.cur?fmt(p.cur,2):'–')+'</td><td class="num '+cls(p.ret||0)+'">'+(p.ret!=null?signed(p.ret,2)+'%':'–')+'</td><td class="num">'+p.days+'/20'+(p.done?' 結案':'')+'</td></tr>'}).join('')
       +'</tbody></table></div>';
      var doneP=d.track.filter(function(p){return p.done&&p.ret!=null});
      if(doneP.length){var avg=doneP.reduce(function(a,p){return a+p.ret},0)/doneP.length;

@@ -1,0 +1,79 @@
+import csv,io,json,os,urllib.request,datetime,time
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+H={'User-Agent':'Mozilla/5.0'}
+def get(url):
+    for n in range(4):
+        try:
+            req=urllib.request.Request(url,headers=H)
+            return urllib.request.urlopen(req,timeout=60).read().decode('big5',errors='ignore')
+        except Exception:
+            time.sleep(5*(n+1))
+    raise RuntimeError('taifex fetch failed')
+today=datetime.date.today()-datetime.timedelta(days=1);start=today-datetime.timedelta(days=7)
+fmt=lambda d:d.strftime('%Y/%m/%d')
+out={'contracts':{}}
+trade_date=None
+for cid,name in [('TXF','大台'),('MXF','小台'),('TMF','微台')]:
+    txt=get(f'https://www.taifex.com.tw/cht/3/futContractsDateDown?queryStartDate={fmt(start)}&queryEndDate={fmt(today)}&commodityId={cid}')
+    rows=list(csv.DictReader(io.StringIO(txt)))
+    dates=sorted({r['日期'] for r in rows})
+    if not dates: continue
+    last,prev=dates[-1],dates[-2] if len(dates)>1 else dates[-1]
+    trade_date=last.replace('/','-')
+    inst={}
+    for who in ['自營商','投信','外資及陸資']:
+        def net(d):
+            m=[r for r in rows if r['日期']==d and r['身份別']==who]
+            return int(m[0]['多空未平倉口數淨額']) if m else 0
+        inst[who]={'net':net(last),'change':net(last)-net(prev)}
+    retail=-sum(v['net'] for v in inst.values())
+    retail_prev=-sum((lambda who: int([r for r in rows if r['日期']==prev and r['身份別']==who][0]['多空未平倉口數淨額']))(w) for w in inst)
+    out['contracts'][cid]={'name':name,'inst':inst,'retail_net':retail,'retail_change':retail-retail_prev}
+# options nearest expiry
+txt=get(f'https://www.taifex.com.tw/cht/3/optDataDown?down_type=1&commodity_id=TXO&queryStartDate={fmt(today-datetime.timedelta(days=5))}&queryEndDate={fmt(today)}')
+rows=list(csv.DictReader(io.StringIO(txt)))
+dates=sorted({r['交易日期'] for r in rows});last=dates[-1]
+rows=[r for r in rows if r['交易日期']==last and r['交易時段']=='一般']
+expiries=sorted({r['契約到期日'] for r in rows if r['契約到期日'].strip()>=today.strftime('%Y%m%d')})
+exp=expiries[0] if expiries else sorted({r['契約到期日'] for r in rows})[-1]
+rows=[r for r in rows if r['契約到期日']==exp]
+strikes={}
+for r in rows:
+    try:k=float(r['履約價']);oi=int(r['未沖銷契約數'])
+    except:continue
+    strikes.setdefault(k,{'call':0,'put':0})
+    strikes[k]['call' if r['買賣權']=='買權' else 'put']+=oi
+call_total=sum(v['call'] for v in strikes.values());put_total=sum(v['put'] for v in strikes.values())
+def pain(s):
+    return sum(max(0,s-k)*v['call']+max(0,k-s)*v['put'] for k,v in strikes.items())
+max_pain=min(strikes,key=pain) if strikes else None
+top_call=sorted(strikes.items(),key=lambda x:-x[1]['call'])[:3]
+top_put=sorted(strikes.items(),key=lambda x:-x[1]['put'])[:3]
+out['trade_date']=trade_date
+out['options']={'expiry':exp,'call_oi':call_total,'put_oi':put_total,'pcr':round(put_total/call_total*100,1) if call_total else None,
+ 'max_pain':max_pain,'top_call':[[k,v['call']] for k,v in top_call],'top_put':[[k,v['put']] for k,v in top_put],
+ 'strikes':[[k,v['call'],v['put']] for k,v in sorted(strikes.items()) if v['call']+v['put']>0]}
+
+# stock futures: OI/volume/price direction (per-stock institutional not published)
+try:
+    fut=None
+    for n in range(4):
+        try:
+            req=urllib.request.Request('https://openapi.taifex.com.tw/v1/DailyMarketReportFut',headers=H)
+            fut=json.loads(urllib.request.urlopen(req,timeout=60).read());break
+        except Exception:
+            time.sleep(8*(n+1))
+    if fut is None: raise RuntimeError('openapi failed')
+    sf_map=json.load(open('sf_map.json'))
+    rows=[]
+    for code,a in agg.items():
+        if a['vol']<100: continue
+        stock,name=(sf_map.get(code,['',code]))
+        rows.append({'contract':code,'stock':stock,'name':name,'close':a['last'],'change_pct':a['chg'],'volume':a['vol'],'oi':a['oi']})
+    rows.sort(key=lambda x:-x['volume'])
+    out['stock_futures']=rows[:60]
+except Exception as e:
+    out['stock_futures']=[];print('sf err',e)
+
+json.dump(out,open('futures.json','w'),ensure_ascii=False)
+print(trade_date,exp,call_total,put_total,max_pain)

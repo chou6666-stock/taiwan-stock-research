@@ -138,6 +138,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
  .bottomnav a{font-size:10.5px}
  .bottomnav a svg{width:21px;height:21px}
 }
+.heatmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin:10px 0}.heatcell{border-radius:10px;padding:8px 6px;text-align:center;color:#fff;display:flex;flex-direction:column;gap:2px;font-size:13px}.heatcell .sub{font-size:11px;opacity:.85}
 </style>
 <script data-goatcounter="https://chou6666-stock.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -635,6 +636,12 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div id="rebound-body"><p class="muted">篩選計算中（抓取候選股日資料）…</p></div>
 </section>
 
+<section class="page" id="page-futures">
+<h2>期貨籌碼</h2>
+<p class="muted" id="futures-meta">載入中…</p>
+<div id="futures-body"></div>
+</section>
+
 <section class="page" id="page-cb">
 <h2>可轉債</h2>
 <p class="lede" id="cb-meta">載入可轉債資料中…</p>
@@ -686,6 +693,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/sectors" data-route="sectors"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>族群</a>
 <a href="#/cb" data-route="cb"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg>可轉債</a>
 <a href="#/tech" data-route="tech"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg>技術</a>
+<a href="#/futures" data-route="futures"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>期貨</a>
 <a href="#/rebound" data-route="rebound"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>策略</a>
 </div></nav>
 <script>
@@ -1350,7 +1358,7 @@ fetch('cb.json').then(function(r){return r.json()}).then(function(d){CB=d;render
  .catch(function(){document.getElementById('cb-meta').textContent='可轉債資料載入失敗，稍後再試。'});
 
 /* ---------- 路由 ---------- */
-var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend','trend','rebound'];
+var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend','trend','rebound','futures'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');
@@ -2047,6 +2055,45 @@ Promise.all([load('etf_compare.json'),
   window.addEventListener('hashchange',function(){if(location.hash==='#/rebound')run()});
   if(location.hash==='#/rebound')run();
 })();
+
+
+/* ---------- 期貨籌碼 ---------- */
+load('futures.json').then(function(d){
+  document.getElementById('futures-meta').textContent='資料日 '+d.trade_date+'・期交所盤後公布・散戶為全市場減法人推算';
+  var h='<h3>1. 台指期（大台・小台・微台）</h3>';
+  ['TXF','MXF','TMF'].forEach(function(cid){
+    var c=d.contracts[cid];if(!c)return;
+    h+='<div class="card"><b>'+c.name+'</b><div class="tablewrap"><table><thead><tr><th>身份</th><th class="num">淨未平倉(口)</th><th class="num">日增減</th></tr></thead><tbody>';
+    ['外資及陸資','投信','自營商'].forEach(function(w){
+      var v=c.inst[w];
+      h+='<tr><td>'+w+'</td><td class="num '+cls(v.net)+'">'+fmt(v.net)+'</td><td class="num '+cls(v.change)+'">'+signed(v.change,0)+'</td></tr>';
+    });
+    h+='<tr><td>散戶(推算)</td><td class="num '+cls(c.retail_net)+'">'+fmt(c.retail_net)+'</td><td class="num '+cls(c.retail_change)+'">'+signed(c.retail_change,0)+'</td></tr>';
+    h+='</tbody></table></div></div>';
+  });
+  var o=d.options;
+  h+='<h3>2. 選擇權籌碼</h3><div class="card"><p>到期日 '+o.expiry+'・買權未平倉 '+fmt(o.call_oi)+' 口・賣權 '+fmt(o.put_oi)+' 口・Put/Call 比 '+o.pcr+'%・<b>最大痛苦點 '+fmt(o.max_pain)+'</b></p>'
+    +'<p class="muted">買權牆（壓力）：'+o.top_call.map(function(x){return fmt(x[0])+'（'+fmt(x[1])+'口）'}).join('、')
+    +'<br>賣權大量區（支撐）：'+o.top_put.map(function(x){return fmt(x[0])+'（'+fmt(x[1])+'口）'}).join('、')+'</p></div>';
+  var sf=d.stock_futures||[];
+  if(sf.length){
+    var longs=sf.slice().sort(function(a,b){return b.change_pct-a.change_pct}).slice(0,10);
+    var shorts=sf.slice().sort(function(a,b){return a.change_pct-b.change_pct}).slice(0,10);
+    h+='<h3>3. 個股期貨籌碼</h3><p class="muted">逐檔法人部位未公開，以成交量、未平倉與價格方向判讀多空熱度。</p>';
+    h+='<div class="heatmap">'+sf.slice(0,40).map(function(x){
+      var inten=Math.min(1,Math.abs(x.change_pct)/6);
+      var bg=x.change_pct>=0?'rgba(255,70,70,'+(0.15+inten*0.75)+')':'rgba(40,200,120,'+(0.15+inten*0.75)+')';
+      return '<div class="heatcell" style="background:'+bg+'"><b>'+esc(x.name)+'</b><span>'+pct(x.change_pct)+'</span><span class="sub">量 '+fmt(x.volume)+'</span></div>';
+    }).join('')+'</div>';
+    function rank(title,list){
+      return '<div class="card"><b>'+title+'</b><div class="tablewrap"><table><thead><tr><th>標的</th><th class="num">漲跌</th><th class="num">成交量</th><th class="num">未平倉</th></tr></thead><tbody>'
+        +list.map(function(x){return '<tr><td><b>'+esc(x.name)+'</b><span class="code">'+esc(x.stock||x.contract)+'</span></td><td class="num '+cls(x.change_pct)+'">'+pct(x.change_pct)+'</td><td class="num">'+fmt(x.volume)+'</td><td class="num">'+fmt(x.oi)+'</td></tr>'}).join('')
+        +'</tbody></table></div></div>';
+    }
+    h+=rank('多方熱度排行',longs)+rank('空方熱度排行',shorts);
+  }
+  document.getElementById('futures-body').innerHTML=h;
+}).catch(function(e){fail(document.getElementById('futures-body'),e.message)});
 
 route();
 })();

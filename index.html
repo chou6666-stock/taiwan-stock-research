@@ -2049,12 +2049,12 @@ Promise.all([load('etf_compare.json'),
 
 /* AI實習策略 2/3/6（底層摺疊） */
 (function(){
- var done=false,names={s2:'2. 均線多頭突破',s3:'3. 量縮整理突破',s6:'6. 強勢股回檔買點'};
+ var done=false,names={s1:'1. 搶地板',s2:'2. 均線多頭突破',s3:'3. 量縮整理突破',s6:'6. 強勢股回檔買點'};
  function run(){if(done)return;done=true;
   load('ai_strategy.json').then(function(d){
    var h='<details style="margin:14px 0"><summary style="cursor:pointer;font-weight:700">AI實習策略（未完成）</summary>'
     +'<p class="muted">資料日 '+d.trade_date+'・每日各選3檔量能大標的（量≥2,000張，跳過無量股）・模擬追蹤20個交易日結案看績效，非投資建議</p>';
-   ['s2','s3','s6'].forEach(function(k){
+   ['s1','s2','s3','s6'].forEach(function(k){
      h+='<h4>'+names[k]+'</h4>';
      if(!d.picks[k].length)h+='<p class="muted">今日無符合標的，不硬選</p>';
      else h+='<div class="tablewrap"><table><tbody>'+d.picks[k].map(function(x){

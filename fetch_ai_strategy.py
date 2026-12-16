@@ -32,6 +32,11 @@ for r in cand:
         res['s6'].append({**base,'score':round(ret60-abs(dist)*3,1),'note':f"60日+{ret60:.0f}% 距20MA {dist:+.1f}%"})
     time.sleep(0.25)
 picks={}
+try:
+    st=json.load(open('strategy.json'));vol={r['code']:r['volume_lots'] for r in chips['rows']}
+    s1=[{**x,'volume_lots':round(vol.get(x['code'],0)),'note':'評分'+str(x['score'])+'/11 '+x['stage']} for x in st['rows'] if vol.get(x['code'],0)>=2000]
+    picks['s1']=s1[:3]
+except Exception: picks['s1']=[]
 for k in res:
     res[k].sort(key=lambda x:(-x['score'],-x['volume_lots']))
     picks[k]=res[k][:3]

@@ -1,0 +1,58 @@
+import json,urllib.request,statistics,datetime,os,time
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+chips=json.load(open('chips.json'));td=chips['trade_date']
+# 量能大優先、跳過無量股：量>=2000張，取量前120檔
+cand=sorted([r for r in chips['rows'] if r['volume_lots']>=2000],key=lambda r:-r['volume_lots'])[:200]
+start=(datetime.date.fromisoformat(td)-datetime.timedelta(days=160)).isoformat()
+def ma(a,n): return sum(a[-n:])/n
+res={'s2':[],'s3':[],'s6':[]}
+for r in cand:
+    url=f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id={r['code']}&start_date={start}"
+    try: d=json.loads(urllib.request.urlopen(url,timeout=30).read())['data']
+    except Exception: continue
+    d=[x for x in d if x['date']<=td]
+    if len(d)<65: continue
+    c=[x['close'] for x in d];v=[x['Trading_Volume']/1000 for x in d]
+    if v[-1]<2000: continue
+    ma20,ma20p,ma60=ma(c,20),sum(c[-25:-5])/20,ma(c,60)
+    vavg20=ma(v,20);vr=v[-1]/vavg20 if vavg20 else 0
+    base={'code':r['code'],'name':r['name'],'close':c[-1],'change_pct':r['change_pct'],'volume_lots':round(v[-1])}
+    # 2 均線多頭突破
+    hi20=max(c[-21:-1])
+    if c[-1]>ma20 and ma20>ma20p and ma20>ma60 and c[-1]>=hi20*0.99 and vr>=1.3:
+        res['s2'].append({**base,'score':round(vr*2+(c[-1]/hi20-1)*100,1),'note':f"突破20日高 量比{vr:.1f}"})
+    # 3 量縮整理突破
+    rng=c[-16:-1];tight=max(rng)/min(rng)-1
+    v5=sum(v[-6:-1])/5
+    if tight<0.15 and v5<vavg20*0.8 and c[-1]>max(rng) and v[-1]>v5*1.8:
+        res['s3'].append({**base,'score':round(v[-1]/v5,1),'note':f"整理{round(tight*100)}% 出量{round(v[-1]/v5,1)}倍"})
+    # 6 強勢股回檔
+    ret60=(c[-1]/c[-61]-1)*100;dist=(c[-1]/ma20-1)*100
+    if ret60>15 and -3<dist<5 and c[-1]>c[-2]:
+        res['s6'].append({**base,'score':round(ret60-abs(dist)*3,1),'note':f"60日+{ret60:.0f}% 距20MA {dist:+.1f}%"})
+    time.sleep(0.25)
+picks={}
+for k in res:
+    res[k].sort(key=lambda x:(-x['score'],-x['volume_lots']))
+    picks[k]=res[k][:3]
+# 追蹤帳本：每日加入、更新現價與持有交易日，20日結案
+try: track=json.load(open('ai_strategy_track.json'))
+except Exception: track={'dates':[],'picks':[]}
+if td not in track['dates']: track['dates'].append(td)
+have={(p['date'],p['strategy'],p['code']) for p in track['picks']}
+for k,rows in picks.items():
+    for p in rows:
+        if (td,k,p['code']) not in have:
+            track['picks'].append({'date':td,'strategy':k,'code':p['code'],'name':p['name'],'entry':p['close']})
+close_map={r['code']:r['close'] for r in chips['rows']}
+dates=sorted(track['dates'])
+for p in track['picks']:
+    held=len([x for x in dates if p['date']<x<=td])
+    p['days']=min(held,20);p['done']=held>=20
+    cur=close_map.get(p['code'])
+    if cur and not p.get('final'):
+        p['cur']=cur;p['ret']=round((cur/p['entry']-1)*100,2)
+        if p['done']: p['final']=cur
+json.dump(track,open('ai_strategy_track.json','w'),ensure_ascii=False)
+json.dump({'trade_date':td,'picks':picks,'track':track['picks'][-90:]},open('ai_strategy.json','w'),ensure_ascii=False)
+print(td,{k:[p['code'] for p in v] for k,v in picks.items()},'track',len(track['picks']))

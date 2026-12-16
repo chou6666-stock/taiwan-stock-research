@@ -139,19 +139,20 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
  .bottomnav a svg{width:21px;height:21px}
 }
 .heatmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin:10px 0}.heatcell{border-radius:10px;padding:8px 6px;text-align:center;color:#fff;display:flex;flex-direction:column;gap:2px;font-size:13px}.heatcell .sub{font-size:11px;opacity:.85}
+.bottomnav a{font-size:11px;padding:6px 0}.bottomnav svg{width:20px;height:20px}
 </style>
 <script data-goatcounter="https://chou6666-stock.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
 <img class="logo" src="logo.png" alt="可達鴨" width="44" height="44">
-<div><h1>可達鴨的股市分析研究</h1><div class="sub" id="appbar-sub">台股盤後與 ETF 研究・官方公開資料自動更新</div></div><div class="views" id="views" hidden><b id="views-n">–</b>總瀏覽</div>
+<div><h1>可達鴨的股市分析研究</h1><div class="sub" id="appbar-sub">台股盤後與 ETF 研究・官方公開資料自動更新</div></div><div class="views" id="views" hidden><b id="views-n">–</b>總瀏覽<br><b id="views-today">–</b>今日</div>
 </div></header>
 <main>
 <section class="page" id="page-overview">
 <h2>台股盤後</h2>
 <p class="lede" id="ov-meta">載入最新盤後資料中…</p>
-<p><a class="branch-link" href="#/rebound">🎯 策略（1.搶地板）→</a>　<a class="branch-link" href="#/trend">📈 趨勢判讀（EMA200／RSI／支撐壓力）→</a></p>
+<p><a class="branch-link" href="#/trend">📈 趨勢判讀（EMA200／RSI／支撐壓力）→</a></p>
 <div id="ov-body"></div>
 <details class="card"><summary>2026/12/11 深度分析存檔（黑色星期五）</summary>
 <div id="archive-body" style="margin-top:14px"><div class="card">
@@ -715,6 +716,15 @@ fetch('https://chou6666-stock.goatcounter.com/counter/TOTAL.json').then(function
   var n=parseInt(String(d.count).replace(/[^0-9]/g,''),10);
   if(!isNaN(n)){document.getElementById('views-n').textContent=n.toLocaleString('zh-TW');document.getElementById('views').hidden=false;}
 }).catch(function(){});
+(function(){
+  var today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
+  var tmr=new Date(Date.now()+864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
+  fetch('https://chou6666-stock.goatcounter.com/counter/TOTAL.json?start='+today+'&end='+tmr)
+    .then(function(r){return r.json()}).then(function(d){
+      var n=parseInt(String(d.count).replace(/[^0-9]/g,''),10);
+      if(!isNaN(n))document.getElementById('views-today').textContent=n.toLocaleString('zh-TW');
+    }).catch(function(){});
+})();
 
 
 /* ---------- 個股技術分析（證交所官方日K自繪） ---------- */

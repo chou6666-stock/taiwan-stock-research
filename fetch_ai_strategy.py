@@ -5,7 +5,7 @@ chips=json.load(open('chips.json'));td=chips['trade_date']
 cand=sorted([r for r in chips['rows'] if r['volume_lots']>=2000],key=lambda r:-r['volume_lots'])[:200]
 start=(datetime.date.fromisoformat(td)-datetime.timedelta(days=160)).isoformat()
 def ma(a,n): return sum(a[-n:])/n
-res={'s2':[],'s3':[],'s6':[]}
+res={'s2':[],'s3':[],'s6':[],'kin':[]}
 for r in cand:
     url=f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id={r['code']}&start_date={start}"
     try: d=json.loads(urllib.request.urlopen(url,timeout=30).read())['data']
@@ -30,6 +30,20 @@ for r in cand:
     ret60=(c[-1]/c[-61]-1)*100;dist=(c[-1]/ma20-1)*100
     if ret60>15 and -3<dist<5 and c[-1]>c[-2]:
         res['s6'].append({**base,'score':round(ret60-abs(dist)*3,1),'note':f"60日+{ret60:.0f}% 距20MA {dist:+.1f}%"})
+
+    # Kin突破策略1.0：60日最大量日均價為關鍵價
+    seg=d[-61:-1]
+    if len(seg)>=40:
+        big=max(seg,key=lambda x:x['Trading_Volume'])
+        key=(big['Trading_money']/big['Trading_Volume']) if big.get('Trading_money') and big['Trading_Volume'] else (big['max']+big['min']+big['close'])/3
+        lows=[x['min'] for x in d]
+        sig=None
+        if c[-1]>key and c[-2]<=key*1.01 and vr>=1.5: sig='出量突破關鍵價'
+        elif c[-1]>key and lows[-1]>=key*0.99 and v[-1]<vavg20 and any(c[-i]>key and c[-i-1]<=key*1.01 for i in range(2,7)): sig='量縮回測守穩'
+        if sig:
+            stop=max(key,lows[-1]) if '突破' in sig else key
+            res['kin'].append({**base,'score':round(vr*2+(c[-1]/key-1)*100,1),
+              'note':f"{sig} 關鍵價{key:.2f} 停損{stop:.2f} 量比{vr:.1f}"})
     time.sleep(0.25)
 picks={}
 try:

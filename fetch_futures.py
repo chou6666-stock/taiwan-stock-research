@@ -16,6 +16,10 @@ trade_date=None
 for cid,name in [('TXF','大台'),('MXF','小台'),('TMF','微台')]:
     txt=get(f'https://www.taifex.com.tw/cht/3/futContractsDateDown?queryStartDate={fmt(start)}&queryEndDate={fmt(today)}&commodityId={cid}')
     rows=list(csv.DictReader(io.StringIO(txt)))
+    if not [r for r in rows if r.get('日期')]:
+        txt=get(f'https://www.taifex.com.tw/cht/3/futContractsDateDown?queryStartDate={fmt(start)}&queryEndDate={fmt(today-datetime.timedelta(days=1))}&commodityId={cid}')
+        rows=list(csv.DictReader(io.StringIO(txt)))
+    rows=[r for r in rows if r.get('日期')]
     dates=sorted({r['日期'] for r in rows})
     if not dates: continue
     last,prev=dates[-1],dates[-2] if len(dates)>1 else dates[-1]
@@ -32,7 +36,10 @@ for cid,name in [('TXF','大台'),('MXF','小台'),('TMF','微台')]:
 # options nearest expiry
 txt=get(f'https://www.taifex.com.tw/cht/3/optDataDown?down_type=1&commodity_id=TXO&queryStartDate={fmt(today-datetime.timedelta(days=5))}&queryEndDate={fmt(today)}')
 rows=list(csv.DictReader(io.StringIO(txt)))
-dates=sorted({r['交易日期'] for r in rows});last=dates[-1]
+if not [r for r in rows if r.get('交易日期')]:
+    txt=get(f'https://www.taifex.com.tw/cht/3/optDataDown?down_type=1&commodity_id=TXO&queryStartDate={fmt(today-datetime.timedelta(days=6))}&queryEndDate={fmt(today-datetime.timedelta(days=1))}')
+    rows=list(csv.DictReader(io.StringIO(txt)))
+dates=sorted({r['交易日期'] for r in rows if r.get('交易時段')=='一般'});last=dates[-1]
 rows=[r for r in rows if r['交易日期']==last and r['交易時段']=='一般']
 expiries=sorted({r['契約到期日'] for r in rows if r['契約到期日'].strip()>=today.strftime('%Y%m%d')})
 exp=expiries[0] if expiries else sorted({r['契約到期日'] for r in rows})[-1]
@@ -68,6 +75,7 @@ try:
     agg={}
     for r in fut:
         if r.get('TradingSession')!='一般': continue
+        if '/' in str(r['ContractMonth(Week)']): continue
         code=r['Contract']
         if code not in sf_map: continue
         def num(x):
@@ -76,8 +84,8 @@ try:
         vol=num(r['Volume']);oi=num(r['OpenInterest'])
         a=agg.setdefault(code,{'vol':0,'oi':0,'last':0,'chg':0,'best':-1})
         a['vol']+=vol;a['oi']+=oi
-        if vol>a['best']:
-            a['best']=vol
+        if a['best']<0 or str(r['ContractMonth(Week)'])<a.get('month','999999'):
+            a['best']=vol;a['month']=str(r['ContractMonth(Week)'])
             try:a['last']=float(r['Last'])
             except:a['last']=0
             try:a['chg']=float(str(r['%']).strip('%'))
@@ -86,7 +94,7 @@ try:
     for code,a in agg.items():
         if a['vol']<100: continue
         stock,name=(sf_map.get(code,['',code]))
-        rows.append({'contract':code,'stock':stock,'name':name,'close':a['last'],'change_pct':a['chg'],'volume':a['vol'],'oi':a['oi']})
+        rows.append({'contract':code,'stock':stock,'name':('小型'+name if code=='QFF' else name),'close':a['last'],'change_pct':a['chg'],'volume':a['vol'],'oi':a['oi']})
     rows.sort(key=lambda x:-x['volume'])
     out['stock_futures']=rows[:60]
 except Exception as e:

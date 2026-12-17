@@ -139,7 +139,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
  .bottomnav a svg{width:21px;height:21px}
 }
 .heatmap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.heatcell{border-radius:10px;padding:8px 6px;text-align:center;color:#fff;display:flex;flex-direction:column;gap:2px;font-size:13px}.heatcell .sub{font-size:11px;opacity:.85}
-.bottomnav a{font-size:11px;padding:6px 0}.bottomnav svg{width:20px;height:20px}
+.bottomnav a{font-size:10px;padding:6px 0;letter-spacing:-.5px}.bottomnav svg{width:20px;height:20px}
 .bottomnav{display:flex;flex-wrap:nowrap}.bottomnav a{flex:1 1 0;min-width:0;white-space:nowrap}
 
 .gsearch{position:sticky;top:76px;z-index:40;margin:10px 0;background:#081120;padding:6px 0}
@@ -148,7 +148,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 #gs-results a{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
 #gs-results a:last-child{border-bottom:0}
 
-.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tablewrap{overflow-x:auto;box-shadow:inset -18px 0 18px -18px rgba(20,184,166,.55);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .tablewrap td:first-child,.tablewrap th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
 .ticker{overflow:hidden;white-space:nowrap;border:1px solid var(--line);border-radius:10px;padding:8px 0;margin:10px 0;background:var(--panel)}
 .ticker-in{display:inline-block;animation:tick 45s linear infinite}
@@ -164,7 +164,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div><h1>可達鴨的股市分析研究</h1><div class="sub" id="appbar-sub">台股盤後與 ETF 研究・官方公開資料自動更新</div></div><div class="views" id="views" hidden><b id="views-n">–</b>總瀏覽<br><b id="views-today">–</b>今日</div>
 </div></header>
 <main>
-<div class="gsearch" style="display:flex;gap:8px"><input id="gs-input" style="flex:1" type="search" placeholder="🔍 全站搜尋：輸入代號或名稱（如 2330、台積電、0050）" autocomplete="off"><button id="gs-btn" type="button" aria-label="搜尋" style="flex:0 0 52px;border-radius:12px;border:1px solid var(--line);background:#0f766e;color:#fff;font-size:22px;cursor:pointer">🔍</button><div id="gs-results" hidden></div></div>
+<div class="gsearch" style="display:flex;gap:8px"><input id="gs-input" style="flex:1" type="search" placeholder="🔍 搜尋代號或名稱" autocomplete="off"><button id="gs-btn" type="button" aria-label="搜尋" style="flex:0 0 52px;border-radius:12px;border:1px solid var(--line);background:#0f766e;color:#fff;font-size:22px;cursor:pointer">🔍</button><div id="gs-results" hidden></div></div>
 <section class="page" id="page-overview">
 <h2>台股盤後</h2>
 <p class="lede" id="ov-meta">載入最新盤後資料中…</p>
@@ -394,7 +394,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <button type="button" class="chip" data-top-period="20" aria-pressed="false">20日</button>
 </div>
 <div class="controls">
-<input class="search" id="top-search" type="search" placeholder="搜尋代號或名稱，如 2330、台積電" aria-label="搜尋成分股" style="flex:1;min-width:200px;margin:0">
+<input class="search" id="top-search" type="search" placeholder="搜尋代號或名稱" aria-label="搜尋成分股" style="flex:1;min-width:200px;margin:0">
 <select class="sort" id="top-sort" aria-label="排序方式">
 <option value="weight">依權重排序</option>
 <option value="pct-desc">依買超%高到低</option>
@@ -473,7 +473,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <button type="button" class="chip" data-rank-period="20" aria-pressed="false">20日</button>
 </div>
 <div class="toolbar"><label class="checkline"><input type="checkbox" id="rank-combo">組合篩選：連買/連賣≥3日＋買賣超%≥5%＋20日同向</label></div>
-<input class="search" id="rank-search" type="search" placeholder="搜尋代號或名稱，如 2330、台積電" aria-label="搜尋股票">
+<input class="search" id="rank-search" type="search" placeholder="搜尋代號或名稱" aria-label="搜尋股票">
 <div id="rank-body"></div>
 <p class="muted" id="rank-note" style="margin:10px 0 0"></p>
 </div>
@@ -593,7 +593,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <p class="lede">輸入台股代號看 K 線走勢，預設載入布林通道與成交量（Vol），可切換日線／週線／月線／季線／半年線／年線與近60／120／240根。資料來源：FinMind 整理之證交所／櫃買中心日成交資訊（上市櫃皆可查，近10年），布林通道（中軌20MA、上/下通道±2.00）與成交量由本站計算。</p>
 <div class="card">
 <p style="margin:0 0 10px">
-<input id="tech-code" inputmode="numeric" placeholder="輸入代號，如 2330" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;width:150px">
+<input id="tech-code" inputmode="numeric" placeholder="代號，如 2330" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;width:150px">
 <button id="tech-go" style="padding:9px 16px;border-radius:10px;border:0;background:var(--accent);color:#081120;font-weight:700;font-size:15px">查詢</button>
 </p>
 <p style="margin:0" id="tech-quick"></p>
@@ -603,7 +603,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <button class="segbtn" data-overlay="ma">MA</button><button class="segbtn on" data-overlay="bband">BBAND</button>
 <span class="muted">｜副圖</span>
 <button class="segbtn on" data-sub="macd">MACD</button><button class="segbtn" data-sub="kd">KD</button>
-<span class="muted">布林：中軌20MA・上/下通道±2.00</span></div>
+<span class="muted ind-legend">布林：中軌20MA・上/下通道±2.00</span></div>
 </div>
 <div class="card" style="padding:6px"><div id="tech-info" class="muted" style="padding:6px 8px"></div><canvas id="tech-canvas" style="width:100%;height:640px;display:block"></canvas></div>
 <div class="card">
@@ -611,7 +611,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <ul style="margin:0;padding-left:20px">
 <li><b>布林通道</b>：股價貼上軌且通道開口放大＝強勢延伸；貼下軌且量縮＝弱勢整理。通道收窄（擠壓）後常出現方向突破，配合量能確認。</li>
 <li><b>Vol 成交量</b>：突破帶量、回檔量縮是健康型態；高檔爆量長黑或量價背離要小心主力出貨。</li>
-<li><b>多週期對照</b>：先看月K／週K定方向，再用日K找進出點，60／120／240 分K看盤中節奏；大週期趨勢與小週期訊號同向時勝率較高。</li>
+<li><b>多週期對照</b>：先看月K／週K定方向，再用日K找進出點，60／120／240 根K線看節奏；大週期趨勢與小週期訊號同向時勝率較高。</li>
 <li>技術指標是輔助工具，搭配籌碼分頁的法人買賣超與高手分點一起看，訊號更完整。僅供研究參考，非投資建議。</li>
 </ul>
 </div>
@@ -685,7 +685,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <section class="page" id="page-cb">
 <h2>可轉債</h2>
 <p class="lede" id="cb-meta">載入可轉債資料中…</p>
-<div class="controls"><input type="search" id="cb-q" placeholder="搜尋 CB 代號、名稱或標的股票">
+<div class="controls"><input type="search" id="cb-q" placeholder="搜尋 CB 或標的">
 <select id="cb-sort"><option value="premium">溢價率低→高</option><option value="putyield">賣回年化高→低</option><option value="maturity">到期日近→遠</option><option value="volume">成交量大→小</option><option value="converted">已轉換比例高→低</option></select>
 <label class="muted"><input type="checkbox" id="cb-traded"> 只看有成交</label>
 <label class="muted"><input type="checkbox" id="cb-put1y"> 一年內賣回</label></div>
@@ -709,7 +709,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <button class="segbtn" data-overlay="ma">MA</button><button class="segbtn on" data-overlay="bband">BBAND</button>
 <span class="muted">｜副圖</span>
 <button class="segbtn on" data-sub="macd">MACD</button><button class="segbtn" data-sub="kd">KD</button>
-<span class="muted">布林：中軌20MA・上/下通道±2.00</span></div>
+<span class="muted ind-legend">布林：中軌20MA・上/下通道±2.00</span></div>
 <div class="card" style="padding:10px">
 <canvas id="chart-canvas" style="width:100%;height:640px;touch-action:none;cursor:grab"></canvas>
 <p class="muted" style="margin:6px 0 0">雙指縮放／滾輪縮放，拖曳平移。主圖可切 MA／BBAND（中軌20MA、上下±2.00），下方 VOL，副圖可切 MACD／KD。</p>
@@ -1068,7 +1068,7 @@ Promise.all([load('chips.json'),load('stocks.json'),load('etf.json').catch(funct
   var groups=MODES.fine;
   var names=Object.keys(groups);
   var cur=names[0];
-  document.querySelectorAll('#sector-mode button').forEach(function(b){
+  document.querySelectorAll('#sector-mode button').forEach(function(b){b.addEventListener('click',function(){if(location.hash.indexOf('#/sectors/')===0)history.replaceState(null,'','#/sectors')});
     b.onclick=function(){
       document.querySelectorAll('#sector-mode button').forEach(function(x){x.classList.toggle('on',x===b)});
       groups=MODES[b.dataset.mode];
@@ -2173,7 +2173,7 @@ Promise.all([load('etf_compare.json'),
  function run(){if(done)return;done=true;
   load('ai_strategy.json').then(function(d){
    var h='<div style="margin:14px 0"><h3 style="font-size:19px">策略模擬追蹤</h3><p class="muted">所有策略還在研究中，未完成 ✅</p>'
-    +'<p class="muted">資料日 '+d.trade_date+'・每日各選3檔量能大標的（量≥2,000張，跳過無量股）・模擬追蹤20個交易日結案看績效，非投資建議</p>';
+    +'<p class="muted">資料日 '+d.trade_date+'・每日各選至多3檔量能大標的（量≥2,000張，跳過無量股）・模擬追蹤20個交易日結案看績效，非投資建議</p>';
    h+='<div class="card"><h3>六策略績效總表</h3><div class="tablewrap"><table><thead><tr><th>策略</th><th class="num">追蹤中</th><th class="num">平均報酬</th><th class="num">已結案</th><th class="num">結案勝率</th></tr></thead><tbody>'
     +['s1','s2','s3','s6','kin','gua'].map(function(k){var rows=(d.track||[]).filter(function(p){return p.strategy===k});var dn=rows.filter(function(p){return p.done});var avg=rows.length?rows.reduce(function(a,p){return a+(p.ret||0)},0)/rows.length:null;var win=dn.length?Math.round(dn.filter(function(p){return p.ret>0}).length/dn.length*100)+'%':'—';return '<tr><td><b>'+names[k]+'</b></td><td class="num">'+rows.filter(function(p){return !p.done}).length+'</td><td class="num '+cls(avg||0)+'">'+(avg==null?'—':signed(avg,2)+'%')+'</td><td class="num">'+dn.length+'</td><td class="num">'+win+'</td></tr>'}).join('')
     +'</tbody></table></div></div>';
@@ -2330,13 +2330,19 @@ route();
   var box=document.getElementById('rev-result');if(!codes.length){box.innerHTML='<p class="muted">請輸入股票代號。</p>';return}
   var found=etfs.filter(function(e){return codes.every(function(c){return e.holdings.some(function(x){return x.code===c})})});
   box.innerHTML=found.length?'<div class="tablewrap"><table><thead><tr><th>ETF</th>'+codes.map(function(c){return '<th class="num">'+esc(c)+' 權重</th>'}).join('')+'<th>資料日</th></tr></thead><tbody>'
-   +found.map(function(e){return '<tr><td><b>'+esc(e.name)+'</b><span class="code">'+e.code+'</span></td>'+codes.map(function(c){var x=e.holdings.filter(function(y){return y.code===c})[0];return '<td class="num"><b>'+(x.weight||0).toFixed(2)+'%</b></td>'}).join('')+'<td>'+esc(e.date||'')+'</td></tr>'}).join('')
+   +found.map(function(e){return '<tr><td><b>'+esc(e.name)+'</b><span class="code">'+e.code+'</span></td>'+codes.map(function(c){var x=e.holdings.filter(function(y){return y.code===c})[0];return '<td class="num"><b>'+((x.weight||0)<0.01?'<0.01':(x.weight||0).toFixed(2))+'%</b></td>'}).join('')+'<td>'+esc(e.date||'')+'</td></tr>'}).join('')
    +'</tbody></table></div>':'<p class="muted">追蹤中的 ETF 沒有同時持有 '+esc(codes.join('、'))+'。</p>';}
  document.getElementById('rev-btn').addEventListener('click',search);
  document.getElementById('rev-q').addEventListener('keydown',function(e){if(e.key==='Enter')search()});
  window.addEventListener('hashchange',function(){if(location.hash==='#/etf-reverse')run()});
  if(location.hash==='#/etf-reverse')run();
 })();
+</script>
+
+<script>
+document.querySelectorAll('[data-overlay]').forEach(function(b){b.addEventListener('click',function(){
+ document.querySelectorAll('.ind-legend').forEach(function(el){el.textContent=b.dataset.overlay==='ma'?'MA：5/10/20/60日均線':'布林：中軌20MA・上/下通道±2.00'})})});
+setTimeout(function(){['chips.json','etf.json'].forEach(function(u){fetch(u,{cache:'force-cache'}).catch(function(){})})},2500);
 </script>
 </body>
 </html>

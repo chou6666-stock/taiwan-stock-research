@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="logo.png">
 <meta name="description" content="台股盤後數據、ETF 專欄、00981A 每日動向、0050 與 0056 成分股籌碼、0050 與美債20年比較、分點籌碼追蹤。官方公開資料盤後自動更新。">
 <style>
-:root{--bg:#081120;--bg2:#0b1830;--panel:#101f3a;--panel2:#16294a;--line:#22365c;--ink:#eef3fb;--muted:#93a5c4;--accent:#14b8a6;--accent2:#0d9488;--up:#f6465d;--down:#2ebd85;--gold:#f0b90b;--radius:18px}
+:root{--bg:#081120;--bg2:#0b1830;--panel:#101f3a;--panel2:#16294a;--line:#22365c;--ink:#eef3fb;--muted:#93a5c4;--accent:#14b8a6;--accent2:#0d9488;--up:#f6465d;--down:#2ebd85;--gold:#f0b90b;--card:#101f3a;--text:#eef3fb;--radius:18px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 320px);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -142,7 +142,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 .bottomnav a{font-size:11px;padding:6px 0}.bottomnav svg{width:20px;height:20px}
 .bottomnav{display:flex;flex-wrap:nowrap}.bottomnav a{flex:1 1 0;min-width:0;white-space:nowrap}
 
-.gsearch{position:sticky;top:76px;z-index:40;margin:10px 0}
+.gsearch{position:sticky;top:76px;z-index:40;margin:10px 0;background:#081120;padding:6px 0}
 .gsearch input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
 #gs-results{position:absolute;left:0;right:0;top:52px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)}
 #gs-results a{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
@@ -429,7 +429,6 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </div>
 <div class="controls" id="cmp-presets"></div>
 <div class="card"><h3>含息還原報酬（配息再投資）</h3><div id="tr-body"><p class="muted">計算中…</p></div></div>
-<div id="cmp-body"></div>
 </div>
 <h3 style="font-size:19px">0050 vs 美債20年（00679B）歷史比較</h3>
 <p class="lede" id="cmp-meta">載入歷史股價中…</p>
@@ -718,7 +717,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </section>
 
 <section class="page" id="page-stock">
-<p><a href="#/sectors">← 回族群分類</a></p>
+<p><a href="#/sectors">← 回上一頁</a></p>
 <div id="stock-body"><p class="muted">載入個股資料中…</p></div>
 </section>
 </main>
@@ -741,7 +740,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 (function(){
 "use strict";
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fmt(n,d){if(n==null||isNaN(n))return'—';return Number(n).toLocaleString('zh-TW',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function fmt(n,d){if(n==null||isNaN(n))return'—';if(Number(n)===0)n=0;return Number(n).toLocaleString('zh-TW',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
 function yi(n,d){if(n==null||isNaN(n))return'—';var v=n/1e8;return (v>0?'+':'')+fmt(v,d==null?1:d)+' 億'}
 function yiAbs(n){if(n==null||isNaN(n))return'—';return fmt(n/1e8,1)+' 億'}
 function cls(n){return n>0?'up':(n<0?'down':'')}
@@ -968,7 +967,7 @@ techButtons(); techLoad();
 
 /* ---------- 美股晨間重點 ---------- */
 load('us.json').then(function(d){
-  document.getElementById('us-meta').textContent='台灣時間 '+new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})+'・美股 '+d.trade_date+' 收盤（台灣凌晨）・每天早上 7 點更新';
+  document.getElementById('us-meta').textContent='台灣時間 '+new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})+'・美股最近收盤日 '+d.trade_date+'（美東）・每天早上 7 點更新';
   var banner=document.getElementById('us-banner');
   if(banner&&d.analysis){
     var ev=d.analysis.next_event||(d.analysis.points||[]).slice(-1)[0]||'';
@@ -1145,7 +1144,7 @@ function renderStock(code){
   if(!CHIPS||!STOCKS){body.innerHTML='<p class="muted">載入個股資料中…</p>';return}
   var r=CHIPS.rows.filter(function(x){return x.code===code})[0];
   var st=STOCKS.stocks[code]||{};
-  if(!r){body.innerHTML='<div class="card"><h3>'+esc(code)+'</h3><p class="muted">查無此上市個股盤後資料（上櫃/ETF 請用技術分頁看K線）。</p><p><a href="#/tech">到技術分頁輸入代號 →</a></p></div>';return}
+  if(!r){body.innerHTML='<div class="card"><h3>'+esc(code)+'</h3><p class="muted">此標的為上櫃/ETF，盤後籌碼頁無資料，可直接看K線。</p><p><a href="#/chart/'+esc(code)+'">看 '+esc(code)+' 走勢圖 →</a></p></div>';return}
   function kpi(label,val,note){return '<div class="kpi"><div class="label">'+label+'</div><div class="value num">'+val+'</div><div class="note">'+(note||'')+'</div></div>'}
   try{var rec=JSON.parse(localStorage.getItem('recentStocks')||'[]').filter(function(x){return x.code!==r.code});rec.unshift({code:r.code,name:r.name});localStorage.setItem('recentStocks',JSON.stringify(rec.slice(0,8)))}catch(e){}
   var isFav=false;try{isFav=JSON.parse(localStorage.getItem('favStocks')||'[]').some(function(x){return x.code===r.code})}catch(e){}
@@ -1350,13 +1349,14 @@ document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
     var today=new Date().toISOString().slice(0,10);
     var list=rows.filter(function(r){
       if(etfOnly&&!/^00/.test(r.code))return false;
+      if(r.date<today)return false;
       if(q&&r.code.indexOf(q)<0&&r.name.indexOf(q)<0)return false;
       return true;});
     var byDate={};
     list.forEach(function(r){(byDate[r.date]=byDate[r.date]||[]).push(r)});
     var h=Object.keys(byDate).sort().map(function(d){
       var tag=d===today?'（今天）':(d<today?'（已除）':'');
-      var lb=new Date(d+'T00:00:00');do{lb.setDate(lb.getDate()-1)}while(lb.getDay()===0||lb.getDay()===6);var lbs=lb.toISOString().slice(0,10);
+      var lb=new Date(d+'T00:00:00');do{lb.setDate(lb.getDate()-1)}while(lb.getDay()===0||lb.getDay()===6);var lbs=lb.getFullYear()+'-'+String(lb.getMonth()+1).padStart(2,'0')+'-'+String(lb.getDate()).padStart(2,'0');
       return '<div class="card"><h3>'+d+tag+'・'+byDate[d].length+' 檔</h3><p class="muted">最後買進日約 '+lbs+'（前一交易日，遇假日以公告為準）</p><div class="tablewrap"><table>'
         +'<thead><tr><th>標的</th><th>除權息</th><th class="num">現金股利</th><th class="num">配股率</th></tr></thead><tbody>'
         +byDate[d].map(function(r){return '<tr><td><a href="#/chart/'+r.code+'"><b>'+esc(r.name)+'</b></a><span class="code">'+esc(r.code)+'</span></td>'
@@ -1369,7 +1369,7 @@ document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
   document.getElementById('div-q').addEventListener('input',render);
   document.getElementById('div-etf').addEventListener('change',render);
   load('dividend.json').then(function(d){
-    rows=d.rows||[];
+    rows=(d.rows||[]).filter(function(r){return r.date>=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'})});
     document.getElementById('div-meta').textContent='未來90天除權息預告共 '+rows.length+' 筆・來源：'+d.source+'・最後買進日為除息日前一交易日';
     render();
   }).catch(function(e){fail(document.getElementById('div-body'),e.message)});
@@ -1439,7 +1439,7 @@ function renderCB(){
   var put1y=document.getElementById('cb-put1y').checked;
   var rows=CB.rows.filter(function(r){
     if(traded&&!(r.cb_volume>0))return false;
-    if(put1y&&!(r.put_days!=null&&r.put_days>=0&&r.put_days<=365))return false;
+    if(put1y&&!(Math.max(0,r.put_days||0)!=null&&Math.max(0,r.put_days||0)>=0&&Math.max(0,r.put_days||0)<=365))return false;
     if(q&&!(r.code.indexOf(q)>-1||(r.name||'').indexOf(q)>-1||r.issuer.indexOf(q)>-1||(r.issuer_name||'').indexOf(q)>-1))return false;
     return true;});
   var key={premium:function(r){return r.premium_pct==null?1e9:r.premium_pct},
@@ -1455,7 +1455,7 @@ function renderCB(){
       +'<td>'+fmt(r.cb_close)+'<br><span class="muted">'+fmt(r.cb_volume,0)+'</span></td>'
       + '<td>'+fmt(r.conv_price)+(r.stock_close&&r.conv_price?'<br><span class="muted">距轉換價 '+signed((r.stock_close/r.conv_price-1)*100,1)+'%</span>':'')+'</td><td>'+fmt(r.conv_value)+'</td>'
       +'<td>'+(r.premium_pct==null?'—':fmt(r.premium_pct)+'%')+'</td>'
-      + '<td>'+(r.put_date||'—')+(r.put_days!=null?'<br><span class="muted">倒數 '+r.put_days+' 天</span>':'')+'<br><span class="muted">'+fmt(r.put_price)+'／'+(r.put_yield_pct==null?'—':fmt(r.put_yield_pct)+'%')+'</span></td>'
+      + '<td>'+(r.put_date||'—')+(Math.max(0,r.put_days||0)!=null?'<br><span class="muted">倒數 '+Math.max(0,r.put_days||0)+' 天</span>':'')+'<br><span class="muted">'+fmt(r.put_price)+'／'+(r.put_yield_pct==null?'—':fmt(r.put_yield_pct)+'%')+'</span></td>'
       +'<td>'+(r.maturity||'—')+'</td><td>'+(r.converted_pct==null?'—':fmt(r.converted_pct,1)+'%')+'</td></tr>';});
   h+='</tbody>';
   document.getElementById('cb-table').innerHTML=h;
@@ -1565,7 +1565,7 @@ load('data.json').then(function(d){
         +'<div style="width:'+(fl/tot*100)+'%;background:#64748b"></div>'
         +'<div style="width:'+(dn/tot*100)+'%;background:#2ebd85"></div></div></div>';
     }
-    h+='<div class="card"><h3>漲跌家數</h3>'+breadthBar('上市',b)+breadthBar('上櫃',d.breadth_tpex||{})+'</div>';
+    var bt=d.breadth_tpex||{};h+='<div class="card"><h3>漲跌家數</h3>'+breadthBar('上市',b)+((bt.up||bt.down||bt.flat)?breadthBar('上櫃',bt):'<p class="muted">上櫃漲跌家數資料尚未更新。</p>')+'</div>';
     if(d.sectors&&d.sectors.length){
       var cells=d.sectors.slice().sort(function(a,b2){return b2.change_pct-a.change_pct}).map(function(r){
         var v=r.change_pct,a=Math.min(0.92,0.18+Math.abs(v)/6*0.74);

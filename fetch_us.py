@@ -36,7 +36,8 @@ def fetch_symbol(sym):
              result["indicators"]["quote"][0]["close"]) if c]
     ts, close = pairs[-1]
     prev = pairs[-2][1] if len(pairs) > 1 else close
-    date = datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")
+    from zoneinfo import ZoneInfo
+    date = datetime.fromtimestamp(ts, ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
     q = result["indicators"]["quote"][0]
     history = [[datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d"),
                 round(o, 2), round(h, 2), round(l, 2), round(c, 2), int(v or 0)]

@@ -945,14 +945,14 @@
    },
    {
     "name": "投信",
-    "buy": 38508538879.0,
-    "sell": 21630585277.0,
-    "net": 16877953602.0
+    "buy": 41263121526.0,
+    "sell": 21750726827.0,
+    "net": 19512394699.0
    },
    {
     "name": "外資及陸資(不含外資自營商)",
-    "buy": 289376048197.0,
-    "sell": 298998204642.0,
+    "buy": 296712427862.0,
+    "sell": 306334584307.0,
     "net": -9622156445.0
    },
    {
@@ -963,9 +963,9 @@
    },
    {
     "name": "合計",
-    "buy": 338929045892.0,
-    "sell": 325979002924.0,
-    "net": 12950042968.0
+    "buy": 349020008204.0,
+    "sell": 333435524139.0,
+    "net": 15584484065.0
    }
   ],
   "institutional_top_buy": [
@@ -1026,6 +1026,14 @@
     "total_net_lots": 4385.499
    },
    {
+    "code": "6285",
+    "name": "啟碁",
+    "foreign_net_lots": 2296.016,
+    "trust_net_lots": 1889.0,
+    "dealer_net_lots": -73.464,
+    "total_net_lots": 4111.552
+   },
+   {
     "code": "2464",
     "name": "盟立",
     "foreign_net_lots": 4009.143,
@@ -1040,14 +1048,6 @@
     "trust_net_lots": 0.0,
     "dealer_net_lots": -34.148,
     "total_net_lots": 3953.467
-   },
-   {
-    "code": "2610",
-    "name": "華航",
-    "foreign_net_lots": 660.429,
-    "trust_net_lots": 2884.0,
-    "dealer_net_lots": 33.242,
-    "total_net_lots": 3577.671
    }
   ],
   "institutional_top_sell": [

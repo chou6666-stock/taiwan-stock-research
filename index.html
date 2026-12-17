@@ -164,7 +164,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div><h1>可達鴨的股市分析研究</h1><div class="sub" id="appbar-sub">台股盤後與 ETF 研究・官方公開資料自動更新</div></div><div class="views" id="views" hidden><b id="views-n">–</b>總瀏覽<br><b id="views-today">–</b>今日</div>
 </div></header>
 <main>
-<div class="gsearch"><input id="gs-input" type="search" placeholder="🔍 全站搜尋：輸入代號或名稱（如 2330、台積電、0050）" autocomplete="off"><div id="gs-results" hidden></div></div>
+<div class="gsearch" style="display:flex;gap:8px"><input id="gs-input" style="flex:1" type="search" placeholder="🔍 全站搜尋：輸入代號或名稱（如 2330、台積電、0050）" autocomplete="off"><button id="gs-btn" type="button" aria-label="搜尋" style="flex:0 0 52px;border-radius:12px;border:1px solid var(--line);background:#0f766e;color:#fff;font-size:22px;cursor:pointer">🔍</button><div id="gs-results" hidden></div></div>
 <section class="page" id="page-overview">
 <h2>台股盤後</h2>
 <p class="lede" id="ov-meta">載入最新盤後資料中…</p>
@@ -2260,6 +2260,8 @@ route();
 <script>
 (function(){
  var input=document.getElementById('gs-input'),box=document.getElementById('gs-results'),items=null;
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function load(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
  function loadItems(){if(items)return Promise.resolve(items);
   return Promise.all([load('chips.json').catch(function(){return{rows:[]}}),load('etf.json').catch(function(){return{}})]).then(function(res){
    items=(res[0].rows||[]).map(function(r){return{code:r.code,name:r.name,type:'個股',href:'#/stock/'+r.code,sub:(r.change_pct>=0?'▲':'▼')+' '+Math.abs(r.change_pct||0).toFixed(2)+'%'}});
@@ -2273,9 +2275,16 @@ route();
   var seen={},list=[];fav.concat(rec).forEach(function(x){if(!seen[x.code]){seen[x.code]=1;list.push({code:x.code,name:x.name,type:fav.some(function(y){return y.code===x.code})?'★ 收藏':'最近看過',href:'#/stock/'+x.code,sub:''})}});
   show(list,list.length?'收藏與最近看過':'');}
  input.addEventListener('focus',function(){if(!input.value.trim())saved()});
- input.addEventListener('input',function(){var q=input.value.trim().toLowerCase();if(!q){saved();return}
-  loadItems().then(function(list){show(list.filter(function(x){return x.code.toLowerCase().indexOf(q)>-1||x.name.toLowerCase().indexOf(q)>-1})
-   .sort(function(a,b){return (a.code===q?0:1)-(b.code===q?0:1)}),'搜尋結果')});});
+ function doSearch(go){var q=input.value.trim().toLowerCase();if(!q){saved();return}
+  box.innerHTML='<div class="muted" style="padding:11px 14px">搜尋中…</div>';box.hidden=false;
+  loadItems().then(function(list){var found=list.filter(function(x){return x.code.toLowerCase().indexOf(q)>-1||x.name.toLowerCase().indexOf(q)>-1})
+   .sort(function(a,b){return (a.code===q?0:1)-(b.code===q?0:1)});
+   if(go&&found.length){location.hash=found[0].href;box.hidden=true;input.value='';return}
+   if(!found.length){box.innerHTML='<div class="muted" style="padding:11px 14px">找不到「'+esc(input.value.trim())+'」，換代號或名稱試試</div>';box.hidden=false;return}
+   show(found,'搜尋結果（點選進入）')}).catch(function(){box.innerHTML='<div class="muted" style="padding:11px 14px">搜尋資料載入失敗，請稍後再試</div>';box.hidden=false});}
+ input.addEventListener('input',function(){doSearch(false)});
+ input.addEventListener('keydown',function(e){if(e.key==='Enter')doSearch(true)});
+ document.getElementById('gs-btn').addEventListener('click',function(){doSearch(true)});
  box.addEventListener('click',function(){box.hidden=true;input.value=''});
  document.addEventListener('click',function(e){if(!e.target.closest('.gsearch'))box.hidden=true});
 })();

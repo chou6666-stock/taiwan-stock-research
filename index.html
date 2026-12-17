@@ -1012,7 +1012,8 @@ var CONCEPT_GROUPS={
  '低軌衛星':['2313','6285','3491','6271']
 };
 
-var CHIPS=null, STOCKS=null;
+var CHIPS=null, STOCKS=null, SECTOR_GO=null;
+function goSector(name){SECTOR_GO=name;if(location.hash==='#/sectors')window.dispatchEvent(new Event('sector-go'));else location.hash='#/sectors'}
 function stockLink(code,name){return '<a href="#/stock/'+code+'"><b>'+esc(name)+'</b><span class="code">'+code+'</span></a>'}
 Promise.all([load('chips.json'),load('stocks.json'),load('etf.json').catch(function(){return null})]).then(function(r){
   CHIPS=r[0]; STOCKS=r[1]; var ETFD=r[2];
@@ -1088,7 +1089,23 @@ Promise.all([load('chips.json'),load('stocks.json'),load('etf.json').catch(funct
     var n=document.querySelectorAll('.sector-pick:checked').length;
     document.getElementById('sector-cmp').textContent='比較選取（'+n+'）';
   });
-  pills(); render();
+  function applyGo(){
+    if(!SECTOR_GO)return;
+    var alias={'電腦及週邊設備':'電腦及週邊','塑膠化工':'塑膠','水泥窯製':'水泥','機電':'電機機械','電子工業':'其他電子','化學生技醫療':'生技醫療'};
+    var target=alias[SECTOR_GO]||SECTOR_GO;
+    if(!MODES.industry[target]){
+      var hit=Object.keys(MODES.industry).filter(function(k){return k.indexOf(target)>=0||target.indexOf(k)>=0})[0];
+      if(hit)target=hit;
+    }
+    if(MODES.industry[target]){
+      groups=MODES.industry;names=Object.keys(groups).sort(function(a,b2){return groups[b2].length-groups[a].length});cur=target;
+      document.querySelectorAll('#sector-mode button').forEach(function(x){x.classList.toggle('on',x.dataset.mode==='industry')});
+      document.getElementById('sector-q').value='';pills();render();
+    }
+    SECTOR_GO=null;
+  }
+  window.addEventListener('sector-go',applyGo);
+  pills(); render(); applyGo();
   if(location.hash.indexOf('#/stock/')===0) renderStock(location.hash.split('/')[2]);
 }).catch(function(e){fail(document.getElementById('sector-table'),e.message)});
 
@@ -1123,9 +1140,19 @@ function renderStock(code){
     +'<div class="card"><h3>大戶持股（集保週資料）</h3><p style="margin:0">千張大戶 '+(st.big1000_holders?fmt(st.big1000_holders)+' 人、':'')+'持股 '+(st.big1000_pct!=null?fmt(st.big1000_pct,2)+'%':'—')
     +'；400 張以上合計 '+(st.big400_pct!=null?fmt(st.big400_pct,2)+'%':'—')+'；總股東 '+(st.holders?fmt(st.holders)+' 人':'—')+'。</p>'
     +'<p class="muted">大戶比高代表籌碼集中；每週五更新，觀察週變化比單週數字更重要。</p></div>'
-    +'<div class="controls"><a class="segbtn" href="#/tech">看K線技術分析</a>'
+    +'<div class="controls"><a class="segbtn" href="#/chart/'+r.code+'">看K線技術分析（日K/週K）</a>'
     +'<a class="segbtn" href="#/compare" onclick="sessionStorage.setItem(\'cmp\',\''+r.code+'\')">加入股價比較</a>'
     +'<a class="segbtn" target="_blank" rel="noopener" href="https://bsr.twse.com.tw/bshtm/">證交所分點查詢 ↗</a></div>'
+    +(function(){
+      var peers=CHIPS.rows.filter(function(x){return x.code!==r.code&&(STOCKS.stocks[x.code]||{}).industry===st.industry})
+        .sort(function(a,b){return (b.volume_lots||0)-(a.volume_lots||0)}).slice(0,10);
+      if(!peers.length)return '';
+      return '<div class="card"><h3>相關產業：'+esc(st.industry||'')+'（點看同族群）</h3>'
+        +'<p><a href="#/sectors/'+encodeURIComponent(st.industry||'')+'">看'+esc(st.industry||'')+'全部標的 →</a></p>'
+        +'<div class="tablewrap"><table><tr><th>同族群標的</th><th class="num">收盤</th><th class="num">漲跌</th><th class="num">法人買超%</th></tr>'
+        +peers.map(function(x){return '<tr><td>'+stockLink(x.code,x.name)+'</td><td class="num">'+fmt(x.close,2)+'</td><td class="num '+cls(x.change_pct)+'">'+pct(x.change_pct)+'</td><td class="num '+cls(x.pct.total)+'">'+fmt(x.pct.total,2)+'%</td></tr>'}).join('')
+        +'</table></div></div>';
+    })()
     +'<p class="muted">資料來源：證交所盤後法人/融資、集保股權分散表。僅供研究參考，非投資建議。</p>';
   body.innerHTML=h;
 }
@@ -1414,6 +1441,7 @@ function route(){
     document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')==='sectors')});
     renderStock(h.split('/')[1]); window.scrollTo(0,0); return;
   }
+  if(h.indexOf('sectors/')===0){SECTOR_GO=decodeURIComponent(h.slice(8));h='sectors';setTimeout(function(){window.dispatchEvent(new Event('sector-go'))},50)}
   if(legacy[h])h=legacy[h];
   if(routes.indexOf(h)<0)h='overview';
   routes.forEach(function(r){document.getElementById('page-'+r).classList.toggle('active',r===h)});
@@ -1440,7 +1468,7 @@ bindFilter('[data-bfilter]','#branch tr','data-bfilter');
 function barRows(rows,maxAbs,valFn){
   return rows.map(function(r){
     var w=maxAbs?Math.min(100,Math.abs(r.v)/maxAbs*100):0;
-    return '<div class="bar-row"><span>'+esc(r.name)+'</span><div class="bar-track"><div class="bar-fill '+(r.v>=0?'pos':'neg')+'" style="width:'+w+'%"></div></div><span class="bar-val num '+cls(r.v)+'">'+valFn(r.v)+'</span></div>';
+    return '<div class="bar-row"><span>'+(r.sector?'<a href="#/sectors/'+encodeURIComponent(r.name)+'">'+esc(r.name)+'</a>':esc(r.name))+'</span><div class="bar-track"><div class="bar-fill '+(r.v>=0?'pos':'neg')+'" style="width:'+w+'%"></div></div><span class="bar-val num '+cls(r.v)+'">'+valFn(r.v)+'</span></div>';
   }).join('');
 }
 function instCard(title,rows){
@@ -1484,7 +1512,7 @@ load('data.json').then(function(d){
       var cells=d.sectors.slice().sort(function(a,b2){return b2.change_pct-a.change_pct}).map(function(r){
         var v=r.change_pct,a=Math.min(0.92,0.18+Math.abs(v)/6*0.74);
         var bg=v>=0?'rgba(246,70,93,'+a+')':'rgba(46,189,133,'+a+')';
-        return '<a href="#/sectors" style="background:'+bg+';border-radius:8px;padding:10px 6px;text-align:center;color:#fff;text-decoration:none">'
+        return '<a href="#/sectors/'+encodeURIComponent(r.name)+'" style="background:'+bg+';border-radius:8px;padding:10px 6px;text-align:center;color:#fff;text-decoration:none">'
           +'<div style="font-size:13px;font-weight:700">'+esc(r.name)+'</div>'
           +'<div class="num" style="font-size:13px">'+pct(v)+'</div></a>';
       }).join('');
@@ -1505,11 +1533,11 @@ load('data.json').then(function(d){
     var sorted=d.sectors.slice().sort(function(a,b2){return b2.change_pct-a.change_pct});
     var show=sorted.slice(0,6).concat(sorted.slice(-6).reverse());
     var smax=Math.max.apply(null,show.map(function(r){return Math.abs(r.change_pct)}).concat([1]));
-    h+='<div class="card"><h3>類股漲跌幅（最強與最弱）</h3>'+barRows(show.map(function(r){return{name:r.name,v:r.change_pct}}),smax,function(v){return pct(v)})+'</div>';
+    h+='<div class="card"><h3>類股漲跌幅（最強與最弱）</h3>'+barRows(show.map(function(r){return{name:r.name,v:r.change_pct,sector:true}}),smax,function(v){return pct(v)})+'</div>';
   }
   if(d.weight_stocks&&d.weight_stocks.length){
     h+='<div class="card"><h3>權值股行情</h3><div class="tablewrap"><table><thead><tr><th>股票</th><th>收盤</th><th>漲跌</th><th>漲跌幅</th><th>成交金額</th></tr></thead><tbody>'
-      +d.weight_stocks.map(function(r){return '<tr><td><b>'+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td><td class="num">'+fmt(r.close,2)+'</td><td class="num '+cls(r.change)+'">'+signed(r.change,2)+'</td><td class="num '+cls(r.change_pct)+'">'+pct(r.change_pct)+'</td><td class="num">'+yiAbs(r.trade_value)+'</td></tr>'}).join('')
+      +d.weight_stocks.map(function(r){return '<tr><td>'+stockLink(r.code,r.name)+'</td><td class="num">'+fmt(r.close,2)+'</td><td class="num '+cls(r.change)+'">'+signed(r.change,2)+'</td><td class="num '+cls(r.change_pct)+'">'+pct(r.change_pct)+'</td><td class="num">'+yiAbs(r.trade_value)+'</td></tr>'}).join('')
       +'</tbody></table></div></div>';
   }
   h+='<div class="grid2">'+topTable('三大法人買超前十（上市）',d.institutional_top_buy)+topTable('三大法人賣超前十（上市）',d.institutional_top_sell)+'</div>';
@@ -1536,7 +1564,7 @@ load('data.json').then(function(d){
     var list=Object.keys(agg).map(function(k){return{name:k,v:agg[k]}}).sort(function(a,b){return b.v-a.v});
     var show=list.slice(0,6).concat(list.slice(-6).reverse());
     var mx=Math.max.apply(null,show.map(function(r){return Math.abs(r.v)}).concat([1]));
-    document.getElementById('flow-body').innerHTML=barRows(show,mx,function(v){return signed(v,1)+' 億'});
+    document.getElementById('flow-body').innerHTML=barRows(show.map(function(r){r.sector=true;return r}),mx,function(v){return signed(v,1)+' 億'});
   }
   document.querySelectorAll('[data-flow]').forEach(function(b){
     b.addEventListener('click',function(){cat=b.dataset.flow;
@@ -2153,15 +2181,15 @@ load('futures.json').then(function(d){
     var longs=sf.slice().sort(function(a,b){return b.change_pct-a.change_pct}).slice(0,10);
     var shorts=sf.slice().sort(function(a,b){return a.change_pct-b.change_pct}).slice(0,10);
     h+='<h3>3. 個股期貨籌碼（近月）</h3><p class="muted">逐檔法人部位未公開，以近月成交量、未平倉與價格方向判讀多空熱度。</p>';
-    if(d.is_settlement)h+='<div class="card" style="border-color:#f5d90a"><b>📣 今日為台指期／選擇權月結算日</b><span class="muted"> 結算價為 13:00–13:30 加權指數平均，留意尾盤波動與樂透訊號研究區。</span></div>';
+    if(d.is_settlement)h+='<div class="card" style="border-color:#f5d90a"><b>📣 '+d.trade_date+' 為台指期／選擇權月結算日</b><span class="muted"> 結算價為 13:00–13:30 加權指數平均，留意尾盤波動與樂透訊號研究區。</span></div>';
     h+='<div class="heatmap">'+sf.slice(0,40).map(function(x){
       var inten=Math.min(1,Math.abs(x.change_pct)/6);
       var bg=x.change_pct>=0?'rgba(255,70,70,'+(0.15+inten*0.75)+')':'rgba(40,200,120,'+(0.15+inten*0.75)+')';
-      return '<div class="heatcell" style="background:'+bg+'"><b>'+esc(x.name)+'</b><span>'+pct(x.change_pct)+'</span><span class="sub">量 '+fmt(x.volume)+'</span></div>';
+      return '<a href="#/stock/'+x.stock+'" class="heatcell" style="background:'+bg+';text-decoration:none"><b>'+esc(x.name)+'</b><span>'+pct(x.change_pct)+'</span><span class="sub">量 '+fmt(x.volume)+'</span></div>';
     }).join('')+'</div>';
     function rank(title,list){
       return '<div class="card"><b>'+title+'</b><div class="tablewrap"><table><thead><tr><th>標的</th><th class="num">漲跌</th><th class="num">成交量</th><th class="num">未平倉</th></tr></thead><tbody>'
-        +list.map(function(x){return '<tr><td><b>'+esc(x.name)+'</b><span class="code">'+esc(x.stock||x.contract)+'</span></td><td class="num '+cls(x.change_pct)+'">'+pct(x.change_pct)+'</td><td class="num">'+fmt(x.volume)+'</td><td class="num">'+fmt(x.oi)+'</td></tr>'}).join('')
+        +list.map(function(x){return '<tr><td>'+stockLink(x.stock,x.name)+'</td><td class="num '+cls(x.change_pct)+'">'+pct(x.change_pct)+'</td><td class="num">'+fmt(x.volume)+'</td><td class="num">'+fmt(x.oi)+'</td></tr>'}).join('')
         +'</tbody></table></div></div>';
     }
     h+=rank('多方熱度排行',longs)+rank('空方熱度排行',shorts);

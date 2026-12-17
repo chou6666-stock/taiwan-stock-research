@@ -2185,7 +2185,7 @@ load('futures.json').then(function(d){
     h+='<div class="heatmap">'+sf.slice(0,40).map(function(x){
       var inten=Math.min(1,Math.abs(x.change_pct)/6);
       var bg=x.change_pct>=0?'rgba(255,70,70,'+(0.15+inten*0.75)+')':'rgba(40,200,120,'+(0.15+inten*0.75)+')';
-      return '<a href="#/stock/'+x.stock+'" class="heatcell" style="background:'+bg+';text-decoration:none"><b>'+esc(x.name)+'</b><span>'+pct(x.change_pct)+'</span><span class="sub">量 '+fmt(x.volume)+'</span></div>';
+      return '<a href="#/stock/'+x.stock+'" class="heatcell" style="background:'+bg+';text-decoration:none"><b>'+esc(x.name)+'</b><span>'+pct(x.change_pct)+'</span><span class="sub">量 '+fmt(x.volume)+'</span></a>';
     }).join('')+'</div>';
     function rank(title,list){
       return '<div class="card"><b>'+title+'</b><div class="tablewrap"><table><thead><tr><th>標的</th><th class="num">漲跌</th><th class="num">成交量</th><th class="num">未平倉</th></tr></thead><tbody>'

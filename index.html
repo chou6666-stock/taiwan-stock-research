@@ -141,6 +141,12 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 .heatmap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.heatcell{border-radius:10px;padding:8px 6px;text-align:center;color:#fff;display:flex;flex-direction:column;gap:2px;font-size:13px}.heatcell .sub{font-size:11px;opacity:.85}
 .bottomnav a{font-size:11px;padding:6px 0}.bottomnav svg{width:20px;height:20px}
 .bottomnav{display:flex;flex-wrap:nowrap}.bottomnav a{flex:1 1 0;min-width:0;white-space:nowrap}
+
+.gsearch{position:sticky;top:76px;z-index:40;margin:10px 0}
+.gsearch input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+#gs-results{position:absolute;left:0;right:0;top:52px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+#gs-results a{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+#gs-results a:last-child{border-bottom:0}
 </style>
 <script data-goatcounter="https://chou6666-stock.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -150,6 +156,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div><h1>可達鴨的股市分析研究</h1><div class="sub" id="appbar-sub">台股盤後與 ETF 研究・官方公開資料自動更新</div></div><div class="views" id="views" hidden><b id="views-n">–</b>總瀏覽<br><b id="views-today">–</b>今日</div>
 </div></header>
 <main>
+<div class="gsearch"><input id="gs-input" type="search" placeholder="🔍 全站搜尋：輸入代號或名稱（如 2330、台積電、0050）" autocomplete="off"><div id="gs-results" hidden></div></div>
 <section class="page" id="page-overview">
 <h2>台股盤後</h2>
 <p class="lede" id="ov-meta">載入最新盤後資料中…</p>
@@ -1118,7 +1125,9 @@ function renderStock(code){
   var st=STOCKS.stocks[code]||{};
   if(!r){body.innerHTML='<div class="card"><h3>'+esc(code)+'</h3><p class="muted">查無此上市個股盤後資料（上櫃/ETF 請用技術分頁看K線）。</p><p><a href="#/tech">到技術分頁輸入代號 →</a></p></div>';return}
   function kpi(label,val,note){return '<div class="kpi"><div class="label">'+label+'</div><div class="value num">'+val+'</div><div class="note">'+(note||'')+'</div></div>'}
-  var h='<h2>'+esc(r.name)+' <span class="code">'+r.code+'</span></h2>'
+  try{var rec=JSON.parse(localStorage.getItem('recentStocks')||'[]').filter(function(x){return x.code!==r.code});rec.unshift({code:r.code,name:r.name});localStorage.setItem('recentStocks',JSON.stringify(rec.slice(0,8)))}catch(e){}
+  var isFav=false;try{isFav=JSON.parse(localStorage.getItem('favStocks')||'[]').some(function(x){return x.code===r.code})}catch(e){}
+  var h='<h2>'+esc(r.name)+' <span class="code">'+r.code+'</span> <button class="segbtn" id="fav-btn">'+(isFav?'★ 已收藏':'☆ 收藏')+'</button></h2>'
     +'<p class="lede">'+esc(st.industry||'')+'・盤後資料日 '+CHIPS.trade_date+'</p>'
     +'<div class="grid3">'
     +kpi('收盤價',fmt(r.close,2),'<span class="'+cls(r.change_pct)+'">'+pct(r.change_pct)+'</span>・成交 '+fmt(r.volume_lots)+' 張')
@@ -1153,8 +1162,16 @@ function renderStock(code){
         +peers.map(function(x){return '<tr><td>'+stockLink(x.code,x.name)+'</td><td class="num">'+fmt(x.close,2)+'</td><td class="num '+cls(x.change_pct)+'">'+pct(x.change_pct)+'</td><td class="num '+cls(x.pct.total)+'">'+fmt(x.pct.total,2)+'%</td></tr>'}).join('')
         +'</table></div></div>';
     })()
+    +'<div id="stock-etf"><div class="card"><h3>被哪些 ETF 持有</h3><p class="muted">查詢中…</p></div></div>'
     +'<p class="muted">資料來源：證交所盤後法人/融資、集保股權分散表。僅供研究參考，非投資建議。</p>';
   body.innerHTML=h;
+  var fb=document.getElementById('fav-btn');if(fb)fb.onclick=function(){try{var fav=JSON.parse(localStorage.getItem('favStocks')||'[]');if(fav.some(function(x){return x.code===r.code})){fav=fav.filter(function(x){return x.code!==r.code});fb.textContent='☆ 收藏'}else{fav.unshift({code:r.code,name:r.name});fb.textContent='★ 已收藏'}localStorage.setItem('favStocks',JSON.stringify(fav.slice(0,30)))}catch(e){}};
+  Promise.all([load('constituents.json').catch(function(){return null}),load('etf_00981a.json').catch(function(){return null})]).then(function(res){
+    var box=document.getElementById('stock-etf');if(!box)return;var rows=[];
+    ((res[0]||{}).etfs||[]).forEach(function(e){(e.holdings||[]).forEach(function(x){if(x.code===r.code)rows.push({etf:e.code,name:e.code==='0050'?'元大台灣50':'元大高股息',weight:x.weight,date:e.date,move:''})})});
+    var a=res[1];if(a){var hold=(a.all_holdings||[]).filter(function(x){return x.code===r.code})[0];if(hold){var mv='';['added','increased','decreased','removed'].forEach(function(k){((a.moves||{})[k]||[]).forEach(function(x){if(x.code===r.code)mv=(k==='added'?'新進':k==='increased'?'加碼':k==='decreased'?'減碼':'出清')+' '+signed(x.diff_lots)+' 張'})});rows.push({etf:'00981A',name:a.name,weight:hold.weight,date:a.date,move:mv})}}
+    box.innerHTML='<div class="card"><h3>被哪些 ETF 持有（反查）</h3>'+(rows.length?'<div class="tablewrap"><table><tr><th>ETF</th><th class="num">權重</th><th>近一日動向</th><th>資料日</th></tr>'+rows.sort(function(x,y){return y.weight-x.weight}).map(function(x){return '<tr><td><b>'+esc(x.name)+'</b><span class="code">'+x.etf+'</span></td><td class="num"><b>'+fmt(x.weight,2)+'%</b></td><td>'+esc(x.move||'—')+'</td><td>'+esc(x.date||'')+'</td></tr>'}).join('')+'</table></div>':'<p class="muted">目前追蹤的 0050／0056／00981A 持股中沒有這檔。其他主動 ETF 持股將逐步補齊。</p>')+'</div>';
+  });
 }
 
 /* 自選比較 */
@@ -1480,7 +1497,7 @@ function instCard(title,rows){
 function topTable(title,rows){
   if(!rows||!rows.length)return'';
   var h='<div class="card"><h3>'+esc(title)+'</h3><div class="tablewrap"><table><thead><tr><th>股票</th><th>外資(張)</th><th>投信(張)</th><th>自營(張)</th><th>合計(張)</th></tr></thead><tbody>';
-  rows.forEach(function(r){h+='<tr><td><b>'+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td><td class="num '+cls(r.foreign_net_lots)+'">'+signed(r.foreign_net_lots)+'</td><td class="num '+cls(r.trust_net_lots)+'">'+signed(r.trust_net_lots)+'</td><td class="num '+cls(r.dealer_net_lots)+'">'+signed(r.dealer_net_lots)+'</td><td class="num '+cls(r.total_net_lots)+'"><b>'+signed(r.total_net_lots)+'</b></td></tr>'});
+  rows.forEach(function(r){h+='<tr><td>'+stockLink(r.code,r.name)+'</td><td class="num '+cls(r.foreign_net_lots)+'">'+signed(r.foreign_net_lots)+'</td><td class="num '+cls(r.trust_net_lots)+'">'+signed(r.trust_net_lots)+'</td><td class="num '+cls(r.dealer_net_lots)+'">'+signed(r.dealer_net_lots)+'</td><td class="num '+cls(r.total_net_lots)+'"><b>'+signed(r.total_net_lots)+'</b></td></tr>'});
   return h+'</tbody></table></div></div>';
 }
 load('data.json').then(function(d){
@@ -1637,7 +1654,7 @@ load('data.json').then(function(d){
     rows.slice(0,50).forEach(function(r,i){
       var net=r[netKey][state.cat],pc=r[pctKey][state.cat],st=r.streak[state.cat];
       var stTxt=st>0?('連買 '+st+(st>=data.history_days?'+':'')+' 日'):(st<0?('連賣 '+(-st)+((-st)>=data.history_days?'+':'')+' 日'):'—');
-      h+='<tr><td class="stk"><b>'+(i+1)+'. '+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span>'
+      h+='<tr><td class="stk"><b>'+(i+1)+'.</b> '+stockLink(r.code,r.name)
         +'<span class="sub num">'+fmt(r.close,2)+' <span class="'+cls(r.change_pct)+'">'+pct(r.change_pct)+'</span>・量 '+fmt(r.volume_lots)+' 張</span></td>'
         +'<td class="num '+cls(net)+'"><b>'+signed(net)+'</b></td>'
         +'<td class="num '+cls(pc)+'"><b>'+(pc==null?'—':signed(pc,2)+'%')+'</b></td>'
@@ -1757,12 +1774,12 @@ load('data.json').then(function(d){
         ?('0050 '+(r.w50==null?'—':fmt(r.w50,2)+'%')+'<br>0056 '+(r.w56==null?'—':fmt(r.w56,2)+'%'))
         :('<b>'+fmt(r.weight,2)+'%</b>'+(r.otherWeight!=null?'<span class="tag hot">兩檔都有</span>':''));
       if(!c){
-        h+='<tr><td class="stk"><b>'+r.rank+'. '+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td><td class="num">'+weightTxt+'</td><td colspan="4" class="muted">法人資料缺漏</td></tr>';
+        h+='<tr><td class="stk"><b>'+r.rank+'.</b> '+stockLink(r.code,r.name)+'</td><td class="num">'+weightTxt+'</td><td colspan="4" class="muted">法人資料缺漏</td></tr>';
         return;
       }
       var net=c[netKey][state.cat],pc=c[pctKey][state.cat],st=c.streak[state.cat];
       var stTxt=st>0?('連買 '+st+(st>=chips.history_days?'+':'')+' 日'):(st<0?('連賣 '+(-st)+((-st)>=chips.history_days?'+':'')+' 日'):'—');
-      h+='<tr><td class="stk"><b>'+r.rank+'. '+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span>'
+      h+='<tr><td class="stk"><b>'+r.rank+'.</b> '+stockLink(r.code,r.name)
         +'<span class="sub num">'+fmt(c.close,2)+' <span class="'+cls(c.change_pct)+'">'+pct(c.change_pct)+'</span>・量 '+fmt(c.volume_lots)+' 張</span>'
         +'<a class="branch-link" href="https://bsr.twse.com.tw/bshtm/" target="_blank" rel="noopener">分點查詢 ↗</a></td>'
         +'<td class="num">'+weightTxt+'</td>'
@@ -1907,7 +1924,7 @@ function moveRows(mv){
   var lines=[];
   [['new','新進','u'],['add','加碼','u'],['reduce','減碼','d'],['exit','出清','d']].forEach(function(g){
     (mv.diff[g[0]]||[]).forEach(function(r){
-      lines.push('<tr><td><span class="pill '+g[2]+'">'+g[1]+'</span> <b>'+esc(r.name)+'</b><span class="code num">'+esc(r.code)+'</span></td><td class="num '+(g[2]==='u'?'up':'down')+'">'+signed(r.diff_lots)+' 張</td><td class="num">'+fmt(r.prev_weight,2)+'% → '+fmt(r.weight,2)+'%</td></tr>');
+      lines.push('<tr><td><span class="pill '+g[2]+'">'+g[1]+'</span> '+stockLink(r.code,r.name)+'</td><td class="num '+(g[2]==='u'?'up':'down')+'">'+signed(r.diff_lots)+' 張</td><td class="num">'+fmt(r.prev_weight,2)+'% → '+fmt(r.weight,2)+'%</td></tr>');
     });
   });
   return lines;
@@ -1953,13 +1970,13 @@ load('etf_00981a.json').then(function(d){
   h+='</div>';
   function holdTable(title,rows){
     return '<div class="card"><h3>'+title+'</h3><div class="tablewrap"><table><thead><tr><th>成分股</th><th>權重</th><th>持有張數</th><th>金額</th></tr></thead><tbody>'
-      +rows.map(function(r){return '<tr><td><b>'+esc(r.name)+'</b><span class="code num">'+esc(r.code)+'</span></td><td class="num"><b>'+fmt(r.weight,2)+'%</b></td><td class="num">'+fmt((r.shares||0)/1000)+' 張</td><td class="num">'+yiAbs(r.amount)+'</td></tr>'}).join('')
+       +rows.map(function(r){return '<tr><td>'+stockLink(r.code,r.name)+'</td><td class="num"><b>'+fmt(r.weight,2)+'%</b></td><td class="num">'+fmt((r.shares||0)/1000)+' 張</td><td class="num">'+yiAbs(r.amount)+'</td></tr>'}).join('')
       +'</tbody></table></div></div>';
   }
   h+=holdTable('前 15 大持股',d.top_holdings||[]);
   h+='<details class="card"><summary>全部 '+d.holdings_count+' 檔持股</summary><div style="margin-top:12px">'
     +'<div class="tablewrap"><table><thead><tr><th>成分股</th><th>權重</th><th>持有張數</th><th>金額</th></tr></thead><tbody>'
-    +(d.all_holdings||[]).map(function(r){return '<tr><td><b>'+esc(r.name)+'</b><span class="code num">'+esc(r.code)+'</span></td><td class="num">'+fmt(r.weight,2)+'%</td><td class="num">'+fmt((r.shares||0)/1000)+' 張</td><td class="num">'+yiAbs(r.amount)+'</td></tr>'}).join('')
+    +(d.all_holdings||[]).map(function(r){return '<tr><td>'+stockLink(r.code,r.name)+'</td><td class="num">'+fmt(r.weight,2)+'%</td><td class="num">'+fmt((r.shares||0)/1000)+' 張</td><td class="num">'+yiAbs(r.amount)+'</td></tr>'}).join('')
     +'</tbody></table></div></div></details>';
   h+='<p class="muted">'+esc(d.note||'')+'</p>';
   document.getElementById('a81-body').innerHTML=h;
@@ -2139,7 +2156,7 @@ Promise.all([load('etf_compare.json'),
    });
    if(d.track&&d.track.length){
      h+='<h4>模擬追蹤績效</h4><div class="tablewrap"><table><thead><tr><th>選股日</th><th>策略</th><th>股票</th><th class="num">進場</th><th class="num">現價</th><th class="num">報酬</th><th class="num">天數</th></tr></thead><tbody>'
-      +d.track.slice().reverse().map(function(p){return '<tr><td>'+p.date.slice(5)+'</td><td>'+(names[p.strategy].split('.')[0]+'.')+'</td><td>'+esc(p.name)+' '+p.code+'</td><td class="num">'+fmt(p.entry,2)+'</td><td class="num">'+(p.cur?fmt(p.cur,2):'–')+'</td><td class="num '+cls(p.ret||0)+'">'+(p.ret!=null?signed(p.ret,2)+'%':'–')+'</td><td class="num">'+p.days+'/20'+(p.done?' 結案':'')+'</td></tr>'}).join('')
+      +d.track.slice().reverse().map(function(p){return '<tr><td>'+p.date.slice(5)+'</td><td>'+(names[p.strategy].split('.')[0]+'.')+'</td><td>'+stockLink(p.code,p.name)+'</td><td class="num">'+fmt(p.entry,2)+'</td><td class="num">'+(p.cur?fmt(p.cur,2):'–')+'</td><td class="num '+cls(p.ret||0)+'">'+(p.ret!=null?signed(p.ret,2)+'%':'–')+'</td><td class="num">'+p.days+'/20'+(p.done?' 結案':'')+'</td></tr>'}).join('')
       +'</tbody></table></div>';
      var doneP=d.track.filter(function(p){return p.done&&p.ret!=null});
      if(doneP.length){var avg=doneP.reduce(function(a,p){return a+p.ret},0)/doneP.length;
@@ -2215,6 +2232,30 @@ load('futures.json').then(function(d){
 }).catch(function(e){fail(document.getElementById('futures-body'),e.message)});
 
 route();
+})();
+</script>
+
+<script>
+(function(){
+ var input=document.getElementById('gs-input'),box=document.getElementById('gs-results'),items=null;
+ function loadItems(){if(items)return Promise.resolve(items);
+  return Promise.all([load('chips.json').catch(function(){return{rows:[]}}),load('etf.json').catch(function(){return{}})]).then(function(res){
+   items=(res[0].rows||[]).map(function(r){return{code:r.code,name:r.name,type:'個股',href:'#/stock/'+r.code,sub:(r.change_pct>=0?'▲':'▼')+' '+Math.abs(r.change_pct||0).toFixed(2)+'%'}});
+   var cats=(res[1]||{}).categories||{};
+   Object.keys(cats).forEach(function(k){(cats[k]||[]).forEach(function(r){if(r.code&&!items.some(function(x){return x.code===r.code}))items.push({code:r.code,name:r.name||r.code,type:'ETF',href:'#/chart/'+r.code,sub:k})})});
+   return items;});}
+ function show(list,title){if(!list.length){box.hidden=true;return}
+  box.innerHTML=(title?'<div class="muted" style="padding:8px 14px">'+title+'</div>':'')+list.slice(0,10).map(function(x){return '<a href="'+x.href+'"><span><b>'+esc(x.name)+'</b> <span class="code">'+x.code+'</span> <span class="muted">'+x.type+'</span></span><span class="muted num">'+esc(x.sub||'')+'</span></a>'}).join('');
+  box.hidden=false;}
+ function saved(){var fav=[],rec=[];try{fav=JSON.parse(localStorage.getItem('favStocks')||'[]');rec=JSON.parse(localStorage.getItem('recentStocks')||'[]')}catch(e){}
+  var seen={},list=[];fav.concat(rec).forEach(function(x){if(!seen[x.code]){seen[x.code]=1;list.push({code:x.code,name:x.name,type:fav.some(function(y){return y.code===x.code})?'★ 收藏':'最近看過',href:'#/stock/'+x.code,sub:''})}});
+  show(list,list.length?'收藏與最近看過':'');}
+ input.addEventListener('focus',function(){if(!input.value.trim())saved()});
+ input.addEventListener('input',function(){var q=input.value.trim().toLowerCase();if(!q){saved();return}
+  loadItems().then(function(list){show(list.filter(function(x){return x.code.toLowerCase().indexOf(q)>-1||x.name.toLowerCase().indexOf(q)>-1})
+   .sort(function(a,b){return (a.code===q?0:1)-(b.code===q?0:1)}),'搜尋結果')});});
+ box.addEventListener('click',function(){box.hidden=true;input.value=''});
+ document.addEventListener('click',function(e){if(!e.target.closest('.gsearch'))box.hidden=true});
 })();
 </script>
 </body>

@@ -2133,7 +2133,7 @@ Promise.all([load('etf_compare.json'),
 /* ---------- 期貨籌碼 ---------- */
 load('futures.json').then(function(d){
   document.getElementById('futures-meta').textContent='資料日 '+d.trade_date+'・期交所盤後公布・散戶為全市場減法人推算';
-  var h='<h3>1. 台指期（大台・小台・微台）</h3>';
+  var h='<h3>1. 台指期（大台・小台・微台・近月法人部位）</h3>';
   ['TXF','MXF','TMF'].forEach(function(cid){
     var c=d.contracts[cid];if(!c)return;
     h+='<div class="card"><b>'+c.name+'</b><div class="tablewrap"><table><thead><tr><th>身份</th><th class="num">淨未平倉(口)</th><th class="num">日增減</th></tr></thead><tbody>';
@@ -2145,14 +2145,15 @@ load('futures.json').then(function(d){
     h+='</tbody></table></div></div>';
   });
   var o=d.options;
-  h+='<h3>2. 選擇權籌碼</h3><div class="card"><p>到期日 '+o.expiry+'・買權未平倉 '+fmt(o.call_oi)+' 口・賣權 '+fmt(o.put_oi)+' 口・Put/Call 比 '+o.pcr+'%・<b>最大痛苦點 '+fmt(o.max_pain)+'</b></p>'
+  h+='<h3>2. 選擇權籌碼（近月）</h3><div class="card"><p>到期日 '+o.expiry+'・買權未平倉 '+fmt(o.call_oi)+' 口・賣權 '+fmt(o.put_oi)+' 口・Put/Call 比 '+o.pcr+'%・<b>最大痛苦點 '+fmt(o.max_pain)+'</b></p>'
     +'<p class="muted">買權牆（壓力）：'+o.top_call.map(function(x){return fmt(x[0])+'（'+fmt(x[1])+'口）'}).join('、')
     +'<br>賣權大量區（支撐）：'+o.top_put.map(function(x){return fmt(x[0])+'（'+fmt(x[1])+'口）'}).join('、')+'</p></div>';
   var sf=d.stock_futures||[];
   if(sf.length){
     var longs=sf.slice().sort(function(a,b){return b.change_pct-a.change_pct}).slice(0,10);
     var shorts=sf.slice().sort(function(a,b){return a.change_pct-b.change_pct}).slice(0,10);
-    h+='<h3>3. 個股期貨籌碼</h3><p class="muted">逐檔法人部位未公開，以成交量、未平倉與價格方向判讀多空熱度。</p>';
+    h+='<h3>3. 個股期貨籌碼（近月）</h3><p class="muted">逐檔法人部位未公開，以近月成交量、未平倉與價格方向判讀多空熱度。</p>';
+    if(d.is_settlement)h+='<div class="card" style="border-color:#f5d90a"><b>📣 今日為台指期／選擇權月結算日</b><span class="muted"> 結算價為 13:00–13:30 加權指數平均，留意尾盤波動與樂透訊號研究區。</span></div>';
     h+='<div class="heatmap">'+sf.slice(0,40).map(function(x){
       var inten=Math.min(1,Math.abs(x.change_pct)/6);
       var bg=x.change_pct>=0?'rgba(255,70,70,'+(0.15+inten*0.75)+')':'rgba(40,200,120,'+(0.15+inten*0.75)+')';

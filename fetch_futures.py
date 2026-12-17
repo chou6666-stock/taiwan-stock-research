@@ -41,9 +41,14 @@ if not [r for r in rows if r.get('交易日期')]:
     rows=list(csv.DictReader(io.StringIO(txt)))
 dates=sorted({r['交易日期'] for r in rows if r.get('交易時段')=='一般'});last=dates[-1]
 rows=[r for r in rows if r['交易日期']==last and r['交易時段']=='一般']
-expiries=sorted({r['契約到期日'] for r in rows if r['契約到期日'].strip()>=today.strftime('%Y%m%d')})
-exp=expiries[0] if expiries else sorted({r['契約到期日'] for r in rows})[-1]
-rows=[r for r in rows if r['契約到期日']==exp]
+def is_monthly(e):
+    e=e.strip()
+    if len(e)!=8 or not e.isdigit(): return False
+    d=datetime.date(int(e[:4]),int(e[4:6]),int(e[6:]))
+    return d.weekday()==2 and 15<=d.day<=21
+expiries=sorted({r['契約到期日'].strip() for r in rows if r['契約到期日'].strip()>=last.replace('/','') and is_monthly(r['契約到期日'])})
+exp=expiries[0] if expiries else sorted({r['契約到期日'].strip() for r in rows})[-1]
+rows=[r for r in rows if r['契約到期日'].strip()==exp]
 strikes={}
 for r in rows:
     try:k=float(r['履約價']);oi=int(r['未沖銷契約數'])
@@ -57,6 +62,9 @@ max_pain=min(strikes,key=pain) if strikes else None
 top_call=sorted(strikes.items(),key=lambda x:-x[1]['call'])[:3]
 top_put=sorted(strikes.items(),key=lambda x:-x[1]['put'])[:3]
 out['trade_date']=trade_date
+_td=datetime.date.fromisoformat(trade_date) if trade_date else today
+out['is_settlement']=(_td.weekday()==2 and 15<=_td.day<=21)
+out['near_month']=exp[:6] if exp else None
 out['options']={'expiry':exp,'call_oi':call_total,'put_oi':put_total,'pcr':round(put_total/call_total*100,1) if call_total else None,
  'max_pain':max_pain,'top_call':[[k,v['call']] for k,v in top_call],'top_put':[[k,v['put']] for k,v in top_put],
  'strikes':[[k,v['call'],v['put']] for k,v in sorted(strikes.items()) if v['call']+v['put']>0]}
@@ -72,8 +80,14 @@ try:
             time.sleep(8*(n+1))
     if fut is None: raise RuntimeError('openapi failed')
     sf_map=json.load(open('sf_map.json'))
+    near={}
+    for r in fut:
+        if r.get('TradingSession')!='一般' or '/' in str(r['ContractMonth(Week)']): continue
+        c=r['Contract'];m=str(r['ContractMonth(Week)'])
+        if c not in near or m<near[c]: near[c]=m
     agg={}
     for r in fut:
+        if str(r['ContractMonth(Week)'])!=near.get(r['Contract']): continue
         if r.get('TradingSession')!='一般': continue
         if '/' in str(r['ContractMonth(Week)']): continue
         code=r['Contract']

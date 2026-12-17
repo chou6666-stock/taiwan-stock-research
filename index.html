@@ -1499,6 +1499,23 @@ load('data.json').then(function(d){
     +'<div class="kpi"><div class="label">融資餘額</div><div class="value num">'+fmt(m.margin_balance_lots)+' 張</div><div class="note num">單日 <span class="'+cls(m.margin_change_lots)+'">'+signed(m.margin_change_lots)+' 張</span></div></div>'
     +'<div class="kpi"><div class="label">融券餘額</div><div class="value num">'+fmt(m.short_balance_lots)+' 張</div><div class="note num">單日 <span class="'+cls(m.short_change_lots)+'">'+signed(m.short_change_lots)+' 張</span></div></div></div>';
   (function(){
+    var secs=(d.sectors||[]).slice().sort(function(a,b2){return b2.change_pct-a.change_pct});
+    var foreign=instRows.filter(function(r){return String(r.name||'').indexOf('外資')>-1&&String(r.name||'').indexOf('合計')<0})[0]||{};
+    var trust=instRows.filter(function(r){return String(r.name||'').indexOf('投信')>-1})[0]||{};
+    var up=b.up||0,dn=b.down||0,tot=Math.max(1,up+dn+(b.flat||0));
+    var tone=(t.change_pct>=1&&up>dn)?'普漲偏強':(t.change_pct<=-1&&dn>up)?'普跌偏弱':(t.change_pct>=0&&dn>up)?'指數上漲但家數偏弱，權值股撐盤':(t.change_pct<0&&up>dn)?'指數下跌但家數不弱，權值股拖累':'多空拉鋸';
+    var lead=secs.slice(0,3).map(function(r){return esc(r.name)+' '+pct(r.change_pct)}).join('、');
+    var lag=secs.slice(-3).reverse().map(function(r){return esc(r.name)+' '+pct(r.change_pct)}).join('、');
+    var buy=(d.institutional_top_buy||[])[0],sell=(d.institutional_top_sell||[])[0];
+    var round=Math.round((t.close||0)/500)*500;
+    h+='<div class="card"><h3>📝 '+esc(d.trade_date)+' 盤後分析（每日自動更新）</h3>'
+      +'<p><b>盤勢定調：'+tone+'。</b>加權指數收 '+fmt(t.close,2)+' 點，'+(t.change>=0?'漲':'跌')+' '+fmt(Math.abs(t.change||0),2)+' 點（'+pct(t.change_pct)+'），成交金額 '+yiAbs(t.trade_value)+'；上市上漲 '+fmt(up)+' 家、下跌 '+fmt(dn)+' 家，上漲家數佔 '+(up/tot*100).toFixed(0)+'%。櫃買指數 '+pct(tp.change_pct)+'，'+(((t.change_pct||0)>=0)==((tp.change_pct||0)>=0)?'上市櫃方向一致':'上市櫃方向分歧，中小型股與權值股不同步')+'。</p>'
+      +'<p><b>資金去向：</b>強勢類股為 '+lead+'；弱勢類股為 '+lag+'。三大法人上市合計 '+yi(instTotal)+'，其中外資 '+yi(foreign.net||0)+'、投信 '+yi(trust.net||0)+'。</p>'
+      +'<p><b>籌碼變化：</b>融資餘額單日 '+(m.margin_change_lots>=0?'增加':'減少')+' '+fmt(Math.abs(m.margin_change_lots||0))+' 張，融券單日 '+(m.short_change_lots>=0?'增加':'減少')+' '+fmt(Math.abs(m.short_change_lots||0))+' 張。法人買超第一為 '+(buy?esc(buy.name)+' '+signed(buy.total_net_lots)+' 張':'—')+'；賣超第一為 '+(sell?esc(sell.name)+' '+signed(sell.total_net_lots)+' 張':'—')+'。</p>'
+      +'<p><b>明日觀察：</b>先看指數能否守住 '+fmt(round)+' 點附近、強勢類股是否延續，以及外資買賣超方向是否翻轉；若開高但上漲家數跟不上，仍屬權值股撐盤而非全面轉強。</p>'
+      +'<p class="muted">本段依當日官方盤後資料自動產生，隨資料更新；僅供研究，非投資建議。</p></div>';
+  })();
+  (function(){
     function breadthBar(label,bb){
       var up=bb.up||0,dn=bb.down||0,fl=bb.flat||0,tot=Math.max(1,up+dn+fl);
       return '<div style="margin:8px 0"><div class="muted" style="margin-bottom:4px">'+label+'　<span class="up">漲 '+fmt(up)+'</span>・平 '+fmt(fl)+'・<span class="down">跌 '+fmt(dn)+'</span></div>'

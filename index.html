@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>可達鴨的股市分析研究</title>
+<meta name="theme-color" content="#0b1220"><meta property="og:title" content="可達鴨的股市分析研究"><meta property="og:description" content="台股盤後、美股、ETF、籌碼、族群、期貨與策略研究，每日自動更新"><meta property="og:image" content="https://chou6666-stock.github.io/taiwan-stock-research/logo.png"><link rel="manifest" href="manifest.json"><title>可達鴨的股市分析研究</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <meta name="description" content="台股盤後數據、ETF 專欄、00981A 每日動向、0050 與 0056 成分股籌碼、0050 與美債20年比較、分點籌碼追蹤。官方公開資料盤後自動更新。">
@@ -147,6 +147,14 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 #gs-results{position:absolute;left:0;right:0;top:52px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)}
 #gs-results a{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
 #gs-results a:last-child{border-bottom:0}
+
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tablewrap td:first-child,.tablewrap th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.ticker{overflow:hidden;white-space:nowrap;border:1px solid var(--line);border-radius:10px;padding:8px 0;margin:10px 0;background:var(--panel)}
+.ticker-in{display:inline-block;animation:tick 45s linear infinite}
+.ticker span{margin:0 14px;font-weight:700}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:640px){.gsearch{top:70px}table{font-size:13px}}
 </style>
 <script data-goatcounter="https://chou6666-stock.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -453,6 +461,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <button type="button" class="chip" data-rank-period="5" aria-pressed="false">5日</button>
 <button type="button" class="chip" data-rank-period="20" aria-pressed="false">20日</button>
 </div>
+<div class="toolbar"><label class="checkline"><input type="checkbox" id="rank-combo">組合篩選：連買/連賣≥3日＋買賣超%≥5%＋20日同向</label></div>
 <input class="search" id="rank-search" type="search" placeholder="搜尋代號或名稱，如 2330、台積電" aria-label="搜尋股票">
 <div id="rank-body"></div>
 <p class="muted" id="rank-note" style="margin:10px 0 0"></p>
@@ -951,7 +960,8 @@ load('us.json').then(function(d){
   var banner=document.getElementById('us-banner');
   if(banner&&d.analysis){
     var ev=d.analysis.next_event||(d.analysis.points||[]).slice(-1)[0]||'';
-    if(ev)banner.innerHTML='<div style="background:linear-gradient(90deg,#7c2d12,#991b1b);border-radius:12px;padding:12px 14px;color:#fff;font-weight:700">📣 重大事件提醒：'+esc(ev)+'</div>';
+    var cd='';var mm=ev.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[^0-9]*(\d{1,2}):(\d{2}))?/);if(mm){var when=new Date(+mm[1],+mm[2]-1,+mm[3],+(mm[4]||9),+(mm[5]||0));var diff=when-new Date();if(diff>0)cd='（台灣時間倒數 '+(diff>=864e5?Math.floor(diff/864e5)+' 天 ':'')+Math.floor(diff%864e5/36e5)+' 小時）'}
+    if(ev)banner.innerHTML='<div style="background:linear-gradient(90deg,#7c2d12,#991b1b);border-radius:12px;padding:12px 14px;color:#fff;font-weight:700">📣 重大事件提醒：'+esc(ev)+cd+'</div>';
   }
   var h='<div class="grid3">'+d.items.map(function(i){
     return '<a class="kpi" style="text-decoration:none;color:inherit;display:block" href="#/chart/'+encodeURIComponent(i.symbol)+'" title="點看走勢圖"><div class="label">'+esc(i.name)+' ›</div><div class="value num '+cls(i.change_pct)+'">'+fmt(i.close,2)+'</div><div class="note num '+cls(i.change_pct)+'">'+signed(i.change,2)+'（'+pct(i.change_pct)+'）</div></a>';
@@ -1334,9 +1344,10 @@ document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
     list.forEach(function(r){(byDate[r.date]=byDate[r.date]||[]).push(r)});
     var h=Object.keys(byDate).sort().map(function(d){
       var tag=d===today?'（今天）':(d<today?'（已除）':'');
-      return '<div class="card"><h3>'+d+tag+'・'+byDate[d].length+' 檔</h3><div class="tablewrap"><table>'
+      var lb=new Date(d+'T00:00:00');do{lb.setDate(lb.getDate()-1)}while(lb.getDay()===0||lb.getDay()===6);var lbs=lb.toISOString().slice(0,10);
+      return '<div class="card"><h3>'+d+tag+'・'+byDate[d].length+' 檔</h3><p class="muted">最後買進日約 '+lbs+'（前一交易日，遇假日以公告為準）</p><div class="tablewrap"><table>'
         +'<thead><tr><th>標的</th><th>除權息</th><th class="num">現金股利</th><th class="num">配股率</th></tr></thead><tbody>'
-        +byDate[d].map(function(r){return '<tr><td><b>'+esc(r.name)+'</b><span class="code">'+esc(r.code)+'</span></td>'
+        +byDate[d].map(function(r){return '<tr><td><a href="#/chart/'+r.code+'"><b>'+esc(r.name)+'</b></a><span class="code">'+esc(r.code)+'</span></td>'
           +'<td>'+esc(r.type||'')+'</td><td class="num">'+(r.cash==null?'—':fmt(r.cash,3))+'</td>'
           +'<td class="num">'+(r.stock_ratio==null?'—':fmt(r.stock_ratio,4))+'</td></tr>'}).join('')
         +'</tbody></table></div></div>';
@@ -1430,9 +1441,9 @@ function renderCB(){
   rows.slice(0,120).forEach(function(r){
     h+='<tr><td><b>'+r.name+'</b> '+r.code+'<br><span class="muted"><a href="#/stock/'+r.issuer+'">'+r.issuer_name+' '+r.issuer+'</a> 股價 '+fmt(r.stock_close)+(r.guaranteed?'・有擔保':'')+'</span></td>'
       +'<td>'+fmt(r.cb_close)+'<br><span class="muted">'+fmt(r.cb_volume,0)+'</span></td>'
-      +'<td>'+fmt(r.conv_price)+'</td><td>'+fmt(r.conv_value)+'</td>'
+      + '<td>'+fmt(r.conv_price)+(r.stock_close&&r.conv_price?'<br><span class="muted">距轉換價 '+signed((r.stock_close/r.conv_price-1)*100,1)+'%</span>':'')+'</td><td>'+fmt(r.conv_value)+'</td>'
       +'<td>'+(r.premium_pct==null?'—':fmt(r.premium_pct)+'%')+'</td>'
-      +'<td>'+(r.put_date||'—')+'<br><span class="muted">'+fmt(r.put_price)+'／'+(r.put_yield_pct==null?'—':fmt(r.put_yield_pct)+'%')+'</span></td>'
+      + '<td>'+(r.put_date||'—')+(r.put_days!=null?'<br><span class="muted">倒數 '+r.put_days+' 天</span>':'')+'<br><span class="muted">'+fmt(r.put_price)+'／'+(r.put_yield_pct==null?'—':fmt(r.put_yield_pct)+'%')+'</span></td>'
       +'<td>'+(r.maturity||'—')+'</td><td>'+(r.converted_pct==null?'—':fmt(r.converted_pct,1)+'%')+'</td></tr>';});
   h+='</tbody>';
   document.getElementById('cb-table').innerHTML=h;
@@ -1510,6 +1521,7 @@ load('data.json').then(function(d){
     +'<div class="big num">'+fmt(t.close,2)+'</div>'
     +'<div class="chg num '+cls(t.change)+'">'+arrow(t.change)+' '+fmt(Math.abs(t.change||0),2)+'（'+pct(t.change_pct)+'）</div>'
     +'<div class="muted num" style="margin-top:8px">成交金額 '+yiAbs(t.trade_value)+'・成交量 '+fmt((t.trade_volume||0)/1000)+' 張・櫃買指數 '+fmt(tp.close,2)+' <span class="'+cls(tp.change)+'">'+pct(tp.change_pct)+'</span></div></a>';
+  if(d.sectors&&d.sectors.length){var tape=d.sectors.slice().sort(function(a,b2){return b2.change_pct-a.change_pct}).map(function(r){return '<span class="'+cls(r.change_pct)+'">'+esc(r.name)+' '+pct(r.change_pct)+'</span>'}).join('');h+='<div class="ticker" aria-label="類股漲跌跑馬燈"><div class="ticker-in">'+tape+tape+'</div></div>'}
   h+='<div class="kpis">'
     +'<div class="kpi"><div class="label">三大法人（上市）</div><div class="value num '+cls(instTotal)+'">'+yi(instTotal)+'</div><div class="note">外資、投信、自營商合計</div></div>'
     +'<div class="kpi"><div class="label">上市漲跌家數</div><div class="value num"><span class="up">'+fmt(b.up)+'</span> / <span class="down">'+fmt(b.down)+'</span></div><div class="note num">平盤 '+fmt(b.flat)+'・漲停約 '+fmt(b.limit_up_approx)+'・跌停約 '+fmt(b.limit_down_approx)+'</div></div>'
@@ -1611,7 +1623,7 @@ load('data.json').then(function(d){
 
 /* ---------- 法人籌碼排行 ---------- */
 (function(){
-  var state={side:'buy',cat:'total',period:'1',sort:'pct',minvol:true,q:''};
+  var state={side:'buy',cat:'total',period:'1',sort:'pct',minvol:true,q:'',combo:false};
   var data=null,hist=null;
   var catIdx={foreign:0,trust:1,dealer:2,total:3};
   function spark(code){
@@ -1637,6 +1649,7 @@ load('data.json').then(function(d){
       if(state.side==='sell'&&net>=0)return false;
       if(state.minvol&&r.volume_lots<500)return false;
       if(state.q&&r.code.indexOf(state.q)<0&&r.name.indexOf(state.q)<0)return false;
+      if(state.combo){var st=r.streak[state.cat],pc2=Math.abs(r[pctKey][state.cat]||0),n20=r.net20[state.cat];if(state.side==='buy'&&!(st>=3&&pc2>=5&&n20>0))return false;if(state.side==='sell'&&!(st<=-3&&pc2>=5&&n20<0))return false}
       return true;
     });
     rows.sort(function(a,b){
@@ -1675,6 +1688,7 @@ load('data.json').then(function(d){
       });
     });
   }
+  var comboEl=document.getElementById('rank-combo');if(comboEl)comboEl.addEventListener('change',function(){state.combo=comboEl.checked;render()});
   bind('data-rank-side','side');bind('data-rank-cat','cat');bind('data-rank-period','period');
   var sortEl=document.getElementById('rank-sort');
   if(sortEl)sortEl.addEventListener('change',function(){state.sort=sortEl.value;render()});
@@ -2148,6 +2162,9 @@ Promise.all([load('etf_compare.json'),
   load('ai_strategy.json').then(function(d){
    var h='<div style="margin:14px 0"><h3 style="font-size:19px">策略模擬追蹤</h3><p class="muted">所有策略還在研究中，未完成 ✅</p>'
     +'<p class="muted">資料日 '+d.trade_date+'・每日各選3檔量能大標的（量≥2,000張，跳過無量股）・模擬追蹤20個交易日結案看績效，非投資建議</p>';
+   h+='<div class="card"><h3>六策略績效總表</h3><div class="tablewrap"><table><thead><tr><th>策略</th><th class="num">追蹤中</th><th class="num">平均報酬</th><th class="num">已結案</th><th class="num">結案勝率</th></tr></thead><tbody>'
+    +['s1','s2','s3','s6','kin','gua'].map(function(k){var rows=(d.track||[]).filter(function(p){return p.strategy===k});var dn=rows.filter(function(p){return p.done});var avg=rows.length?rows.reduce(function(a,p){return a+(p.ret||0)},0)/rows.length:null;var win=dn.length?Math.round(dn.filter(function(p){return p.ret>0}).length/dn.length*100)+'%':'—';return '<tr><td><b>'+names[k]+'</b></td><td class="num">'+rows.filter(function(p){return !p.done}).length+'</td><td class="num '+cls(avg||0)+'">'+(avg==null?'—':signed(avg,2)+'%')+'</td><td class="num">'+dn.length+'</td><td class="num">'+win+'</td></tr>'}).join('')
+    +'</tbody></table></div></div>';
    ['s1','s2','s3','s6','kin','gua'].forEach(function(k){
      h+='<h4>'+names[k]+'</h4>';
      if(!d.picks[k].length)h+='<p class="muted">今日無符合標的，不硬選</p>';
@@ -2207,9 +2224,14 @@ load('futures.json').then(function(d){
     h+='</tbody></table></div></div>';
   });
   var o=d.options;
+  (function(){var now=new Date();function thirdWed(y,m){var d=new Date(y,m,1);var add=(3-d.getDay()+7)%7;return new Date(y,m,1+add+14)}
+   var nxt=thirdWed(now.getFullYear(),now.getMonth());if(nxt<new Date(now.getFullYear(),now.getMonth(),now.getDate()))nxt=thirdWed(now.getFullYear(),now.getMonth()+1);
+   var days=Math.ceil((nxt-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+   h+='<div class="card" style="border-color:#f5d90a"><b>📅 下一個月結算日：'+nxt.getFullYear()+'-'+String(nxt.getMonth()+1).padStart(2,'0')+'-'+String(nxt.getDate()).padStart(2,'0')+'（週三）</b><span class="muted"> 還有 '+days+' 天；結算價為 13:00–13:30 加權指數平均。</span></div>';})();
   h+='<h3>2. 選擇權籌碼（近月）</h3><div class="card"><p>到期日 '+o.expiry+'・買權未平倉 '+fmt(o.call_oi)+' 口・賣權 '+fmt(o.put_oi)+' 口・Put/Call 比 '+o.pcr+'%・<b>最大痛苦點 '+fmt(o.max_pain)+'</b></p>'
     +'<p class="muted">買權牆（壓力）：'+o.top_call.map(function(x){return fmt(x[0])+'（'+fmt(x[1])+'口）'}).join('、')
-    +'<br>賣權大量區（支撐）：'+o.top_put.map(function(x){return fmt(x[0])+'（'+fmt(x[1])+'口）'}).join('、')+'</p></div>';
+    +'<br>賣權大量區（支撐）：'+o.top_put.map(function(x){return fmt(x[0])+'（'+fmt(x[1])+'口）'}).join('、')+'</p>'
+    +(o.strikes&&o.strikes.length?(function(){var near=o.strikes.filter(function(s){return Math.abs(s[0]-o.max_pain)<=2000});var mx=Math.max.apply(null,near.map(function(s){return Math.max(s[1],s[2])}).concat([1]));return '<h4>履約價未平倉分布（最大痛苦點 ±2,000）</h4>'+near.map(function(s){return '<div class="bar-row"><span class="num">'+fmt(s[0])+'</span><div class="bar-track"><div class="bar-fill pos" style="width:'+(s[1]/mx*100)+'%" title="買權 '+fmt(s[1])+'"></div></div><div class="bar-track"><div class="bar-fill neg" style="width:'+(s[2]/mx*100)+'%" title="賣權 '+fmt(s[2])+'"></div></div><span class="muted num">C '+fmt(s[1])+'／P '+fmt(s[2])+'</span></div>'}).join('')+'<p class="muted">紅＝買權、綠＝賣權；牆越厚，結算前越容易形成支撐／壓力。</p>'})():'')+'</div>';
   var sf=d.stock_futures||[];
   if(sf.length){
     var longs=sf.slice().sort(function(a,b){return b.change_pct-a.change_pct}).slice(0,10);

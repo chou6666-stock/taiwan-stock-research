@@ -310,6 +310,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/top10" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 16px;text-align:center;text-decoration:none;color:inherit">
 <div style="font-size:34px">🧩</div><div style="font-size:19px;font-weight:800;margin-top:8px">成分股</div>
 <div class="muted" style="font-size:13px;margin-top:4px">0050／0056 成分股籌碼</div></a>
+<a href="#/etf-reverse" style="grid-column:1/-1;display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;text-decoration:none;color:inherit"><div style="font-size:34px">🔎</div><div style="font-size:19px;font-weight:800;margin-top:8px">ETF 反查與重倉排行</div><div class="muted" style="font-size:13px;margin-top:4px">用股票查 ETF・交集查詢・持股相似度</div></a>
 <a href="#/compare" style="grid-column:1/-1;display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;text-decoration:none;color:inherit">
 <div style="font-size:34px">⚖️</div><div style="font-size:19px;font-weight:800;margin-top:8px">0050 vs 0056 vs 美債20年ETF</div>
 <div class="muted" style="font-size:13px;margin-top:4px">股債長期比較＋自選標的股價比較</div></a>
@@ -317,6 +318,17 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div style="font-size:34px">📅</div><div style="font-size:19px;font-weight:800;margin-top:8px">除權息月曆</div>
 <div class="muted" style="font-size:13px;margin-top:4px">未來90天除權息預告（ETF＋個股）</div></a>
 </div>
+</section>
+<section class="page" id="page-etf-reverse">
+<p><a href="#/etfhub">← 回 ETF</a></p>
+<h2>ETF 反查與重倉排行</h2>
+<p class="lede" id="rev-meta">載入持股資料中…</p>
+<div class="card"><h3>用股票查 ETF（1 檔反查，2～3 檔看交集）</h3>
+<div style="display:flex;gap:8px"><input id="rev-q" type="search" placeholder="如 2330 或 2330,2454,2317" style="flex:1;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px">
+<button id="rev-btn" type="button" style="flex:0 0 64px;border-radius:12px;border:1px solid var(--line);background:#0f766e;color:#fff;font-size:20px;cursor:pointer">🔍</button></div>
+<div id="rev-result" style="margin-top:12px"></div>
+<p class="muted"><b>持股淨買賣</b>看 ETF 買賣了什麼股；<b>規模變化</b>看資金進出。兩者不同，不要混為一談。</p></div>
+<div id="rev-body"></div>
 </section>
 <section class="page" id="page-active">
 <p><a href="#/etfhub">← 回 ETF</a></p>
@@ -1456,7 +1468,7 @@ fetch('cb.json').then(function(r){return r.json()}).then(function(d){CB=d;render
  .catch(function(){document.getElementById('cb-meta').textContent='可轉債資料載入失敗，稍後再試。'});
 
 /* ---------- 路由 ---------- */
-var routes=['overview','etfhub','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend','trend','rebound','futures'];
+var routes=['overview','etfhub','etf-reverse','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend','trend','rebound','futures'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');
@@ -1473,7 +1485,7 @@ function route(){
   if(legacy[h])h=legacy[h];
   if(routes.indexOf(h)<0)h='overview';
   routes.forEach(function(r){document.getElementById('page-'+r).classList.toggle('active',r===h)});
-  var navH=['active','etf','00981a','top10','compare','dividend'].indexOf(h)>=0?'etfhub':(h==='masters'?'chips':h);
+  var navH=['active','etf','00981a','top10','compare','dividend','etf-reverse'].indexOf(h)>=0?'etfhub':(h==='masters'?'chips':h);
   document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')===navH)});
   window.scrollTo(0,0);
 }
@@ -2287,6 +2299,43 @@ route();
  document.getElementById('gs-btn').addEventListener('click',function(){doSearch(true)});
  box.addEventListener('click',function(){box.hidden=true;input.value=''});
  document.addEventListener('click',function(e){if(!e.target.closest('.gsearch'))box.hidden=true});
+})();
+</script>
+
+<script>
+(function(){
+ var done=false,etfs=[];
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function load(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()})}
+ function run(){if(done)return;done=true;
+  Promise.all([load('constituents.json'),load('etf_00981a.json')]).then(function(res){
+   etfs=(res[0].etfs||[]).map(function(e){return{code:e.code,name:e.code==='0050'?'元大台灣50':'元大高股息',date:e.date,holdings:e.holdings||[]}});
+   var a=res[1];etfs.push({code:'00981A',name:a.name,date:a.date,holdings:a.all_holdings||[]});
+   document.getElementById('rev-meta').textContent='目前追蹤 0050／0056／00981A 每日持股（資料日 '+etfs.map(function(e){return e.code+' '+e.date}).join('・')+'）；其他主動 ETF 持股逐步補齊。';
+   var agg={};
+   etfs.forEach(function(e){e.holdings.forEach(function(x){var r=agg[x.code]||(agg[x.code]={code:x.code,name:x.name,count:0,weight:0,by:{}});r.count++;r.weight+=x.weight||0;r.by[e.code]=x.weight})});
+   var heavy=Object.values(agg).sort(function(a,b){return b.weight-a.weight}).slice(0,30);
+   var h='<div class="card"><h3>ETF 重倉股排行（合計權重）</h3><p class="muted">點任一股名反查持有它的 ETF；合計權重＝三檔 ETF 權重相加，看資金集中度。</p><div class="tablewrap"><table><thead><tr><th>股票</th><th class="num">持有ETF數</th><th class="num">合計權重</th><th class="num">0050</th><th class="num">0056</th><th class="num">00981A</th></tr></thead><tbody>'
+    +heavy.map(function(r){return '<tr><td><a href="#/stock/'+r.code+'"><b>'+esc(r.name)+'</b></a><span class="code">'+r.code+'</span></td><td class="num">'+r.count+'</td><td class="num"><b>'+r.weight.toFixed(2)+'%</b></td>'+['0050','0056','00981A'].map(function(c){return '<td class="num">'+(r.by[c]!=null?r.by[c].toFixed(2)+'%':'—')+'</td>'}).join('')+'</tr>'}).join('')
+    +'</tbody></table></div></div>';
+   function sim(a,b){var ma={},mb={};a.holdings.forEach(function(x){ma[x.code]=x.weight});b.holdings.forEach(function(x){mb[x.code]=x.weight});
+    var overlap=0,common=0;Object.keys(ma).forEach(function(c){if(mb[c]!=null){common++;overlap+=Math.min(ma[c],mb[c])}});return{overlap:overlap,common:common}}
+   h+='<div class="card"><h3>ETF 持股相似度（重疊權重）</h3><div class="tablewrap"><table><thead><tr><th>組合</th><th class="num">共同持股</th><th class="num">重疊權重</th><th>判讀</th></tr></thead><tbody>'
+    +[[0,1],[0,2],[1,2]].map(function(p){var s=sim(etfs[p[0]],etfs[p[1]]);return '<tr><td><b>'+etfs[p[0]].code+' vs '+etfs[p[1]].code+'</b></td><td class="num">'+s.common+' 檔</td><td class="num"><b>'+s.overlap.toFixed(1)+'%</b></td><td>'+(s.overlap>=50?'高度重疊，分散效果有限':s.overlap>=25?'中度重疊':'重疊低，互補性較高')+'</td></tr>'}).join('')
+    +'</tbody></table></div><p class="muted">重疊權重＝共同持股取較小權重加總；越高代表兩檔 ETF 越像同一籃股票。</p></div>';
+   document.getElementById('rev-body').innerHTML=h;
+  }).catch(function(){document.getElementById('rev-meta').textContent='持股資料載入失敗，請稍後再試。';done=false});
+ }
+ function search(){var codes=document.getElementById('rev-q').value.split(/[,，\s]+/).filter(Boolean).slice(0,3);
+  var box=document.getElementById('rev-result');if(!codes.length){box.innerHTML='<p class="muted">請輸入股票代號。</p>';return}
+  var found=etfs.filter(function(e){return codes.every(function(c){return e.holdings.some(function(x){return x.code===c})})});
+  box.innerHTML=found.length?'<div class="tablewrap"><table><thead><tr><th>ETF</th>'+codes.map(function(c){return '<th class="num">'+esc(c)+' 權重</th>'}).join('')+'<th>資料日</th></tr></thead><tbody>'
+   +found.map(function(e){return '<tr><td><b>'+esc(e.name)+'</b><span class="code">'+e.code+'</span></td>'+codes.map(function(c){var x=e.holdings.filter(function(y){return y.code===c})[0];return '<td class="num"><b>'+(x.weight||0).toFixed(2)+'%</b></td>'}).join('')+'<td>'+esc(e.date||'')+'</td></tr>'}).join('')
+   +'</tbody></table></div>':'<p class="muted">追蹤中的 ETF 沒有同時持有 '+esc(codes.join('、'))+'。</p>';}
+ document.getElementById('rev-btn').addEventListener('click',search);
+ document.getElementById('rev-q').addEventListener('keydown',function(e){if(e.key==='Enter')search()});
+ window.addEventListener('hashchange',function(){if(location.hash==='#/etf-reverse')run()});
+ if(location.hash==='#/etf-reverse')run();
 })();
 </script>
 </body>

@@ -597,7 +597,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 
 <section class="page" id="page-stock">
 <p><a href="#/sectors">← 回上一頁</a></p>
-<div id="stock-body"><p class="muted">載入個股資料中…</p></div>
+<div id="stock-chart"></div><div id="stock-body"><p class="muted">載入個股資料中…</p></div>
 </section>
 </main>
 <footer>
@@ -2240,6 +2240,85 @@ setTimeout(function(){['chips.json','etf.json'].forEach(function(u){fetch(u,{cac
  }
  window.addEventListener('hashchange',function(){if(location.hash==='#/active')run()});
  if(location.hash==='#/active')run();
+})();
+</script>
+
+<script>
+(function(){
+ var cache={};
+ function code(){var m=location.hash.match(/^#\/stock\/([0-9A-Za-z]+)/);return m?m[1]:null}
+ function drawIntra(cv,d){
+  var ctx=cv.getContext('2d'),W=cv.width=cv.offsetWidth*2,H=cv.height=520;ctx.scale(1,1);
+  var pts=d.pts,prev=d.prev||pts[0][1];
+  var prices=pts.map(function(p){return p[1]}).concat([prev]);
+  var hi=Math.max.apply(null,prices),lo=Math.min.apply(null,prices),pad=(hi-lo)*0.08||1;hi+=pad;lo-=pad;
+  var L=110,R=W-20,T=30,B=400;
+  function X(i){return L+(R-L)*i/(pts.length-1)} function Y(v){return T+(B-T)*(hi-v)/(hi-lo)}
+  ctx.fillStyle='#0a1428';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#24365a';ctx.fillStyle='#9fb3d1';ctx.font='24px sans-serif';
+  [hi-pad,prev,lo+pad].forEach(function(v){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(R,Y(v));ctx.stroke();ctx.fillText(v.toFixed(2),10,Y(v)+8)});
+  // fill vs prev
+  pts.forEach(function(p,i){if(!i)return;var up=p[1]>=prev;ctx.fillStyle=up?'rgba(255,60,60,.25)':'rgba(0,200,90,.25)';
+   ctx.fillRect(X(i-1),Math.min(Y(p[1]),Y(prev)),X(i)-X(i-1)+1,Math.abs(Y(p[1])-Y(prev)))});
+  // VWAP approx cumulative
+  var cvv=0,cpv=0;ctx.strokeStyle='#e8eef7';ctx.lineWidth=2;ctx.beginPath();
+  pts.forEach(function(p,i){var v=p[2]||0;cvv+=v;cpv+=p[1]*v;var a=cvv?cpv/cvv:p[1];i?ctx.lineTo(X(i),Y(a)):ctx.moveTo(X(i),Y(a))});ctx.stroke();
+  ctx.lineWidth=3;pts.forEach(function(p,i){if(!i)return;ctx.strokeStyle=p[1]>=prev?'#ff4d4d':'#19d66b';ctx.beginPath();ctx.moveTo(X(i-1),Y(pts[i-1][1]));ctx.lineTo(X(i),Y(p[1]));ctx.stroke()});
+  var mv=Math.max.apply(null,pts.map(function(p){return p[2]||0}))||1;
+  ctx.fillStyle='#3b82f6';pts.forEach(function(p,i){var hh=70*(p[2]||0)/mv;ctx.fillRect(X(i),490-hh,Math.max(2,(R-L)/pts.length-1),hh)});
+  ctx.fillStyle='#9fb3d1';['9','10','11','12','13'].forEach(function(t,i){ctx.fillText(t,L+(R-L)*i/4,515)});
+ }
+ function drawK(cv,rows){
+  var ctx=cv.getContext('2d'),W=cv.width=cv.offsetWidth*2,H=cv.height=620;
+  var hi=Math.max.apply(null,rows.map(function(r){return r.max})),lo=Math.min.apply(null,rows.map(function(r){return r.min}));
+  var pad=(hi-lo)*0.06;hi+=pad;lo-=pad;var L=20,R=W-110,T=30,B=430;
+  function X(i){return L+(R-L)*(i+0.5)/rows.length} function Y(v){return T+(B-T)*(hi-v)/(hi-lo)}
+  ctx.fillStyle='#0a1428';ctx.fillRect(0,0,W,H);ctx.font='24px sans-serif';ctx.fillStyle='#9fb3d1';
+  for(var g=0;g<4;g++){var v=lo+(hi-lo)*g/3;ctx.strokeStyle='#24365a';ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(R,Y(v));ctx.stroke();ctx.fillText(v.toFixed(1),R+10,Y(v)+8)}
+  var bw=Math.max(3,(R-L)/rows.length*0.62);
+  rows.forEach(function(r,i){var up=r.close>=r.open,col=up?'#ff4d4d':'#19d66b';ctx.strokeStyle=col;ctx.fillStyle=col;
+   ctx.beginPath();ctx.moveTo(X(i),Y(r.max));ctx.lineTo(X(i),Y(r.min));ctx.stroke();
+   ctx.fillRect(X(i)-bw/2,Y(Math.max(r.open,r.close)),bw,Math.max(2,Math.abs(Y(r.open)-Y(r.close))))});
+  [[5,'#3b82f6'],[20,'#f59e0b'],[60,'#a855f7']].forEach(function(ma){
+   ctx.strokeStyle=ma[1];ctx.lineWidth=2;ctx.beginPath();var started=false;
+   rows.forEach(function(r,i){if(i<ma[0]-1)return;var s=0;for(var j=i-ma[0]+1;j<=i;j++)s+=rows[j].close;var v=s/ma[0];
+    started?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));started=true});ctx.stroke()});
+  var mv=Math.max.apply(null,rows.map(function(r){return r.Trading_Volume||0}))||1;
+  rows.forEach(function(r,i){ctx.fillStyle=r.close>=r.open?'#ff4d4d':'#19d66b';var hh=110*(r.Trading_Volume||0)/mv;
+   ctx.fillRect(X(i)-bw/2,580-hh,bw,hh)});
+  ctx.fillStyle='#9fb3d1';ctx.fillText(rows[0].date.slice(5),L,612);ctx.fillText(rows[rows.length-1].date.slice(5),R-70,612);
+  ctx.fillStyle='#3b82f6';ctx.fillText('MA5',L,24);ctx.fillStyle='#f59e0b';ctx.fillText('MA20',L+80,24);ctx.fillStyle='#a855f7';ctx.fillText('MA60',L+170,24);
+ }
+ function render(){
+  var c=code(),box=document.getElementById('stock-chart');if(!c||!box)return;
+  box.innerHTML='<div class="card"><div style="display:flex;gap:8px;margin-bottom:8px">'
+   +'<button style="background:#16294d;color:#eef3fb;border:1px solid #2b4470;border-radius:999px;padding:8px 16px;font-size:15px" id="sc-intra">日內波</button><button style="background:#16294d;color:#eef3fb;border:1px solid #2b4470;border-radius:999px;padding:8px 16px;font-size:15px" id="sc-k">K線 60日</button>'
+   +'<a style="background:#16294d;color:#eef3fb;border:1px solid #2b4470;border-radius:999px;padding:8px 16px;font-size:15px" href="#/chart/'+c+'" style="text-decoration:none">完整技術圖</a></div>'
+   +'<canvas id="sc-cv" style="width:100%;display:block"></canvas><p class="muted" id="sc-note"></p></div>';
+  var cv=document.getElementById('sc-cv'),note=document.getElementById('sc-note');
+  function intra(){
+   var p=cache.intra?Promise.resolve(cache.intra):fetch('intraday.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){cache.intra=d;return d});
+   p.then(function(d){var e=d.data&&d.data[c];
+    if(!e){note.textContent='此檔不在今日成交量前300，暫無日內波；可看K線60日。';cv.height=10;return}
+    drawIntra(cv,e);note.textContent='日內波（5分）'+(d.trade_date||'')+'・白線均價・紅漲綠跌（相對昨收）・下方分時量';
+   }).catch(function(){note.textContent='日內波資料載入失敗'});
+  }
+  function kline(){
+   var end=new Date(),start=new Date(Date.now()-150*864e5);
+   var f=function(d){return d.toISOString().slice(0,10)};
+   fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id='+c+'&start_date='+f(start)+'&end_date='+f(end))
+    .then(function(r){return r.json()}).then(function(d){
+     var rows=(d.data||[]).slice(-60);if(!rows.length){note.textContent='K線資料載入失敗';return}
+     drawK(cv,rows);var r=rows[rows.length-1];
+     note.textContent='開 '+r.open+' 高 '+r.max+' 低 '+r.min+' 收 '+r.close+'・近60日K線＋量';
+    }).catch(function(){note.textContent='K線資料載入失敗'});
+  }
+  document.getElementById('sc-intra').onclick=intra;
+  document.getElementById('sc-k').onclick=kline;
+  intra();
+ }
+ window.addEventListener('hashchange',function(){setTimeout(render,50)});
+ setTimeout(render,50);
 })();
 </script>
 </body>

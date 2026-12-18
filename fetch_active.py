@@ -1,0 +1,223 @@
+"""主動ETF每日持股追蹤：8檔台股型，官方揭露，盤後抓取。
+輸出 active.json（最新持股+與前一日diff+共識加減碼）與 active_history.json（快照累積）。
+"""
+import json, os, re, time, urllib.request, datetime
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36",
+      "Content-Type": "application/json"}
+NAMES = {"00981A": "主動統一台股增長", "00403A": "主動統一升級50", "00406A": "主動中信台灣收益",
+         "00991A": "主動復華未來50", "00982A": "主動群益台灣強棒", "00992A": "主動群益科技創新",
+         "00985A": "主動野村台灣50", "00980A": "主動野村臺灣優選"}
+
+
+def post(url, body, headers=None, retries=3, timeout=45):
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, data=json.dumps(body).encode(),
+                                         headers={**UA, **(headers or {})}, method="POST")
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.load(r)
+        except Exception as e:  # noqa: BLE001
+            last = e; time.sleep(3 * (i + 1))
+    raise last
+
+
+def get(url, retries=3, timeout=45):
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.load(r)
+        except Exception as e:  # noqa: BLE001
+            last = e; time.sleep(3 * (i + 1))
+    raise last
+
+
+def num(x):
+    if x is None: return None
+    return float(str(x).replace(",", "").replace("%", "").strip() or 0)
+
+
+def snap(date, nav, total, units, holdings):
+    holdings = [h for h in holdings if h["code"] and h["shares"]]
+    holdings.sort(key=lambda h: -(h["weight"] or 0))
+    return {"date": date, "nav": nav, "total_asset": total, "units": units, "holdings": holdings}
+
+
+def fetch_ezmoney(fund_code):
+    import html as html_mod
+    from curl_cffi import requests as cffi
+    r = cffi.get(f"https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode={fund_code}",
+                 impersonate="chrome", timeout=30)
+    m = re.search(r'id="DataAsset"\s+data-content="([^"]+)"', r.text)
+    asset = {a["AssetCode"]: a for a in json.loads(html_mod.unescape(m.group(1)))}
+    details = asset["ST"]["Details"]
+    nav = asset.get("P_UNIT", {}).get("Value")
+    total = asset.get("NAV", {}).get("Value")
+    return snap(asset["ST"]["EditDate"][:10], nav, total,
+                (total / nav if total and nav else None),
+                [{"code": d["DetailCode"], "name": d["DetailName"], "shares": int(d["Share"]),
+                  "weight": d["NavRate"]} for d in details])
+
+
+def fetch_capital(fund_id):
+    d = post("https://www.capitalfund.com.tw/CFWeb/api/etf/buyback",
+             {"fundId": fund_id, "date": None})["data"]
+    p = d["pcf"]
+    return snap(p["date2"], num(p.get("pUnit")), num(p.get("nav")), num(p.get("totUnit")),
+                [{"code": s["stocNo"], "name": s["stocName"], "shares": int(s["share"]),
+                  "weight": s["weight"]} for s in d["stocks"]])
+
+
+def fetch_nomura(code):
+    base = "https://www.nomurafunds.com.tw/API/ETFAPI/api/Fund/"
+    latest = post(base + "GetFundTradeInfoDate", {"FundNo": code, "Type": 2})["Entries"]["LatestDate"]
+    e = post(base + "GetFundTradeInfo", {"FundNo": code, "Type": 2, "Date": latest})["Entries"]
+    return snap(e["CNavDtStr"].replace("/", "-"), num(e.get("CAnceNav")),
+                num(e.get("CAnceTotalAv")), num(e.get("CAnceTotalIssues")),
+                [{"code": s["CStockCode"], "name": s["CStockName"], "shares": int(s["CQuantity"]),
+                  "weight": s["CWeightsPct"]} for s in e["Stocks"]])
+
+
+def fetch_fuhwa():
+    today = datetime.date.today()
+    for back in range(0, 7):
+        day = (today - datetime.timedelta(days=back)).strftime("%Y/%m/%d")
+        d = get(f"https://www.fhtrust.com.tw/api/assets?fundID=ETF23&qDate={day}", retries=2)
+        res = d.get("result") or []
+        if res and res[0].get("detail"):
+            r = res[0]
+            return snap(r["dDate"].replace("/", "-"), num(r.get("pcf_Fundpnav")),
+                        num(r.get("pcf_FundNav")), num(r.get("pcf_FundQissue")),
+                        [{"code": x["stockid"], "name": x["stockname"],
+                          "shares": int(num(x["qshare"])), "weight": num(x["prate_addaccint"])}
+                         for x in r["detail"] if x.get("ftype") == "股票"])
+    raise RuntimeError("fuhwa empty")
+
+
+def fetch_ctbc():
+    base = "https://www.ctbcinvestments.com.tw/API/"
+    hdr = {"Origin": "https://www.ctbcinvestments.com", "Referer": "https://www.ctbcinvestments.com/"}
+    tok = post(base + "home/AuthToken?token=www.ctbcinvestments.com",
+               {"token": "www.ctbcinvestments.com"}, hdr, retries=4)["Data"]["token"]
+    today = datetime.date.today()
+    for back in range(0, 5):
+        day = (today - datetime.timedelta(days=back)).isoformat()
+        d = post(base + f"etf/Buyback?token={tok}",
+                 {"FID": "E0038", "StartDate": day, "token": tok}, hdr, retries=4)["Data"]
+        if d and d.get("Detail"):
+            meta = d["Data"][0]
+            stocks = []
+            for g in d["Detail"]:
+                if g.get("Code") == "STOCK":
+                    stocks = [{"code": x["code_"], "name": x["name_"],
+                               "shares": int(num(x["qty_"])), "weight": num(x["weights_"])}
+                              for x in g.get("Detail", [])]
+            if stocks:
+                return snap(str(meta.get("淨值日期", day))[:10],
+                            num(meta.get("每受益權單位淨資產價值")),
+                            num(meta.get("基金淨資產價值")),
+                            num(meta.get("已發行受益權單位總數")), stocks)
+    raise RuntimeError("ctbc empty")
+
+
+FETCHERS = {
+    "00981A": lambda: fetch_ezmoney("49YTW"),
+    "00403A": lambda: fetch_ezmoney("63YTW"),
+    "00406A": fetch_ctbc,
+    "00991A": fetch_fuhwa,
+    "00982A": lambda: fetch_capital("399"),
+    "00992A": lambda: fetch_capital("500"),
+    "00985A": lambda: fetch_nomura("00985A"),
+    "00980A": lambda: fetch_nomura("00980A"),
+}
+
+
+def diff(prev, cur):
+    pm = {h["code"]: h for h in prev["holdings"]}
+    cm = {h["code"]: h for h in cur["holdings"]}
+    pu, cu = prev.get("units"), cur.get("units")
+    moves = []
+    for code in sorted(set(pm) | set(cm)):
+        p, c = pm.get(code), cm.get(code)
+        ps, cs = (p or {}).get("shares") or 0, (c or {}).get("shares") or 0
+        if cs == ps:
+            continue
+        norm = None
+        if pu and cu and ps:
+            norm = round(((cs / cu) / (ps / pu) - 1) * 100, 2)
+        if abs(cs - ps) <= 1000:
+            continue
+        if norm is not None and abs(norm) <= 0.5 and p and c:
+            continue
+        moves.append({"code": code, "name": (c or p)["name"],
+                      "diff_lots": round((cs - ps) / 1000, 1),
+                      "weight": (c or {}).get("weight"),
+                      "kind": "new" if p is None else "exit" if c is None
+                              else "add" if cs > ps else "reduce"})
+    moves.sort(key=lambda x: -abs(x["diff_lots"]))
+    return moves
+
+
+def main():
+    try:
+        history = json.load(open("active_history.json"))
+    except Exception:  # noqa: BLE001
+        history = {}
+    # 00981A 既有歷史併入
+    if "00981A" not in history:
+        try:
+            history["00981A"] = json.load(open("etf_00981a_history.json"))
+        except Exception:  # noqa: BLE001
+            pass
+    out, errors = {}, []
+    for code, fn in FETCHERS.items():
+        try:
+            s = fn()
+            hist = history.setdefault(code, [])
+            if not hist or hist[-1]["date"] < s["date"]:
+                hist.append(s)
+            elif hist[-1]["date"] == s["date"]:
+                hist[-1] = s
+            history[code] = hist[-60:]
+            prev = hist[-2] if len(hist) > 1 else None
+            out[code] = {"name": NAMES[code], "date": s["date"], "nav": s["nav"],
+                         "total_asset": s["total_asset"], "holdings": s["holdings"],
+                         "prev_date": prev["date"] if prev else None,
+                         "moves": diff(prev, s) if prev else []}
+            print(code, s["date"], len(s["holdings"]), "moves", len(out[code]["moves"]))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{code}: {e}")
+            hist = history.get(code) or []
+            if hist:
+                s = hist[-1]
+                out[code] = {"name": NAMES[code], "date": s["date"], "nav": s.get("nav"),
+                             "total_asset": s.get("total_asset"), "holdings": s["holdings"],
+                             "prev_date": None, "moves": [], "stale": True}
+            print(code, "ERR", e)
+    # 共識加減碼：同方向檔數
+    consensus = {}
+    for code, e in out.items():
+        for m in e["moves"]:
+            r = consensus.setdefault(m["code"], {"code": m["code"], "name": m["name"],
+                                                 "buy_etfs": [], "sell_etfs": [],
+                                                 "buy_lots": 0, "sell_lots": 0})
+            if m["diff_lots"] > 0:
+                r["buy_etfs"].append(code); r["buy_lots"] += m["diff_lots"]
+            else:
+                r["sell_etfs"].append(code); r["sell_lots"] += m["diff_lots"]
+    cons = sorted(consensus.values(),
+                  key=lambda r: -max(len(r["buy_etfs"]), len(r["sell_etfs"])))
+    dates = [e["date"] for e in out.values() if e.get("date")]
+    json.dump(history, open("active_history.json", "w"), ensure_ascii=False)
+    json.dump({"trade_date": max(dates) if dates else None, "etfs": out,
+               "consensus": cons[:40], "errors": errors},
+              open("active.json", "w"), ensure_ascii=False)
+    print("done", errors)
+
+
+if __name__ == "__main__":
+    main()

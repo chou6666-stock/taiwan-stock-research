@@ -218,8 +218,8 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <select class="sort" id="active-sort" aria-label="排序">
 <option value="scale">依規模</option><option value="volume">依成交量</option><option value="change">依漲跌幅</option>
 </select></div>
-<div id="active-body"></div>
-<p class="muted">目前逐日持股明細追蹤以 00981A 為主，點卡片進入成分股與買賣動向；其餘主動式 ETF 先呈現行情與規模，持股追蹤陸續擴充。僅供研究參考，非投資建議。</p>
+<div id="active-consensus"></div><div id="active-body"></div>
+<p class="muted">追蹤 8 檔台股主動 ETF 每日持股與加減碼（官方盤後揭露）；共識排行看多檔同方向操作。僅供研究參考，非投資建議。</p>
 </section>
 
 <section class="page" id="page-etf">
@@ -2210,6 +2210,37 @@ route();
 document.querySelectorAll('[data-overlay]').forEach(function(b){b.addEventListener('click',function(){
  document.querySelectorAll('.ind-legend').forEach(function(el){el.textContent=b.dataset.overlay==='ma'?'MA：5/10/20/60日均線':'布林：中軌20MA・上/下通道±2.00'})})});
 setTimeout(function(){['chips.json','etf.json'].forEach(function(u){fetch(u,{cache:'force-cache'}).catch(function(){})})},2500);
+</script>
+
+<script>
+(function(){
+ var done=false;
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function run(){if(done)return;done=true;
+  fetch('active.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
+   var etfs=d.etfs||{},codes=Object.keys(etfs);
+   var cons=(d.consensus||[]).filter(function(r){return Math.max(r.buy_etfs.length,r.sell_etfs.length)>=2});
+   var h='<div class="card"><h3>主動ETF共識加減碼（'+esc(d.trade_date||'')+'）</h3>'
+    +'<p class="muted">追蹤 '+codes.length+' 檔台股主動 ETF 每日持股；下表為至少 2 檔同方向加減碼的股票。</p>';
+   h+=cons.length?'<div class="tablewrap"><table><thead><tr><th>股票</th><th class="num">加碼檔數</th><th class="num">加碼張數</th><th class="num">減碼檔數</th><th class="num">減碼張數</th></tr></thead><tbody>'
+    +cons.map(function(r){return '<tr><td><a href="#/stock/'+r.code+'"><b>'+esc(r.name)+'</b></a><span class="code">'+r.code+'</span></td><td class="num up">'+r.buy_etfs.length+'</td><td class="num up">+'+Math.round(r.buy_lots).toLocaleString()+'</td><td class="num down">'+r.sell_etfs.length+'</td><td class="num down">'+Math.round(r.sell_lots).toLocaleString()+'</td></tr>'}).join('')
+    +'</tbody></table></div>':'<p class="muted">今日無 2 檔以上同方向操作（或持股快照累積中，明日起有 diff）。</p>';
+   h+='</div>';
+   codes.sort(function(a,b){return (etfs[b].total_asset||0)-(etfs[a].total_asset||0)});
+   h+=codes.map(function(c){var e=etfs[c];
+    var mv=(e.moves||[]).slice(0,8);
+    return '<div class="card"><h3>'+esc(e.name)+' <span class="code">'+c+'</span></h3>'
+     +'<p class="muted">持股日 '+esc(e.date||'')+(e.stale?'（更新失敗，顯示舊資料）':'')+'・規模 '+(e.total_asset?Math.round(e.total_asset/1e8).toLocaleString()+' 億':'—')+'・持股 '+e.holdings.length+' 檔</p>'
+     +(mv.length?'<div class="tablewrap"><table><thead><tr><th>加減碼</th><th class="num">張數變化</th><th class="num">權重</th></tr></thead><tbody>'
+       +mv.map(function(m){return '<tr><td><a href="#/stock/'+m.code+'"><b>'+esc(m.name)+'</b></a><span class="code">'+m.code+'</span></td><td class="num '+(m.diff_lots>0?'up':'down')+'">'+(m.diff_lots>0?'+':'')+m.diff_lots.toLocaleString()+'</td><td class="num">'+(m.weight!=null?Number(m.weight).toFixed(2)+'%':'—')+'</td></tr>'}).join('')
+       +'</tbody></table></div>':'<p class="muted">'+(e.prev_date?'今日無明顯加減碼':'快照累積中，明日起顯示加減碼')+'</p>')
+     +'<p class="muted">前五大：'+e.holdings.slice(0,5).map(function(x){return esc(x.name)+' '+Number(x.weight||0).toFixed(1)+'%'}).join('・')+'</p></div>'}).join('');
+   document.getElementById('active-consensus').innerHTML=h;
+  }).catch(function(){document.getElementById('active-consensus').innerHTML='<div class="card"><p class="muted">主動ETF持股資料累積中，首次抓取完成後顯示。</p></div>'});
+ }
+ window.addEventListener('hashchange',function(){if(location.hash==='#/active')run()});
+ if(location.hash==='#/active')run();
+})();
 </script>
 </body>
 </html>

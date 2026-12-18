@@ -55,6 +55,8 @@ jobs:
 
       - name: 主動ETF每日持股
         run: python3 fetch_active.py || echo "主動ETF持股抓取失敗，保留舊 active.json"
+      - name: 今日走勢
+        run: python3 fetch_intraday.py || echo "今日走勢抓取失敗，保留舊 intraday.json"
       - name: 抓取 ETF 專欄資料（行情/00981A 持股/0050 與美債20年歷史/0050 與 0056 成分股）
         run: python3 fetch_etf.py
 
@@ -62,7 +64,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add active.json active_history.json ai_strategy.json ai_strategy_track.json futures.json history_tw.json strategy.json dividend.json cb.json stocks.json us.json us_history.json data.json history.json chips.json chips_history.json etf.json etf_00981a.json etf_00981a_history.json etf_compare.json etf_compare_cache.json constituents.json
+          git add intraday.json active.json active_history.json ai_strategy.json ai_strategy_track.json futures.json history_tw.json strategy.json dividend.json cb.json stocks.json us.json us_history.json data.json history.json chips.json chips_history.json etf.json etf_00981a.json etf_00981a_history.json etf_compare.json etf_compare_cache.json constituents.json
           if git diff --cached --quiet; then
             echo "資料無變更（休市或已是最新），不 commit。"
           else

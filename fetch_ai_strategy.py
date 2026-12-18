@@ -89,11 +89,13 @@ for p in track['picks']:
     if held>0:
         d=get_hist(p['code']);closes=[x['close'] for x in d]
         for i,x in enumerate(d):
-            if x['date']>p['date'] and i>=19 and closes[i]<sum(closes[i-19:i+1])/20:
+            if x['date']<=p['date']: continue
+            if p['strategy']=='s1': exit_row=x;break  # 搶地板：次日收盤出場
+            if i>=19 and closes[i]<sum(closes[i-19:i+1])/20:
                 exit_row=x;break
     if exit_row:
         p['done']=True;p['final']=exit_row['close'];p['cur']=exit_row['close']
-        p['exit_date']=exit_row['date'];p['exit_reason']='月線跌破'
+        p['exit_date']=exit_row['date'];p['exit_reason']='次日收盤' if p['strategy']=='s1' else '月線跌破'
         p['days']=len([x for x in dates if p['date']<x<=exit_row['date']]) or held
         p['ret']=round((p['final']/p['entry']-1)*100,2);continue
     p['days']=min(held,20);p['done']=held>=20

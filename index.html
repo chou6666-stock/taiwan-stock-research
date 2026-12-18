@@ -2052,7 +2052,7 @@ Promise.all([load('etf_compare.json'),
  function run(){if(done)return;done=true;
   load('ai_strategy.json').then(function(d){
    var h='<div style="margin:14px 0"><h3 style="font-size:19px">策略模擬追蹤</h3><p class="muted">所有策略還在研究中，未完成 ✅</p>'
-    +'<p class="muted">資料日 '+d.trade_date+'・每日各選至多5檔量能大標的（量≥2,000張，跳過無量股）・月線跌破出場或滿20個交易日結案看績效，非投資建議</p>';
+    +'<p class="muted">資料日 '+d.trade_date+'・每日各選至多5檔量能大標的（量≥2,000張，跳過無量股）・搶地板次日收盤出場；其他策略月線跌破或滿20日結案，非投資建議</p>';
    h+='<div class="card"><h3>六策略績效總表</h3><div class="tablewrap"><table><thead><tr><th>策略</th><th class="num">追蹤中</th><th class="num">平均報酬</th><th class="num">已結案</th><th class="num">結案勝率</th></tr></thead><tbody>'
     +['s1','s2','s3','s6','kin','gua'].map(function(k){var rows=(d.track||[]).filter(function(p){return p.strategy===k});var dn=rows.filter(function(p){return p.done});var avg=rows.length?rows.reduce(function(a,p){return a+(p.ret||0)},0)/rows.length:null;var win=dn.length?Math.round(dn.filter(function(p){return p.ret>0}).length/dn.length*100)+'%':'—';return '<tr><td><b>'+names[k]+'</b></td><td class="num">'+rows.filter(function(p){return !p.done}).length+'</td><td class="num '+cls(avg||0)+'">'+(avg==null?'—':signed(avg,2)+'%')+'</td><td class="num">'+dn.length+'</td><td class="num">'+win+'</td></tr>'}).join('')
     +'</tbody></table></div></div>';

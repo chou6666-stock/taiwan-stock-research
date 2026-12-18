@@ -5,14 +5,14 @@ chips=json.load(open('chips.json'));td=chips['trade_date']
 cand=sorted([r for r in chips['rows'] if r['volume_lots']>=2000],key=lambda r:-r['volume_lots'])[:200]
 start=(datetime.date.fromisoformat(td)-datetime.timedelta(days=160)).isoformat()
 def ma(a,n): return sum(a[-n:])/n
-res={'s2':[],'s3':[],'s6':[],'kin':[],'gua':[]}
+res={'s2':[],'s3':[],'s6':[],'kin':[],'gua':[]};hist_cache={}
 for r in cand:
     url=f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id={r['code']}&start_date={start}"
     try: d=json.loads(urllib.request.urlopen(url,timeout=30).read())['data']
     except Exception: continue
     d=[x for x in d if x['date']<=td]
     if len(d)<65: continue
-    c=[x['close'] for x in d];v=[x['Trading_Volume']/1000 for x in d]
+    c=[x['close'] for x in d];v=[x['Trading_Volume']/1000 for x in d];hist_cache[r['code']]=d
     if v[-1]<2000: continue
     ma20,ma20p,ma60=ma(c,20),sum(c[-25:-5])/20,ma(c,60)
     vavg20=ma(v,20);vr=v[-1]/vavg20 if vavg20 else 0
@@ -58,12 +58,12 @@ for r in cand:
 picks={}
 try:
     st=json.load(open('strategy.json'));vol={r['code']:r['volume_lots'] for r in chips['rows']}
-    s1=[{**x,'volume_lots':round(vol.get(x['code'],0)),'note':'評分'+str(x['score'])+'/11 '+x['stage']} for x in st['rows'] if vol.get(x['code'],0)>=2000]
-    picks['s1']=s1[:3]
+    s1=[{**x,'volume_lots':round(vol.get(x['code'],0)),'note':'連兩天爆量滾量下跌 評分'+str(x['score'])+'/11 BB'+str(x['bb_pos'])+'% 月乖離'+str(x['bias'])+'% 明日追蹤轉折'} for x in st['rows'] if x.get('burst2') and vol.get(x['code'],0)>=2000]
+    picks['s1']=s1[:5]
 except Exception: picks['s1']=[]
 for k in res:
     res[k].sort(key=lambda x:(-x['score'],-x['volume_lots']))
-    picks[k]=res[k][:3]
+    picks[k]=res[k][:5]
 # 追蹤帳本：每日加入、更新現價與持有交易日，20日結案
 try: track=json.load(open('ai_strategy_track.json'))
 except Exception: track={'dates':[],'picks':[]}
@@ -75,13 +75,32 @@ for k,rows in picks.items():
             track['picks'].append({'date':td,'strategy':k,'code':p['code'],'name':p['name'],'entry':p['close']})
 close_map={r['code']:r['close'] for r in chips['rows']}
 dates=sorted(track['dates'])
+def get_hist(code):
+    if code in hist_cache: return hist_cache[code]
+    try:
+        d=json.loads(urllib.request.urlopen(f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id={code}&start_date={start}",timeout=30).read())['data']
+        d=[x for x in d if x['date']<=td];hist_cache[code]=d;time.sleep(0.25);return d
+    except Exception: return []
 for p in track['picks']:
+    if p.get('done') and p.get('final'): continue
     held=len([x for x in dates if p['date']<x<=td])
+    # 月線(20MA)跌破出場：進場後第一個收盤<20MA之日結案
+    exit_row=None
+    if held>0:
+        d=get_hist(p['code']);closes=[x['close'] for x in d]
+        for i,x in enumerate(d):
+            if x['date']>p['date'] and i>=19 and closes[i]<sum(closes[i-19:i+1])/20:
+                exit_row=x;break
+    if exit_row:
+        p['done']=True;p['final']=exit_row['close'];p['cur']=exit_row['close']
+        p['exit_date']=exit_row['date'];p['exit_reason']='月線跌破'
+        p['days']=len([x for x in dates if p['date']<x<=exit_row['date']]) or held
+        p['ret']=round((p['final']/p['entry']-1)*100,2);continue
     p['days']=min(held,20);p['done']=held>=20
     cur=close_map.get(p['code'])
     if cur and not p.get('final'):
         p['cur']=cur;p['ret']=round((cur/p['entry']-1)*100,2)
-        if p['done']: p['final']=cur
+        if p['done']: p['final']=cur;p['exit_date']=td;p['exit_reason']='滿20日'
 json.dump(track,open('ai_strategy_track.json','w'),ensure_ascii=False)
-json.dump({'trade_date':td,'picks':picks,'track':track['picks'][-90:]},open('ai_strategy.json','w'),ensure_ascii=False)
+json.dump({'trade_date':td,'picks':picks,'track':track['picks'][-300:]},open('ai_strategy.json','w'),ensure_ascii=False)
 print(td,{k:[p['code'] for p in v] for k,v in picks.items()},'track',len(track['picks']))

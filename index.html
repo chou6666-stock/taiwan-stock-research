@@ -540,7 +540,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <h2>策略</h2>
 <p class="muted">僅供個人研究，非投資建議</p>
 <p class="lede">所有策略還在研究中，未完成 ✅</p>
-<div id="ai-strategy"></div><div id="rebound-body"><p class="muted">篩選計算中（抓取候選股日資料）…</p></div>
+<div id="ai-strategy"></div>
 </section>
 
 <section class="page" id="page-futures">
@@ -2052,13 +2052,13 @@ Promise.all([load('etf_compare.json'),
  function run(){if(done)return;done=true;
   load('ai_strategy.json').then(function(d){
    var h='<div style="margin:14px 0"><h3 style="font-size:19px">策略模擬追蹤</h3><p class="muted">所有策略還在研究中，未完成 ✅</p>'
-    +'<p class="muted">資料日 '+d.trade_date+'・每日各選至多3檔量能大標的（量≥2,000張，跳過無量股）・模擬追蹤20個交易日結案看績效，非投資建議</p>';
+    +'<p class="muted">資料日 '+d.trade_date+'・每日各選至多5檔量能大標的（量≥2,000張，跳過無量股）・月線跌破出場或滿20個交易日結案看績效，非投資建議</p>';
    h+='<div class="card"><h3>六策略績效總表</h3><div class="tablewrap"><table><thead><tr><th>策略</th><th class="num">追蹤中</th><th class="num">平均報酬</th><th class="num">已結案</th><th class="num">結案勝率</th></tr></thead><tbody>'
     +['s1','s2','s3','s6','kin','gua'].map(function(k){var rows=(d.track||[]).filter(function(p){return p.strategy===k});var dn=rows.filter(function(p){return p.done});var avg=rows.length?rows.reduce(function(a,p){return a+(p.ret||0)},0)/rows.length:null;var win=dn.length?Math.round(dn.filter(function(p){return p.ret>0}).length/dn.length*100)+'%':'—';return '<tr><td><b>'+names[k]+'</b></td><td class="num">'+rows.filter(function(p){return !p.done}).length+'</td><td class="num '+cls(avg||0)+'">'+(avg==null?'—':signed(avg,2)+'%')+'</td><td class="num">'+dn.length+'</td><td class="num">'+win+'</td></tr>'}).join('')
     +'</tbody></table></div></div>';
    ['s1','s2','s3','s6','kin','gua'].forEach(function(k){
      h+='<h4>'+names[k]+'</h4>';
-     if(!d.picks[k].length)h+='<p class="muted">今日無符合標的，不硬選</p>';
+     if(!d.picks[k].length)h+='<p class="muted">'+(k==='s1'?'今日無連兩天爆量滾量下跌標的，不硬選':'今日無符合標的，不硬選')+'</p>';
      else h+='<div class="tablewrap"><table><tbody>'+d.picks[k].map(function(x){
        return '<tr><td><a href="#/chart/'+x.code+'"><b>'+esc(x.name)+'</b></a><span class="code">'+x.code+'</span></td><td class="num">'+fmt(x.close,2)+' '+pct(x.change_pct)+'</td><td class="num">量 '+x.volume_lots.toLocaleString()+'張</td><td>'+esc(x.note)+'</td></tr>'}).join('')+'</tbody></table></div>';
    });
@@ -2069,36 +2069,24 @@ Promise.all([load('etf_compare.json'),
      var doneP=d.track.filter(function(p){return p.done&&p.ret!=null});
      if(doneP.length){var avg=doneP.reduce(function(a,p){return a+p.ret},0)/doneP.length;
        var win=doneP.filter(function(p){return p.ret>0}).length;
-       h+='<p class="muted">已結案 '+doneP.length+' 筆・平均報酬 '+signed(avg,2)+'%・勝率 '+Math.round(win/doneP.length*100)+'%</p>';}
+       h+='<p class="muted">已結案 '+doneP.length+' 筆・平均報酬 '+signed(avg,2)+'%・勝率 '+Math.round(win/doneP.length*100)+'%</p>';
+       var exitDates=[...new Set(doneP.map(function(p){return p.exit_date||''}).filter(Boolean))].sort().reverse();
+       h+='<h4>績效成績（已結案）</h4><p><select id="perf-date" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px"><option value="">全部日期</option>'+exitDates.map(function(x){return '<option value="'+x+'">'+x+' 結案</option>'}).join('')+'</select></p><div id="perf-body"></div>';}
    }
    document.getElementById('ai-strategy').innerHTML=h+'</div>';
+   var sel=document.getElementById('perf-date');
+   if(sel){var renderPerf=function(){var rows=(d.track||[]).filter(function(p){return p.done&&(!sel.value||p.exit_date===sel.value)});
+     var avg2=rows.length?rows.reduce(function(a,p){return a+(p.ret||0)},0)/rows.length:0;
+     var win2=rows.filter(function(p){return p.ret>0}).length;
+     document.getElementById('perf-body').innerHTML=rows.length?'<p class="muted">共 '+rows.length+' 筆・平均報酬 '+signed(avg2,2)+'%・勝率 '+Math.round(win2/rows.length*100)+'%</p><div class="tablewrap"><table><thead><tr><th>結案日</th><th>策略</th><th>股票</th><th class="num">進場</th><th class="num">出場</th><th class="num">報酬</th><th>出場原因</th></tr></thead><tbody>'
+      +rows.slice().reverse().map(function(p){return '<tr><td>'+(p.exit_date||'—')+'</td><td>'+names[p.strategy]+'</td><td>'+stockLink(p.code,p.name)+'</td><td class="num">'+fmt(p.entry,2)+'</td><td class="num">'+fmt(p.final||p.cur,2)+'</td><td class="num '+cls(p.ret||0)+'">'+signed(p.ret,2)+'%</td><td>'+esc(p.exit_reason||'滿20日')+'</td></tr>'}).join('')
+      +'</tbody></table></div>':'<p class="muted">該日期無結案績效。</p>'};
+    sel.addEventListener('change',renderPerf);renderPerf();}
   }).catch(function(){});
  }
  window.addEventListener('hashchange',function(){if(location.hash==='#/rebound')run()});
  if(location.hash==='#/rebound')run();
 })();
-
-/* ---------- 策略 1.搶地板 ---------- */
-(function(){
-  var done=false;
-  function run(){
-    if(done)return;done=true;
-    load('strategy.json').then(function(d){
-      var list=d.rows,watch=list.filter(function(x){return x.burst2});
-      document.getElementById('rebound-body').innerHTML=
-        '<p class="muted">資料日 '+d.trade_date+'・連兩天爆量下跌名單 '+watch.length+' 檔</p>'
-        +'<div class="tablewrap"><table><thead><tr><th>股票</th><th class="num">評分</th><th class="num">BB位置</th><th class="num">月乖離</th><th class="num">量增倍數今/昨</th><th>階段</th></tr></thead><tbody>'
-        +list.map(function(x){return '<tr><td><a href="#/chart/'+x.code+'"><b>'+esc(x.name)+'</b></a><span class="code">'+esc(x.code)+'</span><span class="sub num">'+fmt(x.close,2)+' '+pct(x.change_pct)+'</span></td>'
-          +'<td class="num"><b>'+x.score+'</b>/11</td><td class="num">'+x.bb_pos+'%</td>'
-          +'<td class="num '+cls(x.bias)+'">'+signed(x.bias,1)+'%</td>'
-          +'<td class="num">'+fmt(x.v1,1)+'x / '+fmt(x.v2,1)+'x</td><td>'+esc(x.stage)+'</td></tr>'}).join('')
-        +'</tbody></table></div><p class="muted">BB位置 0%=下軌；量增倍數＝當日量÷前一交易日量。</p>';
-    }).catch(function(e){fail(document.getElementById('rebound-body'),e.message)});
-  }
-  window.addEventListener('hashchange',function(){if(location.hash==='#/rebound')run()});
-  if(location.hash==='#/rebound')run();
-})();
-
 
 /* ---------- 期貨籌碼 ---------- */
 load('futures.json').then(function(d){

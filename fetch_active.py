@@ -149,15 +149,19 @@ def diff(prev, cur):
         norm = None
         if pu and cu and ps:
             norm = round(((cs / cu) / (ps / pu) - 1) * 100, 2)
-        if abs(cs - ps) <= 1000:
+        # 用受益權單位數校正：規模增減造成的股數變化不是經理人加減碼
+        adj = cs - ps * (cu / pu) if (pu and cu and ps) else cs - ps
+        if abs(adj) <= 1000:
             continue
         if norm is not None and abs(norm) <= 0.5 and p and c:
             continue
         moves.append({"code": code, "name": (c or p)["name"],
-                      "diff_lots": round((cs - ps) / 1000, 1),
+                      "diff_lots": round(adj / 1000, 1),
+                      "raw_diff_lots": round((cs - ps) / 1000, 1),
+                      "norm_pct": norm,
                       "weight": (c or {}).get("weight"),
                       "kind": "new" if p is None else "exit" if c is None
-                              else "add" if cs > ps else "reduce"})
+                              else "add" if adj > 0 else "reduce"})
     moves.sort(key=lambda x: -abs(x["diff_lots"]))
     return moves
 
@@ -173,6 +177,22 @@ def main():
             history["00981A"] = json.load(open("etf_00981a_history.json"))
         except Exception:  # noqa: BLE001
             pass
+    # 種子資料（active.json 已有但 history 還沒有的 ETF）先併入 history，
+    # 否則今晚抓到新一日時沒有前一日可比，diff 會整批消失
+    last_out = {}
+    try:
+        last_out = json.load(open("active.json")).get("etfs") or {}
+    except Exception:  # noqa: BLE001
+        last_out = {}
+    for code, e in last_out.items():
+        hist = history.setdefault(code, [])
+        if e.get("date") and e.get("holdings") and not any(h["date"] == e["date"] for h in hist):
+            units = (e["total_asset"] / e["nav"]) if e.get("total_asset") and e.get("nav") else None
+            hist.append({"date": e["date"], "nav": e.get("nav"),
+                         "total_asset": e.get("total_asset"), "units": units,
+                         "holdings": e["holdings"]})
+            hist.sort(key=lambda h: h["date"])
+            history[code] = hist[-60:]
     out, errors = {}, []
     for code, fn in FETCHERS.items():
         try:
@@ -194,9 +214,14 @@ def main():
             hist = history.get(code) or []
             if hist:
                 s = hist[-1]
+                prev = hist[-2] if len(hist) > 1 else None
                 out[code] = {"name": NAMES[code], "date": s["date"], "nav": s.get("nav"),
                              "total_asset": s.get("total_asset"), "holdings": s["holdings"],
-                             "prev_date": None, "moves": [], "stale": True}
+                             "prev_date": prev["date"] if prev else None,
+                             "moves": diff(prev, s) if prev else [], "stale": True}
+            elif code in last_out:
+                # 抓取失敗且無 history 時保留上一版，不要讓該檔從頁面消失
+                out[code] = {**last_out[code], "stale": True}
             print(code, "ERR", e)
     # 共識加減碼：同方向檔數
     consensus = {}

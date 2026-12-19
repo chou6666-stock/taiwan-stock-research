@@ -165,7 +165,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </div></header>
 <main>
 <div class="gsearch" style="display:flex;gap:8px"><input id="gs-input" style="flex:1" type="search" placeholder="🔍 搜尋代號或名稱" autocomplete="off"><button id="gs-btn" type="button" aria-label="搜尋" style="flex:0 0 52px;border-radius:12px;border:1px solid var(--line);background:#0f766e;color:#fff;font-size:22px;cursor:pointer">🔍</button><div id="gs-results" hidden></div></div>
-<section class="page" id="page-overview"><div id="themes-box"></div>
+<section class="page" id="page-overview"><div id="themes-box"></div><div id="sr-tw"></div>
 <h2>台股盤後</h2>
 <p class="lede" id="ov-meta">載入最新盤後資料中…</p>
 <p><a class="branch-link" href="#/trend">📈 趨勢判讀（EMA200／RSI／支撐壓力）→</a></p>
@@ -496,7 +496,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </div>
 </section>
 
-<section class="page" id="page-us">
+<section class="page" id="page-us"><div id="sr-us"></div>
 <h2>美股盤後</h2>
 <div id="us-banner" style="margin-bottom:12px"></div>
 <p class="lede" id="us-meta">載入美股資料中…</p>
@@ -2334,6 +2334,69 @@ setTimeout(function(){['chips.json','etf.json'].forEach(function(u){fetch(u,{cac
       +'<p style="margin:4px 0">'+t.stocks.map(function(s){return '<a href="#/stock/'+s[0]+'"><b>'+esc(s[1])+'</b></a><span class="code">'+s[0]+'</span> '+esc(s[2])}).join('・')+'</p>'
       +'<p class="muted" style="margin:2px 0">來源：'+esc(t.source)+'</p></div>'}).join('')
    +'</div>';
+ }).catch(function(){});
+})();
+</script>
+
+<script>
+(function(){
+ function fmt(n){return n>=1000?Math.round(n).toLocaleString():n.toFixed(1)}
+ function draw(cv,rows){
+  var d=rows.slice(-120),W=cv.clientWidth||340,H=300,dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';var x=cv.getContext('2d');x.scale(dpr,dpr);
+  var hi=Math.max.apply(null,d.map(r=>r[2])),lo=Math.min.apply(null,d.map(r=>r[3])),pad=(hi-lo)*0.08;hi+=pad;lo-=pad;
+  var R=58,L=4,T=8,B=18,pw=W-L-R,ph=H-T-B;
+  function X(i){return L+pw*i/(d.length-1)} function Y(v){return T+ph*(hi-v)/(hi-lo)}
+  x.fillStyle='#0a1428';x.fillRect(0,0,W,H);
+  var close=d[d.length-1][4];
+  // pivots
+  var phs=[],pls=[];
+  for(var i=5;i<d.length-5;i++){var isH=true,isL=true;for(var j=i-5;j<=i+5;j++){if(d[j][2]>d[i][2])isH=false;if(d[j][3]<d[i][3])isL=false}if(isH)phs.push([i,d[i][2]]);if(isL)pls.push([i,d[i][3]])}
+  function zone(v,color,label){var z=v*0.006;x.fillStyle=color+'33';x.fillRect(L,Y(v+z),pw,Y(v-z)-Y(v+z));x.strokeStyle=color;x.setLineDash([4,3]);x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+pw,Y(v));x.stroke();x.setLineDash([]);x.fillStyle=color;x.font='11px sans-serif';x.fillText(label+' '+fmt(v),L+4,Y(v)-4)}
+  var res=phs.filter(p=>p[1]>close).sort((a,b)=>a[1]-b[1]).slice(0,2);
+  var sup=pls.filter(p=>p[1]<close).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  res.forEach((p,i)=>zone(p[1],'#ff7a59',i?'上方壓力':'近端壓力'));
+  sup.forEach((p,i)=>zone(p[1],'#2dd4bf',i?'下方支撐':'近端支撐'));
+  // fib
+  var fh=Math.max.apply(null,d.map(r=>r[2])),fl=Math.min.apply(null,d.map(r=>r[3]));
+  [0.382,0.5,0.618].forEach(f=>{var v=fl+(fh-fl)*f;x.strokeStyle='rgba(167,139,250,.55)';x.setLineDash([2,4]);x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+pw,Y(v));x.stroke();x.setLineDash([]);x.fillStyle='#a78bfa';x.font='10px sans-serif';x.fillText((f*100).toFixed(1)+'%',L+pw+3,Y(v)+3)});
+  // MA
+  [[5,'#f5c542'],[10,'#38bdf8'],[20,'#c084fc'],[60,'#fb7185']].forEach(function(m){
+   x.strokeStyle=m[1];x.lineWidth=1;x.beginPath();var started=false;
+   for(var i=m[0]-1;i<d.length;i++){var s=0;for(var j=i-m[0]+1;j<=i;j++)s+=d[j][4];var v=s/m[0];if(!started){x.moveTo(X(i),Y(v));started=true}else x.lineTo(X(i),Y(v))}x.stroke()});
+  // candles
+  var bw=Math.max(1.5,pw/d.length*0.65);
+  d.forEach(function(r,i){var up=r[4]>=r[1];x.strokeStyle=x.fillStyle=up?'#ff4d4d':'#22c55e';x.beginPath();x.moveTo(X(i),Y(r[2]));x.lineTo(X(i),Y(r[3]));x.stroke();var y1=Y(Math.max(r[1],r[4])),y2=Y(Math.min(r[1],r[4]));x.fillRect(X(i)-bw/2,y1,bw,Math.max(1,y2-y1))});
+  // trendlines: descending from highest pivot to later lower pivot; ascending from lowest pivot to later higher pivot
+  function trend(pts,desc){
+   if(pts.length<2)return null;
+   var a=desc?pts.reduce((m,p)=>p[1]>m[1]?p:m):pts.reduce((m,p)=>p[1]<m[1]?p:m);
+   var later=pts.filter(p=>p[0]>a[0]+10&&(desc?p[1]<a[1]:p[1]>a[1]));
+   if(!later.length)return null;
+   var b=later[later.length-1];return[a,b];
+  }
+  [['下降趨勢線',trend(phs,true),'#fbbf24'],['上升趨勢線',trend(pls,false),'#34d399']].forEach(function(t){
+   if(!t[1])return;var a=t[1][0],b=t[1][1],slope=(b[1]-a[1])/(b[0]-a[0]),endV=b[1]+slope*(d.length-1-b[0]);
+   x.strokeStyle=t[2];x.lineWidth=1.6;x.beginPath();x.moveTo(X(a[0]),Y(a[1]));x.lineTo(X(b[0]),Y(b[1]));x.stroke();
+   x.setLineDash([5,4]);x.beginPath();x.moveTo(X(b[0]),Y(b[1]));x.lineTo(X(d.length-1),Y(Math.max(lo,Math.min(hi,endV))));x.stroke();x.setLineDash([]);
+   x.fillStyle=t[2];x.font='bold 11px sans-serif';x.fillText(t[0],Math.min(X(b[0]),W-110),Y(b[1])+(t[0][0]==='下'?-8:16));
+  });
+  x.fillStyle='#e5e7eb';x.font='11px sans-serif';
+  [hi-pad,(hi+lo)/2,lo+pad].forEach(v=>x.fillText(fmt(v),L+pw+3,Y(v)+3));
+  x.fillStyle='#f5c542';x.fillText(fmt(close),L+pw+3,Y(close)+3);
+  x.fillStyle='#94a3b8';x.fillText(d[0][0].slice(2),L,H-4);x.fillText(d[d.length-1][0].slice(2),L+pw-52,H-4);
+  return{close:close,res:res,sup:sup,fh:fh,fl:fl,date:d[d.length-1][0]};
+ }
+ fetch('sr.json',{cache:'no-cache'}).then(r=>r.json()).then(function(sr){
+  [['sr-tw',['TAIEX','OTC']],['sr-us',['DJI','IXIC']]].forEach(function(g){
+   var box=document.getElementById(g[0]);if(!box)return;
+   box.innerHTML=g[1].map(k=>'<div class="card"><h3>📐 '+sr.indices[k].name+' 支撐壓力圖</h3><canvas id="sr-'+k+'" style="width:100%"></canvas><div id="srinfo-'+k+'" class="muted"></div></div>').join('');
+   g[1].forEach(function(k){var info=draw(document.getElementById('sr-'+k),sr.indices[k].rows);
+    document.getElementById('srinfo-'+k).innerHTML='資料至 '+info.date+'・收盤 <b>'+fmt(info.close)+'</b>'
+     +(info.res.length?'・壓力 '+info.res.map(p=>fmt(p[1])).join(' / '):'')
+     +(info.sup.length?'・支撐 '+info.sup.map(p=>fmt(p[1])).join(' / '):'')
+     +'<br>黃線下降趨勢、綠線上升趨勢（虛線延伸）、橘紅壓力區、青綠支撐區、紫虛線黃金分割。自動計算，僅供研究。';});
+  });
  }).catch(function(){});
 })();
 </script>

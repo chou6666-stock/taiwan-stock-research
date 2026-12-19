@@ -168,7 +168,6 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <section class="page" id="page-overview"><div id="themes-box"></div><div id="sr-tw"></div>
 <h2>台股盤後</h2>
 <p class="lede" id="ov-meta">載入最新盤後資料中…</p>
-<p><a class="branch-link" href="#/trend">📈 趨勢判讀（EMA200／RSI／支撐壓力）→</a></p>
 <div id="ov-body"></div>
 </section>
 
@@ -320,6 +319,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <div style="font-size:30px">🏆</div><div style="font-size:18px;font-weight:800;margin-top:6px">高手分點</div>
 <div class="muted" style="font-size:13px;margin-top:4px">關鍵分點近20/60日連續買進追蹤，點進去看</div></a>
 <p class="lede">分點行為訊號、三大法人與融資融券，逐日累積成可回測的紀錄。</p>
+<div class="card"><h3>📈 趨勢判讀（EMA200／RSI／支撐壓力）</h3><div id="trend-body-chips"><p class="muted">計算中…</p></div></div>
 <div class="card" id="chips-rank-card">
 <div class="card"><h3>法人產業資金流向</h3>
 <div class="controls">
@@ -1280,12 +1280,12 @@ document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
       .then(function(r){return r.json()}).then(function(j){return calc(j.data)});
   }
   function render(){
-    var body=document.getElementById('trend-body');
+    var body=document.getElementById('trend-body');var body2=document.getElementById('trend-body-chips');
     Promise.all(SYMS.map(function(s){
       return fetchSym(s[0]).then(function(c){return {code:s[0],name:s[1],c:c}}).catch(function(){return null});
     })).then(function(list){
       list=list.filter(Boolean);
-      body.innerHTML='<div class="tablewrap"><table><thead><tr><th>標的</th><th class="num">收盤</th><th>判讀</th><th class="num">距EMA200</th><th class="num">RSI</th><th class="num">支撐(60日低)</th><th class="num">壓力(60日高)</th></tr></thead><tbody>'
+      var html='<div class="tablewrap"><table><thead><tr><th>標的</th><th class="num">收盤</th><th>判讀</th><th class="num">距EMA200</th><th class="num">RSI</th><th class="num">支撐(60日低)</th><th class="num">壓力(60日高)</th></tr></thead><tbody>'
         +list.map(function(x){var c=x.c;
           var pill=c.bias==='偏多'?'u':(c.bias==='偏空'?'d':'');
           return '<tr><td><a href="#/chart/'+x.code+'"><b>'+esc(x.name)+'</b></a><span class="code">'+esc(x.code)+'</span><span class="sub">'+c.date+'</span></td>'
@@ -1294,7 +1294,7 @@ document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
             +'<td class="num '+cls(c.dist)+'">'+signed(c.dist,1)+'%</td>'
             +'<td class="num">'+fmt(c.rsi,1)+(c.rsi>=70?' 過熱':(c.rsi<=30?' 超賣':''))+'</td>'
             +'<td class="num">'+fmt(c.sup,2)+'</td><td class="num">'+fmt(c.res,2)+'</td></tr>'}).join('')
-        +'</tbody></table></div><p class="muted">判讀規則：距 EMA200 &gt;+3% 且 RSI&gt;50＝偏多；&lt;-3% 且 RSI&lt;50＝偏空；其餘震盪。點標的看券商式走勢圖。</p>';
+        +'</tbody></table></div><p class="muted">判讀規則：距 EMA200 &gt;+3% 且 RSI&gt;50＝偏多；&lt;-3% 且 RSI&lt;50＝偏空；其餘震盪。點標的看券商式走勢圖。</p>';body.innerHTML=html;if(body2)body2.innerHTML=html;
     });
   }
   document.getElementById('trend-add').addEventListener('click',function(){
@@ -1303,9 +1303,9 @@ document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
   });
   var done=false;
   window.addEventListener('hashchange',function(){
-    if(location.hash==='#/trend'&&!done){done=true;render()}
+    if((location.hash==='#/trend'||location.hash==='#/chips')&&!done){done=true;render()}
   });
-  if(location.hash==='#/trend'){done=true;render()}
+  if(location.hash==='#/trend'||location.hash==='#/chips'){done=true;render()}
 })();
 
 /* ---------- 可轉債 ---------- */
@@ -1564,7 +1564,7 @@ load('data.json').then(function(d){
         +'<td class="num '+cls(pc)+'"><b>'+(pc==null?'—':signed(pc,2)+'%')+'</b></td>'
         +'<td class="num"><span class="pill '+(st>0?'u':(st<0?'d':''))+'">'+stTxt+'</span></td>'
         +'<td class="num '+cls(r.margin_change_lots)+'">'+signed(r.margin_change_lots)+'</td>'
-        +'<td>'+spark(r.code)+'</td></tr>';
+        +'<td>'+spark(r.code)+'<br><button class="pill" onclick="toggleChipK(this,\''+r.code+'\',\''+r.name+'\')">📈K線</button></td></tr>';
     });
     h+='</tbody></table></div><p class="muted" style="margin:8px 0 0">顯示前 '+Math.min(50,rows.length)+' 名，共 '+fmt(rows.length)+' 檔符合（'+esc(catName[state.cat])+'・'+perWord+sideWord+(state.minvol?'・成交量 ≥ 500 張':'')+'）。</p>';
     body.innerHTML=h;
@@ -2399,6 +2399,38 @@ setTimeout(function(){['chips.json','etf.json'].forEach(function(u){fetch(u,{cac
   });
  }).catch(function(){});
 })();
+</script>
+<script>
+window.toggleChipK=function(btn,code,name){
+ var tr=btn.closest('tr'),next=tr.nextElementSibling;
+ if(next&&next.className==='chipk-row'){next.remove();return}
+ document.querySelectorAll('.chipk-row').forEach(function(e){e.remove()});
+ var row=document.createElement('tr');row.className='chipk-row';
+ row.innerHTML='<td colspan="6"><b>'+code+' '+name+' 日K 60日</b> <a href="#/chart/'+code+'">完整技術圖→</a><canvas style="width:100%"></canvas><div class="muted">載入中…</div></td>';
+ tr.after(row);
+ var cv=row.querySelector('canvas'),info=row.querySelector('.muted');
+ var start=new Date(Date.now()-150*864e5).toISOString().slice(0,10);
+ fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id='+code+'&start_date='+start)
+ .then(function(r){return r.json()}).then(function(d){
+  var rows=(d.data||[]).slice(-60);if(!rows.length){info.textContent='無資料';return}
+  var W=cv.clientWidth||340,H=220,dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
+  var x=cv.getContext('2d');x.scale(dpr,dpr);
+  var hi=Math.max.apply(null,rows.map(function(r){return r.max})),lo=Math.min.apply(null,rows.map(function(r){return r.min})),pad=(hi-lo)*0.06;hi+=pad;lo-=pad;
+  var R=46,pw=W-R-4,ph=H-20;
+  function X(i){return 4+pw*i/(rows.length-1)} function Y(v){return 6+ph*(hi-v)/(hi-lo)}
+  x.fillStyle='#0a1428';x.fillRect(0,0,W,H);
+  [[5,'#f5c542'],[20,'#c084fc'],[60,'#fb7185']].forEach(function(m){
+   x.strokeStyle=m[1];x.beginPath();var st=false;
+   for(var i=m[0]-1;i<rows.length;i++){var s=0;for(var j=i-m[0]+1;j<=i;j++)s+=rows[j].close;var v=s/m[0];if(!st){x.moveTo(X(i),Y(v));st=true}else x.lineTo(X(i),Y(v))}x.stroke()});
+  var bw=Math.max(2,pw/rows.length*0.65);
+  rows.forEach(function(r,i){var up=r.close>=r.open;x.strokeStyle=x.fillStyle=up?'#ff4d4d':'#22c55e';
+   x.beginPath();x.moveTo(X(i),Y(r.max));x.lineTo(X(i),Y(r.min));x.stroke();
+   x.fillRect(X(i)-bw/2,Y(Math.max(r.open,r.close)),bw,Math.max(1,Y(Math.min(r.open,r.close))-Y(Math.max(r.open,r.close))))});
+  x.fillStyle='#e5e7eb';x.font='11px sans-serif';x.fillText(hi.toFixed(1),W-R+3,14);x.fillText(lo.toFixed(1),W-R+3,H-8);
+  var last=rows[rows.length-1];
+  info.innerHTML=last.date+' 收 '+last.close+'・MA5黃 MA20紫 MA60紅';
+ }).catch(function(){info.textContent='載入失敗，點完整技術圖查看'});
+};
 </script>
 </body>
 </html>

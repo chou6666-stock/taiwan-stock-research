@@ -98,31 +98,50 @@ def fetch_fuhwa():
     raise RuntimeError("fuhwa empty")
 
 
-def fetch_ctbc():
+def fetch_ctbc_all(known_dates=()):
+    """中信 00406A：逐日往回查 7 天，把每個不同淨值日期的快照都回傳。
+    單日抓取失敗（例如 2026-12-18 回空值）時，下一次成功執行會順便
+    把漏掉那天的持股補進 history，不會被最新一日蓋掉而永久缺一筆。
+    若官網忽略 StartDate 只回最新一日，去重後與原本行為相同。"""
     base = "https://www.ctbcinvestments.com.tw/API/"
     hdr = {"Origin": "https://www.ctbcinvestments.com", "Referer": "https://www.ctbcinvestments.com/"}
     tok = post(base + "home/AuthToken?token=www.ctbcinvestments.com",
                {"token": "www.ctbcinvestments.com"}, hdr, retries=4)["Data"]["token"]
     today = datetime.date.today()
-    for back in range(0, 5):
+    snaps, seen = [], set()
+    for back in range(0, 7):
         day = (today - datetime.timedelta(days=back)).isoformat()
-        d = post(base + f"etf/Buyback?token={tok}",
-                 {"FID": "E0038", "StartDate": day, "token": tok}, hdr, retries=4)["Data"]
-        if d and d.get("Detail"):
-            meta = d["Data"][0]
-            stocks = []
-            for g in d["Detail"]:
-                if g.get("Code") == "STOCK":
-                    stocks = [{"code": x["code_"], "name": x["name_"],
-                               "shares": int(num(x["qty_"])), "weight": num(x["weights_"])}
-                              for x in g.get("Detail", [])]
-            if stocks:
-                return snap(str(meta.get("淨值日期", day))[:10],
-                            num(meta.get("每受益權單位淨資產價值")),
-                            num(meta.get("基金淨資產價值")),
-                            num(meta.get("已發行受益權單位總數")), stocks)
-    raise RuntimeError("ctbc empty")
+        try:
+            d = post(base + "etf/Buyback?token={tok}",
+                     {"FID": "E0038", "StartDate": day, "token": tok}, hdr, retries=2)["Data"]
+        except Exception:  # noqa: BLE001 - 單日失敗不擋其他日期回補
+            continue
+        if not d or not d.get("Detail"):
+            continue
+        meta = d["Data"][0]
+        stocks = []
+        for g in d["Detail"]:
+            if g.get("Code") == "STOCK":
+                stocks = [{"code": x["code_"], "name": x["name_"],
+                           "shares": int(num(x["qty_"])), "weight": num(x["weights_"])}
+                          for x in g.get("Detail", [])]
+        date = str(meta.get("淨值日期", day))[:10]
+        if stocks and date in known_dates and snaps:
+            break  # 已碰到 history 裡有的日期，更早的不用再查，省時間
+        if stocks and date not in seen:
+            seen.add(date)
+            snaps.append(snap(date,
+                              num(meta.get("每受益權單位淨資產價值")),
+                              num(meta.get("基金淨資產價值")),
+                              num(meta.get("已發行受益權單位總數")), stocks))
+    if not snaps:
+        raise RuntimeError("ctbc empty")
+    snaps.sort(key=lambda x: x["date"])
+    return snaps
 
+
+def fetch_ctbc():
+    return fetch_ctbc_all()[-1]
 
 FETCHERS = {
     "00981A": lambda: fetch_ezmoney("49YTW"),
@@ -196,13 +215,16 @@ def main():
     out, errors = {}, []
     for code, fn in FETCHERS.items():
         try:
-            s = fn()
             hist = history.setdefault(code, [])
-            if not hist or hist[-1]["date"] < s["date"]:
-                hist.append(s)
-            elif hist[-1]["date"] == s["date"]:
-                hist[-1] = s
+            snaps = fetch_ctbc_all({h["date"] for h in hist}) if code == "00406A" else [fn()]
+            for s in snaps:  # 含回補的漏日快照，逐筆併入 history
+                if not any(h["date"] == s["date"] for h in hist):
+                    hist.append(s)
+                else:
+                    hist = [s if h["date"] == s["date"] else h for h in hist]
+            hist.sort(key=lambda h: h["date"])
             history[code] = hist[-60:]
+            s = hist[-1]
             prev = hist[-2] if len(hist) > 1 else None
             out[code] = {"name": NAMES[code], "date": s["date"], "nav": s["nav"],
                          "total_asset": s["total_asset"], "holdings": s["holdings"],

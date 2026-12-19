@@ -106,11 +106,11 @@ try:
             except:a['chg']=0
     rows=[]
     for code,a in agg.items():
-        if a['vol']<100: continue
+        if a['vol']<100 and code not in ('VXF','VYF'): continue
         stock,name=(sf_map.get(code,['',code]))
         rows.append({'contract':code,'stock':stock,'name':('小型'+name if code=='QFF' else name),'close':a['last'],'change_pct':a['chg'],'volume':a['vol'],'oi':a['oi']})
     rows.sort(key=lambda x:-x['volume'])
-    out['stock_futures']=rows[:60]
+    top=rows[:60];pin=[r for r in rows if r['contract'] in ('VXF','VYF') and r not in top];out['stock_futures']=pin+top
 except Exception as e:
     out['stock_futures']=[];print('sf err',e)
 

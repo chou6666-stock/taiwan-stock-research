@@ -25,7 +25,7 @@ def one(code):
 
 def main():
     chips = json.load(open("chips.json"))
-    rows = sorted(chips.get("rows", []), key=lambda r: -(r.get("volume") or 0))[:300]
+    rows = sorted(chips.get("rows", []), key=lambda r: -(r.get('volume_lots') or 0))[:500]
     codes = [r["code"] for r in rows]
     out = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:

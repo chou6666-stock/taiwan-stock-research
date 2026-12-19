@@ -2299,7 +2299,7 @@ setTimeout(function(){['chips.json','etf.json'].forEach(function(u){fetch(u,{cac
   function intra(){
    var p=cache.intra?Promise.resolve(cache.intra):fetch('intraday.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){cache.intra=d;return d});
    p.then(function(d){var e=d.data&&d.data[c];
-    if(!e){note.textContent='此檔不在今日成交量前300，暫無日內波；可看K線60日。';cv.height=10;return}
+    if(!e){note.textContent='此檔不在今日成交量前500，暫無日內波；可看K線60日。';cv.height=10;return}
     drawIntra(cv,e);note.textContent='日內波（5分）'+(d.trade_date||'')+'・白線均價・紅漲綠跌（相對昨收）・下方分時量';
    }).catch(function(){note.textContent='日內波資料載入失敗'});
   }

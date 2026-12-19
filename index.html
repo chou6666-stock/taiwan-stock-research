@@ -2063,25 +2063,30 @@ Promise.all([load('etf_compare.json'),
        return '<tr><td><a href="#/chart/'+x.code+'"><b>'+esc(x.name)+'</b></a><span class="code">'+x.code+'</span></td><td class="num">'+fmt(x.close,2)+' '+pct(x.change_pct)+'</td><td class="num">量 '+x.volume_lots.toLocaleString()+'張</td><td>'+esc(x.note)+'</td></tr>'}).join('')+'</tbody></table></div>';
    });
    if(d.track&&d.track.length){
-     h+='<h4>模擬追蹤績效</h4><div class="tablewrap"><table><thead><tr><th>選股日</th><th>策略</th><th>股票</th><th class="num">進場</th><th class="num">現價</th><th class="num">報酬</th><th class="num">天數</th></tr></thead><tbody>'
-      +d.track.slice().reverse().map(function(p){return '<tr><td>'+p.date.slice(5)+'</td><td>'+(names[p.strategy].split('.')[0]+'.')+'</td><td>'+stockLink(p.code,p.name)+'</td><td class="num">'+fmt(p.entry,2)+'</td><td class="num">'+(p.cur?fmt(p.cur,2):'–')+'</td><td class="num '+cls(p.ret||0)+'">'+(p.ret!=null?signed(p.ret,2)+'%':'–')+'</td><td class="num">'+p.days+'/20'+(p.done?' 結案':'')+'</td></tr>'}).join('')
-      +'</tbody></table></div>';
+     h+='<h4>模擬追蹤績效</h4><p><select id="track-strategy" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px"><option value="">全部策略</option>'+['s1','s2','s3','s6','kin','gua'].map(function(k){return '<option value="'+k+'">'+names[k]+'</option>'}).join('')+'</select></p><div id="track-body"></div>';
      var doneP=d.track.filter(function(p){return p.done&&p.ret!=null});
      if(doneP.length){var avg=doneP.reduce(function(a,p){return a+p.ret},0)/doneP.length;
        var win=doneP.filter(function(p){return p.ret>0}).length;
        h+='<p class="muted">已結案 '+doneP.length+' 筆・平均報酬 '+signed(avg,2)+'%・勝率 '+Math.round(win/doneP.length*100)+'%</p>';
        var exitDates=[...new Set(doneP.map(function(p){return p.exit_date||''}).filter(Boolean))].sort().reverse();
-       h+='<h4>績效成績（已結案）</h4><p><select id="perf-date" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px"><option value="">全部日期</option>'+exitDates.map(function(x){return '<option value="'+x+'">'+x+' 結案</option>'}).join('')+'</select></p><div id="perf-body"></div>';}
+       h+='<h4>績效成績（已結案）</h4><p><select id="perf-strategy" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px"><option value="">全部策略</option>'+['s1','s2','s3','s6','kin','gua'].map(function(k){return '<option value="'+k+'">'+names[k]+'</option>'}).join('')+'</select> <select id="perf-date" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px"><option value="">全部日期</option>'+exitDates.map(function(x){return '<option value="'+x+'">'+x+' 結案</option>'}).join('')+'</select></p><div id="perf-body"></div>';}
    }
    document.getElementById('ai-strategy').innerHTML=h+'</div>';
-   var sel=document.getElementById('perf-date');
-   if(sel){var renderPerf=function(){var rows=(d.track||[]).filter(function(p){return p.done&&(!sel.value||p.exit_date===sel.value)});
+   var tsel=document.getElementById('track-strategy');
+   if(tsel){var renderTrack=function(){var rows=(d.track||[]).filter(function(p){return !tsel.value||p.strategy===tsel.value});
+     var act=rows.filter(function(p){return !p.done});var avgT=rows.length?rows.reduce(function(a,p){return a+(p.ret||0)},0)/rows.length:0;
+     document.getElementById('track-body').innerHTML='<p class="muted">共 '+rows.length+' 筆（追蹤中 '+act.length+'）・平均報酬 '+signed(avgT,2)+'%</p><div class="tablewrap"><table><thead><tr><th>選股日</th><th>策略</th><th>股票</th><th class="num">進場</th><th class="num">現價</th><th class="num">報酬</th><th class="num">天數</th></tr></thead><tbody>'
+      +rows.slice().reverse().map(function(p){return '<tr><td>'+p.date.slice(5)+'</td><td>'+names[p.strategy]+'</td><td>'+stockLink(p.code,p.name)+'</td><td class="num">'+fmt(p.entry,2)+'</td><td class="num">'+(p.cur?fmt(p.cur,2):'–')+'</td><td class="num '+cls(p.ret||0)+'">'+(p.ret!=null?signed(p.ret,2)+'%':'–')+'</td><td class="num">'+p.days+'/20'+(p.done?' 結案':'')+'</td></tr>'}).join('')
+      +'</tbody></table></div>'};
+    tsel.addEventListener('change',renderTrack);renderTrack();}
+   var sel=document.getElementById('perf-date');var psel=document.getElementById('perf-strategy');
+   if(sel){var renderPerf=function(){var rows=(d.track||[]).filter(function(p){return p.done&&(!sel.value||p.exit_date===sel.value)&&(!psel||!psel.value||p.strategy===psel.value)});
      var avg2=rows.length?rows.reduce(function(a,p){return a+(p.ret||0)},0)/rows.length:0;
      var win2=rows.filter(function(p){return p.ret>0}).length;
      document.getElementById('perf-body').innerHTML=rows.length?'<p class="muted">共 '+rows.length+' 筆・平均報酬 '+signed(avg2,2)+'%・勝率 '+Math.round(win2/rows.length*100)+'%</p><div class="tablewrap"><table><thead><tr><th>結案日</th><th>策略</th><th>股票</th><th class="num">進場</th><th class="num">出場</th><th class="num">報酬</th><th>出場原因</th></tr></thead><tbody>'
       +rows.slice().reverse().map(function(p){return '<tr><td>'+(p.exit_date||'—')+'</td><td>'+names[p.strategy]+'</td><td>'+stockLink(p.code,p.name)+'</td><td class="num">'+fmt(p.entry,2)+'</td><td class="num">'+fmt(p.final||p.cur,2)+'</td><td class="num '+cls(p.ret||0)+'">'+signed(p.ret,2)+'%</td><td>'+esc(p.exit_reason||'滿20日')+'</td></tr>'}).join('')
       +'</tbody></table></div>':'<p class="muted">該日期無結案績效。</p>'};
-    sel.addEventListener('change',renderPerf);renderPerf();}
+    sel.addEventListener('change',renderPerf);if(psel)psel.addEventListener('change',renderPerf);renderPerf();}
   }).catch(function(){});
  }
  window.addEventListener('hashchange',function(){if(location.hash==='#/rebound')run()});

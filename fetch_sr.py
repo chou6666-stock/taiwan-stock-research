@@ -30,6 +30,25 @@ try:
  rows=sorted({r[0]:r for r in rows}.values())
  if rows: out["OTC"]={"name":"櫃買指數","rows":rows[-250:]};print("OTC",len(rows),rows[-1])
 except Exception as e: print("OTC ERR",e)
+
+# TAIEX official TWSE OHLC merge (Yahoo lags a day)
+try:
+ rows={r[0]:r for r in out.get("TAIEX",{}).get("rows",[])};today=datetime.date.today()
+ for m in range(3):
+  y=today.year-(today.month-1-m)//12;mo=(today.month-1-m)%12+1
+  u=f"https://www.twse.com.tw/indicesReport/MI_5MINS_HIST?response=json&date={y}{mo:02d}01"
+  d={}
+  for _ in range(3):
+   try:
+    time.sleep(2);req=urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0","Referer":"https://www.twse.com.tw/"})
+    d=json.load(urllib.request.urlopen(req,timeout=30));break
+   except Exception: pass
+  for r in d.get("data",[]):
+   yy,mm,dd=r[0].split("/");date=f"{int(yy)+1911}-{mm}-{dd}"
+   rows[date]=[date]+[float(v.replace(",","")) for v in r[1:5]]
+ out["TAIEX"]={"name":"加權指數","rows":[rows[k] for k in sorted(rows)][-250:]}
+ print("TAIEX official",out["TAIEX"]["rows"][-1])
+except Exception as e: print("TAIEX official ERR",e)
 # keep old OTC if fetch failed
 try:
  old=json.load(open("sr.json"))

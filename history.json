@@ -1144,10 +1144,10 @@
   "taiex": {
    "close": 38437.38,
    "change": 170.15,
-   "change_pct": 0.44,
    "trade_value": 1059704025774.0,
    "trade_volume": 12910292120.0,
-   "transactions": 4499221.0
+   "transactions": 4499221.0,
+   "change_pct": 0.44
   },
   "tpex": {
    "date": "2026-12-18",
@@ -1173,14 +1173,14 @@
    },
    {
     "name": "投信",
-    "buy": 75915755288.0,
-    "sell": 77966352823.0,
-    "net": -2050597535.0
+    "buy": 77017785288.0,
+    "sell": 78100257823.0,
+    "net": -1082472535.0
    },
    {
     "name": "外資及陸資(不含外資自營商)",
-    "buy": 472520699159.0,
-    "sell": 451749840952.0,
+    "buy": 488326664632.0,
+    "sell": 467555806425.0,
     "net": 20770858207.0
    },
    {
@@ -1191,9 +1191,9 @@
    },
    {
     "name": "合計",
-    "buy": 562591185726.0,
-    "sell": 542089572626.0,
-    "net": 20501613100.0
+    "buy": 579499181199.0,
+    "sell": 558029443099.0,
+    "net": 21469738100.0
    }
   ],
   "institutional_top_buy": [
@@ -1209,9 +1209,9 @@
     "code": "6285",
     "name": "啟碁",
     "foreign_net_lots": 6522.867,
-    "trust_net_lots": 4882.041,
+    "trust_net_lots": 5834.041,
     "dealer_net_lots": 183.328,
-    "total_net_lots": 11588.236
+    "total_net_lots": 12540.236
    },
    {
     "code": "2002",
@@ -1361,10 +1361,10 @@
    }
   ],
   "margin_twse": {
-   "margin_balance_lots": 8531870.0,
-   "margin_change_lots": 35040.0,
-   "short_balance_lots": 186581.0,
-   "short_change_lots": 17136.0
+   "margin_balance_lots": 8473853.0,
+   "margin_change_lots": -56938.0,
+   "short_balance_lots": 187985.0,
+   "short_change_lots": 1404.0
   }
  }
 ]

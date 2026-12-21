@@ -419,15 +419,15 @@
   },
   {
    "name": "投信",
-   "buy": 59253853642.0,
-   "sell": 55962810828.0,
-   "net": 3291042814.0
+   "buy": 61611221442.0,
+   "sell": 57431181878.0,
+   "net": 4180039564.0
   },
   {
    "name": "外資及陸資(不含外資自營商)",
-   "buy": 310708396799.0,
-   "sell": 263493153247.0,
-   "net": 47215243552.0
+   "buy": 318068699920.0,
+   "sell": 267510033720.0,
+   "net": 50558666200.0
   },
   {
    "name": "外資自營商",
@@ -437,12 +437,20 @@
   },
   {
    "name": "合計",
-   "buy": 385200900748.0,
-   "sell": 324912641571.0,
-   "net": 60288259177.0
+   "buy": 394918571669.0,
+   "sell": 330397893094.0,
+   "net": 64520678575.0
   }
  ],
  "institutional_top_buy": [
+  {
+   "code": "2535",
+   "name": "達欣工",
+   "foreign_net_lots": 35586.868,
+   "trust_net_lots": 0.0,
+   "dealer_net_lots": -1.124,
+   "total_net_lots": 35585.744
+  },
   {
    "code": "3481",
    "name": "群創",
@@ -450,6 +458,14 @@
    "trust_net_lots": 56.984,
    "dealer_net_lots": 3288.226,
    "total_net_lots": 21079.807
+  },
+  {
+   "code": "6285",
+   "name": "啟碁",
+   "foreign_net_lots": 8678.86,
+   "trust_net_lots": 5479.0,
+   "dealer_net_lots": 814.489,
+   "total_net_lots": 14972.349
   },
   {
    "code": "6770",
@@ -463,17 +479,9 @@
    "code": "2303",
    "name": "聯電",
    "foreign_net_lots": -15728.68,
-   "trust_net_lots": 28330.678,
+   "trust_net_lots": 27728.678,
    "dealer_net_lots": 1597.237,
-   "total_net_lots": 14199.235
-  },
-  {
-   "code": "6285",
-   "name": "啟碁",
-   "foreign_net_lots": 8678.86,
-   "trust_net_lots": 2781.0,
-   "dealer_net_lots": 814.489,
-   "total_net_lots": 12274.349
+   "total_net_lots": 13597.235
   },
   {
    "code": "2330",
@@ -514,14 +522,6 @@
    "trust_net_lots": 9016.301,
    "dealer_net_lots": 509.616,
    "total_net_lots": 7634.572
-  },
-  {
-   "code": "2412",
-   "name": "中華電",
-   "foreign_net_lots": 6924.402,
-   "trust_net_lots": 432.161,
-   "dealer_net_lots": 242.83,
-   "total_net_lots": 7599.393
   }
  ],
  "institutional_top_sell": [
@@ -529,9 +529,9 @@
    "code": "2890",
    "name": "永豐金",
    "foreign_net_lots": 13214.541,
-   "trust_net_lots": -41756.446,
+   "trust_net_lots": -42331.446,
    "dealer_net_lots": 1514.493,
-   "total_net_lots": -27027.412
+   "total_net_lots": -27602.412
   },
   {
    "code": "2891",
@@ -550,20 +550,20 @@
    "total_net_lots": -21068.828
   },
   {
+   "code": "2313",
+   "name": "華通",
+   "foreign_net_lots": -8122.131,
+   "trust_net_lots": -3467.179,
+   "dealer_net_lots": -2100.59,
+   "total_net_lots": -13689.9
+  },
+  {
    "code": "2886",
    "name": "兆豐金",
    "foreign_net_lots": 95251.224,
    "trust_net_lots": -110023.796,
    "dealer_net_lots": 3391.297,
    "total_net_lots": -11381.275
-  },
-  {
-   "code": "2313",
-   "name": "華通",
-   "foreign_net_lots": -8122.131,
-   "trust_net_lots": 147.821,
-   "dealer_net_lots": -2100.59,
-   "total_net_lots": -10074.9
   },
   {
    "code": "1802",
@@ -643,8 +643,8 @@
   {
    "name": "投信",
    "buy": 3674829782.0,
-   "sell": 4075381350.0,
-   "net": -400551568.0
+   "sell": 5022932350.0,
+   "net": -1348102568.0
   },
   {
    "name": "自營商合計",
@@ -667,8 +667,8 @@
   {
    "name": "三大法人合計*",
    "buy": 55579380632.0,
-   "sell": 55418642807.0,
-   "net": 160737825.0
+   "sell": 56366193807.0,
+   "net": -786813175.0
   }
  ],
  "breadth_tpex": {
@@ -680,6 +680,6 @@
   "status": "semi_auto",
   "note": "證交所買賣日報表查詢系統 (bsr.twse.com.tw/bshtm) 為逐檔查詢且需圖形驗證碼，不適合自動大量抓取。本站以三大法人個股買賣超與融資融券變化作為自動籌碼訊號逐日累積；具名分點明細由人工/AI 定期查證後更新於靜態分析區。"
  },
- "generated_at": "2026-12-21 19:11:41 UTC+08:00",
+ "generated_at": "2026-12-21 23:40:10 UTC+08:00",
  "disclaimer": "資料來源為證交所與櫃買中心官方公開資料，僅供研究參考，非投資建議。"
 }

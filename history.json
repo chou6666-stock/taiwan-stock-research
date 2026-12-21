@@ -1372,10 +1372,10 @@
   "taiex": {
    "close": 39520.69,
    "change": 1083.31,
-   "change_pct": 2.82,
    "trade_value": 753652950258.0,
    "trade_volume": 9893014311.0,
-   "transactions": 3712967.0
+   "transactions": 3712967.0,
+   "change_pct": 2.82
   },
   "tpex": {
    "date": "2026-12-21",
@@ -1589,10 +1589,10 @@
    }
   ],
   "margin_twse": {
-   "margin_balance_lots": 8473853.0,
-   "margin_change_lots": -56938.0,
-   "short_balance_lots": 187985.0,
-   "short_change_lots": 1404.0
+   "margin_balance_lots": 8464746.0,
+   "margin_change_lots": -9303.0,
+   "short_balance_lots": 192975.0,
+   "short_change_lots": 4992.0
   }
  }
 ]

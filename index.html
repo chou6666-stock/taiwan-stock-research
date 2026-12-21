@@ -504,7 +504,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <p class="lede" id="div-meta">載入除權息預告中…</p>
 <div class="controls"><input id="div-q" placeholder="搜尋代號或名稱" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px">
 <label class="muted"><input type="checkbox" id="div-etf"> 只看 ETF</label></div>
-<div id="div-body"></div>
+<div id="div-yield"></div><div id="div-body"></div>
 </section>
 
 <section class="page" id="page-trend">
@@ -2471,6 +2471,22 @@ window.toggleChipK=function(btn,code,name){
  }
  move('page-futures','page-chips','期貨籌碼');
  move('page-sectors','page-overview','族群分類');
+})();
+</script>
+
+<script>
+(function(){
+ Promise.all([fetch('dividend.json',{cache:'no-cache'}).then(function(r){return r.json()}),fetch('chips.json',{cache:'no-cache'}).then(function(r){return r.json()})]).then(function(res){
+  var price={};(res[1].rows||[]).forEach(function(r){price[r.code]=r.close});
+  var today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
+  var list=(res[0].rows||[]).filter(function(r){return r.date>=today&&r.cash>0&&price[r.code]>0})
+   .map(function(r){return{date:r.date,code:r.code,name:r.name,cash:r.cash,close:price[r.code],y:r.cash/price[r.code]*100}})
+   .sort(function(a,b){return b.y-a.y}).slice(0,15);
+  if(!list.length)return;
+  document.getElementById('div-yield').innerHTML='<div class="card"><h3>💰 即將除息殖利率排行 Top15</h3><p class="muted">單次現金股利÷最新收盤價；季配／月配不可直接年化比較，留意填息風險。</p><div class="tablewrap"><table><thead><tr><th>標的</th><th>除息日</th><th class="num">現金股利</th><th class="num">收盤</th><th class="num">單次殖利率</th></tr></thead><tbody>'
+   +list.map(function(r){return '<tr><td><a href="#/stock/'+r.code+'"><b>'+r.name+'</b></a><span class="code">'+r.code+'</span></td><td>'+r.date+'</td><td class="num">'+r.cash.toFixed(3)+'</td><td class="num">'+r.close+'</td><td class="num"><b>'+r.y.toFixed(2)+'%</b></td></tr>'}).join('')
+   +'</tbody></table></div></div>';
+ }).catch(function(){});
 })();
 </script>
 </body>

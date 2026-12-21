@@ -1306,7 +1306,7 @@ function renderCB(){
   rows.sort(function(a,b){var x=key(a),y=key(b);return x<y?-1:x>y?1:0});
   var fmt=function(v,d){return v==null?'—':Number(v).toFixed(d==null?2:d)};
   var h='<thead><tr><th>可轉債／標的</th><th>CB價／量(張)</th><th>最新轉換價</th><th>轉換價值</th><th>溢價率</th><th>賣回日／價／年化</th><th>到期日</th><th>已轉換</th></tr></thead><tbody>';
-  rows.slice(0,120).forEach(function(r){
+  rows.slice(0,200).forEach(function(r){
     h+='<tr><td><b>'+r.name+'</b> '+r.code+'<br><span class="muted"><a href="#/stock/'+r.issuer+'">'+r.issuer_name+' '+r.issuer+'</a> 股價 '+fmt(r.stock_close)+(r.guaranteed?'・有擔保':'')+'</span></td>'
       +'<td>'+fmt(r.cb_close)+'<br><span class="muted">'+fmt(r.cb_volume,0)+'</span></td>'
       + '<td>'+fmt(r.conv_price)+(r.stock_close&&r.conv_price?'<br><span class="muted">距轉換價 '+signed((r.stock_close/r.conv_price-1)*100,1)+'%</span>':'')+'</td><td>'+fmt(r.conv_value)+'</td>'
@@ -1315,7 +1315,7 @@ function renderCB(){
       +'<td>'+(r.maturity||'—')+'</td><td>'+(r.converted_pct==null?'—':fmt(r.converted_pct,1)+'%')+'</td></tr>';});
   h+='</tbody>';
   document.getElementById('cb-table').innerHTML=h;
-  document.getElementById('cb-meta').textContent='資料日 '+(CB.trade_date||'—')+'・流通中 '+CB.count+' 檔・顯示 '+Math.min(rows.length,120)+'／'+rows.length+' 檔・櫃買中心公開資料，每日盤後自動更新';
+  document.getElementById('cb-meta').textContent='資料日 '+(CB.trade_date||'—')+'・流通中 '+CB.count+' 檔・顯示 '+Math.min(rows.length,200)+'／'+rows.length+' 檔・櫃買中心公開資料，每日盤後自動更新';
 }
 ['cb-q','cb-sort','cb-traded','cb-put1y'].forEach(function(id){
   document.getElementById(id).addEventListener('input',renderCB);
@@ -2158,15 +2158,16 @@ route();
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function load(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()})}
  function run(){if(done)return;done=true;
-  Promise.all([load('constituents.json'),load('etf_00981a.json')]).then(function(res){
+  Promise.all([load('constituents.json'),load('etf_00981a.json'),load('active.json').catch(function(){return null})]).then(function(res){
    etfs=(res[0].etfs||[]).map(function(e){return{code:e.code,name:e.code==='0050'?'元大台灣50':'元大高股息',date:e.date,holdings:e.holdings||[]}});
    var a=res[1];etfs.push({code:'00981A',name:a.name,date:a.date,holdings:a.all_holdings||[]});
-   document.getElementById('rev-meta').textContent='目前追蹤 0050／0056／00981A 每日持股（資料日 '+etfs.map(function(e){return e.code+' '+e.date}).join('・')+'）；其他主動 ETF 持股逐步補齊。';
+   if(res[2]&&res[2].etfs){Object.keys(res[2].etfs).forEach(function(c){if(c==='00981A')return;var e=res[2].etfs[c];etfs.push({code:c,name:e.name,date:e.date,holdings:e.holdings||[]})})}
+   document.getElementById('rev-meta').textContent='目前追蹤 '+etfs.length+' 檔 ETF 每日持股：'+etfs.map(function(e){return e.code}).join('／')+'（資料日以各檔揭露為準）。';
    var agg={};
    etfs.forEach(function(e){e.holdings.forEach(function(x){var r=agg[x.code]||(agg[x.code]={code:x.code,name:x.name,count:0,weight:0,by:{}});r.count++;r.weight+=x.weight||0;r.by[e.code]=x.weight})});
    var heavy=Object.values(agg).sort(function(a,b){return b.weight-a.weight}).slice(0,30);
-   var h='<div class="card"><h3>ETF 重倉股排行（合計權重）</h3><p class="muted">點任一股名反查持有它的 ETF；合計權重＝三檔 ETF 權重相加，看資金集中度。</p><div class="tablewrap"><table><thead><tr><th>股票</th><th class="num">持有ETF數</th><th class="num">合計權重</th><th class="num">0050</th><th class="num">0056</th><th class="num">00981A</th></tr></thead><tbody>'
-    +heavy.map(function(r){return '<tr><td><a href="#/stock/'+r.code+'"><b>'+esc(r.name)+'</b></a><span class="code">'+r.code+'</span></td><td class="num">'+r.count+'</td><td class="num"><b>'+r.weight.toFixed(2)+'%</b></td>'+['0050','0056','00981A'].map(function(c){return '<td class="num">'+(r.by[c]!=null?r.by[c].toFixed(2)+'%':'—')+'</td>'}).join('')+'</tr>'}).join('')
+   var h='<div class="card"><h3>ETF 重倉股排行（合計權重）</h3><p class="muted">點任一股名反查持有它的 ETF；合計權重＝追蹤 ETF 權重相加，看資金集中度。</p><div class="tablewrap"><table><thead><tr><th>股票</th><th class="num">持有ETF數</th><th class="num">合計權重</th><th class="num">0050</th><th class="num">0056</th><th class="num">00981A</th><th class="num">其他主動合計</th></tr></thead><tbody>'
+    +heavy.map(function(r){return '<tr><td><a href="#/stock/'+r.code+'"><b>'+esc(r.name)+'</b></a><span class="code">'+r.code+'</span></td><td class="num">'+r.count+'</td><td class="num"><b>'+r.weight.toFixed(2)+'%</b></td>'+['0050','0056','00981A'].map(function(c){return '<td class="num">'+(r.by[c]!=null?r.by[c].toFixed(2)+'%':'—')+'</td>'}).join('')+'<td class="num">'+(r.weight-(r.by['0050']||0)-(r.by['0056']||0)-(r.by['00981A']||0)).toFixed(2)+'%</td></tr>'}).join('')
     +'</tbody></table></div></div>';
    function sim(a,b){var ma={},mb={};a.holdings.forEach(function(x){ma[x.code]=x.weight});b.holdings.forEach(function(x){mb[x.code]=x.weight});
     var overlap=0,common=0;Object.keys(ma).forEach(function(c){if(mb[c]!=null){common++;overlap+=Math.min(ma[c],mb[c])}});return{overlap:overlap,common:common}}

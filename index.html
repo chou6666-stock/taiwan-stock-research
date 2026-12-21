@@ -114,7 +114,7 @@ select.sort{background:var(--panel);border:1px solid var(--line);color:var(--ink
 details.card summary{cursor:pointer;font-weight:800;font-size:16px}
 footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);font-size:13.5px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#081120;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(9,1fr)}
+.bottomnav-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
 .bottomnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700;min-height:58px;justify-content:center}
 .bottomnav a svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bottomnav a.active{color:var(--accent)}
@@ -588,10 +588,8 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/us" data-route="us"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>美股盤後</a>
 <a href="#/etfhub" data-route="etfhub"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>ETF</a>
 <a href="#/chips" data-route="chips"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>籌碼</a>
-<a href="#/sectors" data-route="sectors"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>族群</a>
 <a href="#/cb" data-route="cb"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg>可轉債</a>
 <a href="#/tech" data-route="tech"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg>技術</a>
-<a href="#/futures" data-route="futures"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>期貨</a>
 <a href="#/rebound" data-route="rebound"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>策略</a>
 </div></nav>
 <script>
@@ -1327,7 +1325,7 @@ fetch('cb.json').then(function(r){return r.json()}).then(function(d){CB=d;render
 
 /* ---------- 路由 ---------- */
 var routes=['overview','etfhub','etf-reverse','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend','trend','rebound','futures'];
-var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
+var legacy={'futures':'chips','sectors':'overview','auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');
   if(h.indexOf('chart/')===0){
@@ -1336,13 +1334,13 @@ function route(){
   }
   if(h.indexOf('stock/')===0){
     document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('active',p.id==='page-stock')});
-    document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')==='sectors')});
+    document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')==='overview')});
     renderStock(h.split('/')[1]); window.scrollTo(0,0); return;
   }
-  if(h.indexOf('sectors/')===0){SECTOR_GO=decodeURIComponent(h.slice(8));h='sectors';setTimeout(function(){window.dispatchEvent(new Event('sector-go'))},50)}
+  if(h.indexOf('sectors/')===0){SECTOR_GO=decodeURIComponent(h.slice(8));h='overview';setTimeout(function(){window.dispatchEvent(new Event('sector-go'))},50)}
   if(legacy[h])h=legacy[h];
   if(routes.indexOf(h)<0)h='overview';
-  routes.forEach(function(r){document.getElementById('page-'+r).classList.toggle('active',r===h)});
+  routes.forEach(function(r){var el=document.getElementById('page-'+r);if(el)el.classList.toggle('active',r===h)});
   var navH=['active','etf','00981a','top10','compare','dividend','etf-reverse'].indexOf(h)>=0?'etfhub':(h==='masters'?'chips':h);
   document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')===navH)});
   window.scrollTo(0,0);
@@ -2457,6 +2455,21 @@ window.toggleChipK=function(btn,code,name){
    render(window.__optData.weekly?'weekly':'monthly');}
  },400);
  setTimeout(function(){clearInterval(iv)},30000);
+})();
+</script>
+
+<script>
+(function(){
+ function move(srcId,dstId,title){
+  var src=document.getElementById(srcId),dst=document.getElementById(dstId);
+  if(!src||!dst)return;
+  var wrap=document.createElement('div');wrap.id=srcId+'-merged';
+  wrap.innerHTML='<h2 style="margin-top:28px">'+title+'</h2>';
+  while(src.firstChild)wrap.appendChild(src.firstChild);
+  dst.appendChild(wrap);src.remove();
+ }
+ move('page-futures','page-chips','期貨籌碼');
+ move('page-sectors','page-overview','族群分類');
 })();
 </script>
 </body>

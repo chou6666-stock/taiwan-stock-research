@@ -496,9 +496,9 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </div>
 </section>
 
-<section class="page" id="page-us"><div id="sr-us"></div>
+<section class="page" id="page-us"><div id="us-banner" style="margin-bottom:12px"></div><div id="sr-us"></div>
 <h2>美股盤後</h2>
-<div id="us-banner" style="margin-bottom:12px"></div>
+
 <p class="lede" id="us-meta">載入美股資料中…</p>
 <div id="us-body"></div>
 </section>
@@ -2333,12 +2333,12 @@ setTimeout(function(){['chips.json','etf.json'].forEach(function(u){fetch(u,{cac
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  fetch('themes.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
   var box=document.getElementById('themes-box');if(!box)return;
-  box.innerHTML='<div class="card"><h3>📡 題材雷達（'+esc(d.date)+'）</h3><p class="muted">每日盤後掃新聞整理：題材→受惠股→來源。僅供研究，非投資建議。</p>'
-   +(d.themes||[]).map(function(t){
-     return '<div style="border-top:1px solid #24365a;padding:10px 0"><b>'+esc(t.title)+'</b> <span style="color:'+(t.heat==='高'?'#ff6b6b':'#f5c542')+'">熱度'+esc(t.heat)+'</span>'
+  box.innerHTML='<div class="card"><h3>📡 題材雷達（'+esc(d.date)+'）</h3><p class="muted">點題材展開受惠股與來源。僅供研究，非投資建議。</p>'
+   +(d.themes||[]).map(function(t,i){
+     return '<details style="border-top:1px solid #24365a;padding:10px 0"'+(i===0?' open':'')+'><summary style="cursor:pointer"><b>'+esc(t.title)+'</b> <span style="color:'+(t.heat==='高'?'#ff6b6b':'#f5c542')+'">熱度'+esc(t.heat)+'</span> <span class="muted">'+t.stocks.map(function(s){return esc(s[1])}).join('・')+'</span></summary>'
       +'<p style="margin:6px 0">'+esc(t.summary)+'</p>'
       +'<p style="margin:4px 0">'+t.stocks.map(function(s){return '<a href="#/stock/'+s[0]+'"><b>'+esc(s[1])+'</b></a><span class="code">'+s[0]+'</span> '+esc(s[2])}).join('・')+'</p>'
-      +'<p class="muted" style="margin:2px 0">來源：'+esc(t.source)+'</p></div>'}).join('')
+      +'<p class="muted" style="margin:2px 0">來源：'+esc(t.source)+'</p></details>'}).join('')
    +'</div>';
  }).catch(function(){});
 })();

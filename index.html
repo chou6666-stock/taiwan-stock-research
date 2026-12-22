@@ -317,7 +317,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <h2>籌碼追蹤</h2>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
 <a href="#/masters" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 10px;text-align:center;text-decoration:none;color:inherit;cursor:pointer"><div style="font-size:30px">🏆</div><div style="font-size:18px;font-weight:800;margin-top:6px">高手分點</div><div class="muted" style="font-size:13px;margin-top:4px">關鍵分點追蹤</div></a>
-<div style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 10px;text-align:center;text-decoration:none;color:inherit;cursor:pointer" onclick="document.getElementById('page-sectors-merged').scrollIntoView({behavior:'smooth'})"><div style="font-size:30px">🧩</div><div style="font-size:18px;font-weight:800;margin-top:6px">族群分類</div><div class="muted" style="font-size:13px;margin-top:4px">細產業・概念股</div></div>
+<a href="#/sectors" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 10px;text-align:center;text-decoration:none;color:inherit;cursor:pointer"><div style="font-size:30px">🧩</div><div style="font-size:18px;font-weight:800;margin-top:6px">族群分類</div><div class="muted" style="font-size:13px;margin-top:4px">細產業・概念股，點進去看</div></a>
 <div style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 10px;text-align:center;text-decoration:none;color:inherit;cursor:pointer" onclick="document.getElementById('trend-body-chips').scrollIntoView({behavior:'smooth'})"><div style="font-size:30px">📈</div><div style="font-size:18px;font-weight:800;margin-top:6px">趨勢判讀</div><div class="muted" style="font-size:13px;margin-top:4px">EMA200・RSI</div></div>
 <div style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 10px;text-align:center;text-decoration:none;color:inherit;cursor:pointer" onclick="var e=document.getElementById('rank-meta');if(e)e.scrollIntoView({behavior:'smooth'})"><div style="font-size:30px">🏦</div><div style="font-size:18px;font-weight:800;margin-top:6px">法人排行</div><div class="muted" style="font-size:13px;margin-top:4px">三大法人買賣超</div></div>
 </div>
@@ -1329,7 +1329,7 @@ fetch('cb.json').then(function(r){return r.json()}).then(function(d){CB=d;render
 
 /* ---------- 路由 ---------- */
 var routes=['overview','etfhub','etf-reverse','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend','trend','rebound','futures'];
-var legacy={'sectors':'chips','auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
+var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');
   if(h.indexOf('chart/')===0){
@@ -1341,11 +1341,11 @@ function route(){
     document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')==='overview')});
     renderStock(h.split('/')[1]); window.scrollTo(0,0); return;
   }
-  if(h.indexOf('sectors/')===0){SECTOR_GO=decodeURIComponent(h.slice(8));h='chips';setTimeout(function(){window.dispatchEvent(new Event('sector-go'))},50)}
+  if(h.indexOf('sectors/')===0){SECTOR_GO=decodeURIComponent(h.slice(8));h='sectors';setTimeout(function(){window.dispatchEvent(new Event('sector-go'))},50)}
   if(legacy[h])h=legacy[h];
   if(routes.indexOf(h)<0)h='overview';
   routes.forEach(function(r){var el=document.getElementById('page-'+r);if(el)el.classList.toggle('active',r===h)});
-  var navH=['active','etf','00981a','top10','compare','dividend','etf-reverse'].indexOf(h)>=0?'etfhub':(h==='masters'?'chips':h);
+  var navH=['active','etf','00981a','top10','compare','dividend','etf-reverse'].indexOf(h)>=0?'etfhub':(h==='masters'||h==='sectors'?'chips':h);
   document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')===navH)});
   window.scrollTo(0,0);
 }
@@ -2473,7 +2473,6 @@ window.toggleChipK=function(btn,code,name){
   while(src.firstChild)wrap.appendChild(src.firstChild);
   dst.appendChild(wrap);src.remove();
  }
- move('page-sectors','page-chips','族群分類');
 })();
 </script>
 

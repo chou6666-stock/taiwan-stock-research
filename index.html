@@ -165,7 +165,7 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 </div></header>
 <main>
 <div class="gsearch" style="display:flex;gap:8px"><input id="gs-input" style="flex:1" type="search" placeholder="🔍 搜尋代號或名稱" autocomplete="off"><button id="gs-btn" type="button" aria-label="搜尋" style="flex:0 0 52px;border-radius:12px;border:1px solid var(--line);background:#0f766e;color:#fff;font-size:22px;cursor:pointer">🔍</button><div id="gs-results" hidden></div></div>
-<section class="page" id="page-overview"><div id="themes-box"></div><div id="sr-tw"></div>
+<section class="page" id="page-overview"><div id="earn-box"><div class="card"><h3>📅 財報／法說會行事曆</h3><p class="muted">載入行事曆中…</p></div></div><div id="themes-box"></div><div id="sr-tw"></div>
 <h2>台股盤後</h2>
 <p class="lede" id="ov-meta">載入最新盤後資料中…</p>
 <div id="ov-body"></div>
@@ -607,8 +607,17 @@ function cls(n){return n>0?'up':(n<0?'down':'')}
 function arrow(n){return n>0?'▲':(n<0?'▼':'—')}
 function pct(n,d){if(n==null||isNaN(n))return'—';return arrow(n)+' '+fmt(Math.abs(n),d==null?2:d)+'%'}
 function signed(n,d){if(n==null||isNaN(n))return'—';return (n>0?'+':'')+fmt(n,d||0)}
-function load(url){return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+var LOAD_CACHE={};
+function load(url){if(LOAD_CACHE[url])return LOAD_CACHE[url];var p=fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});LOAD_CACHE[url]=p;p.catch(function(){delete LOAD_CACHE[url]});return p}
 function fail(el,msg){el.innerHTML='<div class="notice">資料暫時載入失敗（'+esc(msg)+'），請稍後重新整理。其他分頁不受影響。</div>'}
+/* ---------- 懶載入：大檔只在首次進入對應分頁時抓 ---------- */
+var LAZY={};
+function curRoute(){var h=location.hash.replace(/^#\/?/,'');if(h.indexOf('stock/')===0)return'stock';if(h.indexOf('chart/')===0)return'chart';if(h.indexOf('sectors/')===0)return'sectors';return h||'overview'}
+function onRoute(names,fn){fn._done=false;names.split(' ').forEach(function(n){(LAZY[n]=LAZY[n]||[]).push(fn)});if(names.split(' ').indexOf(curRoute())>=0&&!fn._done){fn._done=true;fn()}}
+function runLazy(h){(LAZY[h]||[]).forEach(function(fn){if(!fn._done){fn._done=true;try{fn()}catch(e){}}})}
+function lazyLoad(names,url){return new Promise(function(res,rej){onRoute(names,function(){load(url).then(res,rej)})})}
+function lazyPromise(names,make){return new Promise(function(res,rej){onRoute(names,function(){make().then(res,rej)})})}
+window.__onRoute=onRoute;window.__lazyLoad=lazyLoad;
 
 /* ---------- 瀏覽計數 ---------- */
 fetch('https://chou6666-stock.goatcounter.com/counter/TOTAL.json').then(function(r){return r.json()}).then(function(d){
@@ -822,11 +831,11 @@ document.getElementById('tech-go').addEventListener('click',function(){
   if(v){techState.code=v;techLoad();}
 });
 document.getElementById('tech-code').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('tech-go').click();});
-techButtons(); techLoad();
+techButtons(); onRoute('tech',function(){techLoad()});
 
 
 /* ---------- 美股晨間重點 ---------- */
-load('us.json').then(function(d){
+lazyLoad('us','us.json').then(function(d){
   document.getElementById('us-meta').textContent='台灣時間 '+new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})+'・美股最近收盤日 '+d.trade_date+'（美東）・每天早上 7 點更新';
   var banner=document.getElementById('us-banner');
   if(banner&&d.analysis){
@@ -903,8 +912,9 @@ var CONCEPT_GROUPS={
 var CHIPS=null, STOCKS=null, SECTOR_GO=null;
 function goSector(name){SECTOR_GO=name;if(location.hash==='#/sectors')window.dispatchEvent(new Event('sector-go'));else location.hash='#/sectors'}
 function stockLink(code,name){return '<a href="#/stock/'+code+'"><b>'+esc(name)+'</b><span class="code">'+code+'</span></a>'}
-Promise.all([load('chips.json'),load('stocks.json'),load('etf.json').catch(function(){return null})]).then(function(r){
+Promise.all([lazyLoad('sectors stock chips','chips.json'),lazyLoad('sectors stock','stocks.json'),lazyLoad('sectors stock','etf.json').catch(function(){return null})]).then(function(r){
   CHIPS=r[0]; STOCKS=r[1]; var ETFD=r[2];
+  if(location.hash.indexOf('#/stock/')===0)renderStock(location.hash.split('/')[2]);
   document.getElementById('sectors-meta').textContent='盤後資料日 '+CHIPS.trade_date+'・大戶比資料日 '+(STOCKS.holders_date||'—')+'・點個股看法人/融資/大戶比';
   var byCode={}; CHIPS.rows.forEach(function(r){byCode[r.code]=r});
   var industryGroups={};
@@ -1144,7 +1154,8 @@ function loadChart(key){
   function done(rows){CHART.rows=rows;drawChart()}
   if(key==='TAIEX'||/^\d{4,6}[A-Z]?$/.test(key)){
     var start=new Date(Date.now()-3*365*864e5).toISOString().slice(0,10);
-    load('history_tw.json').then(function(d){if(d.history&&d.history[key]&&d.history[key].length)done(d.history[key]);else throw 0}).catch(function(){
+    document.getElementById('chart-info').textContent='載入走勢歷史中（首次約1.4MB）…';
+    (window.__histTw||(window.__histTw=load('history_tw.json'))).then(function(d){if(d.history&&d.history[key]&&d.history[key].length)done(d.history[key]);else throw 0}).catch(function(){window.__histTw=null;
     (function attempt(n){
       fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id='+key+'&start_date='+start)
         .then(function(r){return r.json()})
@@ -1228,7 +1239,7 @@ document.querySelectorAll('#chart-ranges [data-days]').forEach(function(b){
   }
   document.getElementById('div-q').addEventListener('input',render);
   document.getElementById('div-etf').addEventListener('change',render);
-  load('dividend.json').then(function(d){
+  lazyLoad('dividend','dividend.json').then(function(d){
     rows=(d.rows||[]).filter(function(r){return r.date>=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'})});
     document.getElementById('div-meta').textContent='未來90天除權息預告共 '+rows.length+' 筆・來源：'+d.source+'・最後買進日為除息日前一交易日';
     render();
@@ -1324,7 +1335,7 @@ function renderCB(){
 ['cb-q','cb-sort','cb-traded','cb-put1y'].forEach(function(id){
   document.getElementById(id).addEventListener('input',renderCB);
   document.getElementById(id).addEventListener('change',renderCB);});
-fetch('cb.json').then(function(r){return r.json()}).then(function(d){CB=d;renderCB()})
+lazyLoad('cb','cb.json').then(function(d){CB=d;renderCB()})
  .catch(function(){document.getElementById('cb-meta').textContent='可轉債資料載入失敗，稍後再試。'});
 
 /* ---------- 路由 ---------- */
@@ -1334,12 +1345,12 @@ function route(){
   var h=location.hash.replace(/^#\/?/,'');
   if(h.indexOf('chart/')===0){
     document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('active',p.id==='page-chart')});
-    loadChart(decodeURIComponent(h.slice(6))); window.scrollTo(0,0); return;
+    runLazy('chart'); loadChart(decodeURIComponent(h.slice(6))); window.scrollTo(0,0); return;
   }
   if(h.indexOf('stock/')===0){
     document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('active',p.id==='page-stock')});
     document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')==='overview')});
-    renderStock(h.split('/')[1]); window.scrollTo(0,0); return;
+    runLazy('stock'); renderStock(h.split('/')[1]); window.scrollTo(0,0); return;
   }
   if(h.indexOf('sectors/')===0){SECTOR_GO=decodeURIComponent(h.slice(8));h='sectors';setTimeout(function(){window.dispatchEvent(new Event('sector-go'))},50)}
   if(legacy[h])h=legacy[h];
@@ -1347,6 +1358,7 @@ function route(){
   routes.forEach(function(r){var el=document.getElementById('page-'+r);if(el)el.classList.toggle('active',r===h)});
   var navH=['active','etf','00981a','top10','compare','dividend','etf-reverse'].indexOf(h)>=0?'etfhub':(h==='masters'||h==='sectors'?'chips':h);
   document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')===navH)});
+  runLazy(h);
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
@@ -1488,7 +1500,7 @@ load('data.json').then(function(d){
     b.addEventListener('click',function(){cat=b.dataset.flow;
       document.querySelectorAll('[data-flow]').forEach(function(x){x.classList.toggle('on',x===b)});render()});
   });
-  Promise.all([load('chips.json'),load('stocks.json')]).then(function(a){
+  Promise.all([lazyLoad('chips','chips.json'),lazyLoad('chips','stocks.json')]).then(function(a){
     chips=a[0];stocks=a[1].stocks;render();
   }).catch(function(){});
 })();
@@ -1568,8 +1580,8 @@ load('data.json').then(function(d){
   if(mv)mv.addEventListener('change',function(){state.minvol=mv.checked;render()});
   var q=document.getElementById('rank-search');
   if(q)q.addEventListener('input',function(){state.q=q.value.trim();render()});
-  load('chips_history.json').then(function(h){hist=h;render()}).catch(function(){});
-  load('chips.json').then(function(d){
+  lazyLoad('chips','chips_history.json').then(function(h){hist=h;render()}).catch(function(e){var b=document.getElementById('rank-body');if(b&&!data)b.innerHTML='<div class="notice">連買歷史載入失敗，排行仍可看當日資料。</div>'});
+  lazyLoad('chips','chips.json').then(function(d){
     data=d;
     document.getElementById('rank-meta').textContent='資料基準日 '+d.trade_date+'・上市一般股票 '+fmt(d.rows.length)+' 檔・連買天數依近 '+d.history_days+' 個交易日累積計算';
     document.getElementById('rank-note').textContent=d.definition+' '+d.note+' 來源：'+d.source+'。';
@@ -1693,7 +1705,7 @@ load('data.json').then(function(d){
   if(topSort)topSort.addEventListener('change',function(){state.sort=topSort.value;render()});
   var topSearch=document.getElementById('top-search');
   if(topSearch)topSearch.addEventListener('input',function(){state.q=topSearch.value.trim();render()});
-  Promise.all([load('constituents.json'),load('chips.json')]).then(function(res){
+  Promise.all([lazyLoad('top10','constituents.json'),lazyLoad('top10','chips.json')]).then(function(res){
     cons=res[0];chips=res[1];
     var dates=cons.etfs.map(function(e){return e.code+' '+e.date}).join('・');
     document.getElementById('top-meta').textContent='成分股基準日 '+dates+'（元大投信每日揭露）・法人籌碼基準日 '+chips.trade_date+'（證交所三大法人）・盤後自動更新';
@@ -1758,7 +1770,7 @@ function renderEtf(){
     +sorted.map(function(it){return '<tr><td><b>'+esc(it.name)+'</b><span class="code num">'+esc(it.code)+'</span><span class="tag">'+esc(catOf[it.code])+'</span></td><td class="num">'+yiAbs(it.est_scale)+'</td><td class="num">'+fmt(it.close,2)+'</td><td class="num '+cls(it.change_pct)+'">'+pct(it.change_pct)+'</td><td class="num">'+fmt(it.volume_lots)+'</td><td class="num '+cls(it.premium_pct)+'">'+signed(it.premium_pct,2)+'%</td><td class="num">'+fmt(it.holders)+'</td></tr>'}).join('')
     +'</tbody></table></div></div>';
 }
-load('etf.json').then(function(d){
+lazyLoad('etf etfhub 00981a','etf.json').then(function(d){
   etfData=d;
   var total=d.categories.reduce(function(s,c){return s+c.items.length},0);
   document.getElementById('etf-meta').textContent=total+' 檔精選 ETF・資料日 '+d.trade_date+'・集保戶數日 '+(d.holders_date||'—');
@@ -1815,7 +1827,7 @@ function moveRows(mv){
   });
   return lines;
 }
-load('etf_00981a.json').then(function(d){
+lazyLoad('00981a etf','etf_00981a.json').then(function(d){
   a81Data=d;renderActive();
   document.getElementById('a81-meta').textContent='持股基準日 '+d.date+'・每營業日盤後揭露，逐日比對推估買賣';
   var price=null;
@@ -1883,10 +1895,10 @@ function lineChart(seriesList){
   });
   return svg+'</svg>';
 }
-Promise.all([load('etf_compare.json'),
+lazyPromise('compare',function(){return Promise.all([load('etf_compare.json'),
   fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=0056&start_date=2007-01-01')
     .then(function(r){return r.json()}).then(function(j){return j.data}).catch(function(){return []})
-]).then(function(arr){var d=arr[0],raw56=arr[1];
+])}).then(function(arr){var d=arr[0],raw56=arr[1];
   var a=d.a,b=d.b,sa=a.stats,sb=b.stats;
   var c=null,sc=null;
   if(raw56&&raw56.length){
@@ -1993,9 +2005,9 @@ Promise.all([load('etf_compare.json'),
       cagr:(Math.pow(last.value/first.value,1/years)-1)*100,
       priceTotal:(last.close/first.close-1)*100};
   }
-  Promise.all([
+  lazyPromise('compare',function(){return Promise.all([
     fetchAll('0050','2003-06-01'),fetchAll('0056','2007-01-01'),fetchAll('00679B','2017-01-01')
-  ]).then(function(res){
+  ])}).then(function(res){
     var defs=[
       {code:'0050',name:'元大台灣50',color:'#f6465d',series:totalReturn(res[0][0],res[0][1],'2025-06-18',4)},
       {code:'0056',name:'元大高股息',color:'#f5d90a',series:totalReturn(res[1][0],res[1][1],null,1)},
@@ -2075,7 +2087,7 @@ Promise.all([load('etf_compare.json'),
 })();
 
 /* ---------- 期貨籌碼 ---------- */
-load('futures.json').then(function(d){
+lazyLoad('futures','futures.json').then(function(d){
   document.getElementById('futures-meta').textContent='資料日 '+d.trade_date+'・期交所盤後公布・散戶為全市場減法人推算';
   var h='<h3>1. 台指期（大台・小台・微台・近月法人部位）</h3>';
   ['TXF','MXF','TMF'].forEach(function(cid){
@@ -2131,8 +2143,8 @@ route();
  function loadItems(){if(items)return Promise.resolve(items);
   return Promise.all([load('chips.json').catch(function(){return{rows:[]}}),load('etf.json').catch(function(){return{}})]).then(function(res){
    items=(res[0].rows||[]).map(function(r){return{code:r.code,name:r.name,type:'個股',href:'#/stock/'+r.code,sub:(r.change_pct>=0?'▲':'▼')+' '+Math.abs(r.change_pct||0).toFixed(2)+'%'}});
-   var cats=(res[1]||{}).categories||{};
-   Object.keys(cats).forEach(function(k){(cats[k]||[]).forEach(function(r){if(r.code&&!items.some(function(x){return x.code===r.code}))items.push({code:r.code,name:r.name||r.code,type:'ETF',href:'#/chart/'+r.code,sub:k})})});
+   var cats=(res[1]||{}).categories||[];
+   (Array.isArray(cats)?cats:Object.keys(cats).map(function(k){return{name:k,items:cats[k]}})).forEach(function(c){(c.items||[]).forEach(function(r){if(r.code&&!items.some(function(x){return x.code===r.code}))items.push({code:r.code,name:r.name||r.code,type:'ETF',href:'#/chart/'+r.code,sub:c.name||''})})});
    return items;});}
  function show(list,title){if(!list.length){box.hidden=true;return}
   box.innerHTML=(title?'<div class="muted" style="padding:8px 14px">'+title+'</div>':'')+list.slice(0,10).map(function(x){return '<a href="'+x.href+'"><span><b>'+esc(x.name)+'</b> <span class="code">'+x.code+'</span> <span class="muted">'+x.type+'</span></span><span class="muted num">'+esc(x.sub||'')+'</span></a>'}).join('');
@@ -2197,7 +2209,7 @@ route();
 <script>
 document.querySelectorAll('[data-overlay]').forEach(function(b){b.addEventListener('click',function(){
  document.querySelectorAll('.ind-legend').forEach(function(el){el.textContent=b.dataset.overlay==='ma'?'MA：5/10/20/60日均線':'布林：中軌20MA・上/下通道±2.00'})})});
-setTimeout(function(){['chips.json','etf.json'].forEach(function(u){fetch(u,{cache:'force-cache'}).catch(function(){})})},2500);
+/* 搜尋資料改為首次輸入才載入，不預抓大檔 */
 </script>
 
 <script>
@@ -2478,7 +2490,7 @@ window.toggleChipK=function(btn,code,name){
 
 <script>
 (function(){
- Promise.all([fetch('dividend.json',{cache:'no-cache'}).then(function(r){return r.json()}),fetch('chips.json',{cache:'no-cache'}).then(function(r){return r.json()})]).then(function(res){
+ Promise.all([window.__lazyLoad('dividend','dividend.json'),window.__lazyLoad('dividend','chips.json')]).then(function(res){
   var price={};(res[1].rows||[]).forEach(function(r){price[r.code]=r.close});
   var today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
   var list=(res[0].rows||[]).filter(function(r){return r.date>=today&&r.cash>0&&price[r.code]>0})
@@ -2489,6 +2501,43 @@ window.toggleChipK=function(btn,code,name){
    +list.map(function(r){return '<tr><td><a href="#/stock/'+r.code+'"><b>'+r.name+'</b></a><span class="code">'+r.code+'</span></td><td>'+r.date+'</td><td class="num">'+r.cash.toFixed(3)+'</td><td class="num">'+r.close+'</td><td class="num"><b>'+r.y.toFixed(2)+'%</b></td></tr>'}).join('')
    +'</tbody></table></div></div>';
  }).catch(function(){});
+})();
+</script>
+
+<script>
+(function(){
+ var box=document.getElementById('earn-box');if(!box)return;
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ fetch('earnings.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
+  var today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
+  var evs=(d.events||[]).filter(function(e){return e.date>=today});
+  var showAll=false,q='';
+  function render(){
+   var list=evs.filter(function(e){return !q||e.code.indexOf(q)>-1||e.name.indexOf(q)>-1});
+   var lim=showAll?list.length:Math.min(list.length,12);
+   var h='<div class="card"><h3>📅 財報／法說會行事曆</h3>'
+    +'<p class="muted">資料日 '+esc(d.trade_date||'')+'・未來共 '+evs.length+' 場・'+esc(d.source||'')+'。'+esc(d.note||'')+'</p>'
+    +'<input class="search" id="earn-q" type="search" placeholder="搜尋代號或公司名" aria-label="搜尋法說會" value="'+esc(q)+'" style="margin-bottom:10px">';
+   if(!list.length)h+='<p class="muted">'+(q?'查無符合場次，換個關鍵字試試。':'目前沒有已公告的未來場次，每日盤後自動累積更新。')+'</p>';
+   else{
+    h+='<div class="tablewrap"><table><thead><tr><th>日期時間</th><th>公司</th><th>類型</th><th>地點／重點</th></tr></thead><tbody>';
+    list.slice(0,lim).forEach(function(e){
+     var wd='日一二三四五六'[new Date(e.date+'T12:00:00+08:00').getDay()];
+     h+='<tr><td class="num">'+esc(e.date.slice(5))+'（'+wd+'）'+(e.time?'<br>'+esc(e.time):'')+'</td>'
+      +'<td>'+(e.code?'<a href="#/stock/'+esc(e.code)+'"><b>'+esc(e.name)+'</b></a><span class="code">'+esc(e.code)+'</span>':'<b>'+esc(e.name)+'</b>')+'<span class="sub">'+esc(e.market)+'</span></td>'
+      +'<td>'+esc(e.type)+'</td><td>'+esc(e.location||'')+(e.topic?'<span class="sub">'+esc(e.topic)+'</span>':'')+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    if(list.length>12)h+='<p><button class="segbtn" id="earn-more">'+(showAll?'收合':'顯示全部 '+list.length+' 場')+'</button></p>';
+   }
+   box.innerHTML=h+'</div>';
+   var inp=document.getElementById('earn-q');
+   inp.addEventListener('input',function(){q=inp.value.trim();var v=inp.selectionStart;render();var n=document.getElementById('earn-q');n.focus();n.setSelectionRange(v,v)});
+   var btn=document.getElementById('earn-more');
+   if(btn)btn.onclick=function(){showAll=!showAll;render()};
+  }
+  render();
+ }).catch(function(e){box.innerHTML='<div class="card"><h3>📅 財報／法說會行事曆</h3><div class="notice">行事曆載入失敗（'+esc(e.message)+'），請稍後重新整理。</div></div>'});
 })();
 </script>
 </body>

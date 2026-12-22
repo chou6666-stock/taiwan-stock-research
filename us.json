@@ -1,6 +1,6 @@
 {
- "trade_date": "2026-12-21",
- "generated_at": "2026-12-22 07:32:12 UTC+08:00",
+ "trade_date": "2026-12-22",
+ "generated_at": "2026-12-22 19:07:24 UTC+08:00",
  "items": [
   {
    "symbol": "^DJI",
@@ -44,34 +44,34 @@
   },
   {
    "symbol": "^VIX",
-   "date": "2026-12-21",
-   "close": 17.0,
-   "change": -0.39,
-   "change_pct": -2.24,
+   "date": "2026-12-22",
+   "close": 17.7,
+   "change": 0.7,
+   "change_pct": 4.12,
    "name": "VIX恐慌指數"
   },
   {
    "symbol": "CL=F",
-   "date": "2026-12-21",
-   "close": 81.75,
-   "change": 0.5,
-   "change_pct": 0.62,
+   "date": "2026-12-22",
+   "close": 82.74,
+   "change": 0.8,
+   "change_pct": 0.98,
    "name": "西德州原油"
   },
   {
    "symbol": "GC=F",
-   "date": "2026-12-21",
-   "close": 3644.2,
-   "change": -33.7,
-   "change_pct": -0.92,
+   "date": "2026-12-22",
+   "close": 3605.2,
+   "change": -30.7,
+   "change_pct": -0.84,
    "name": "黃金"
   },
   {
    "symbol": "TWD=X",
    "date": "2026-12-21",
-   "close": 33.01,
-   "change": -0.08,
-   "change_pct": -0.26,
+   "close": 33.12,
+   "change": 0.01,
+   "change_pct": 0.04,
    "name": "美元/台幣"
   },
   {

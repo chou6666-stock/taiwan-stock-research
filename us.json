@@ -1,85 +1,85 @@
 {
  "trade_date": "2026-12-22",
- "generated_at": "2026-12-22 19:07:24 UTC+08:00",
+ "generated_at": "2026-12-22 23:38:28 UTC+08:00",
  "items": [
   {
    "symbol": "^DJI",
-   "date": "2026-12-21",
-   "close": 49799.83,
-   "change": 225.2,
-   "change_pct": 0.45,
+   "date": "2026-12-22",
+   "close": 49807.76,
+   "change": 7.93,
+   "change_pct": 0.02,
    "name": "道瓊工業"
   },
   {
    "symbol": "^GSPC",
-   "date": "2026-12-21",
-   "close": 7349.16,
-   "change": 47.83,
-   "change_pct": 0.66,
+   "date": "2026-12-22",
+   "close": 7310.12,
+   "change": -39.04,
+   "change_pct": -0.53,
    "name": "標普500"
   },
   {
    "symbol": "^IXIC",
-   "date": "2026-12-21",
-   "close": 25017.28,
-   "change": 129.1,
-   "change_pct": 0.52,
+   "date": "2026-12-22",
+   "close": 24726.73,
+   "change": -290.54,
+   "change_pct": -1.16,
    "name": "那斯達克"
   },
   {
    "symbol": "^SOX",
-   "date": "2026-12-21",
-   "close": 10125.62,
-   "change": -68.79,
-   "change_pct": -0.67,
+   "date": "2026-12-22",
+   "close": 9569.92,
+   "change": -555.7,
+   "change_pct": -5.49,
    "name": "費城半導體"
   },
   {
    "symbol": "TSM",
-   "date": "2026-12-21",
-   "close": 358.04,
-   "change": 2.98,
-   "change_pct": 0.84,
+   "date": "2026-12-22",
+   "close": 344.13,
+   "change": -13.91,
+   "change_pct": -3.88,
    "name": "台積電ADR"
   },
   {
    "symbol": "^VIX",
    "date": "2026-12-22",
-   "close": 17.7,
-   "change": 0.7,
-   "change_pct": 4.12,
+   "close": 17.3,
+   "change": 0.3,
+   "change_pct": 1.76,
    "name": "VIX恐慌指數"
   },
   {
    "symbol": "CL=F",
    "date": "2026-12-22",
-   "close": 82.74,
-   "change": 0.8,
-   "change_pct": 0.98,
+   "close": 84.24,
+   "change": 2.3,
+   "change_pct": 2.81,
    "name": "西德州原油"
   },
   {
    "symbol": "GC=F",
    "date": "2026-12-22",
-   "close": 3605.2,
-   "change": -30.7,
-   "change_pct": -0.84,
+   "close": 3626.9,
+   "change": -9.0,
+   "change_pct": -0.25,
    "name": "黃金"
   },
   {
    "symbol": "TWD=X",
    "date": "2026-12-21",
-   "close": 33.12,
-   "change": 0.01,
-   "change_pct": 0.04,
+   "close": 33.08,
+   "change": -0.02,
+   "change_pct": -0.06,
    "name": "美元/台幣"
   },
   {
    "symbol": "^TNX",
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "close": 5.01,
-   "change": 0.03,
-   "change_pct": 0.62,
+   "change": 0.0,
+   "change_pct": 0.02,
    "name": "美債10年殖利率"
   }
  ],

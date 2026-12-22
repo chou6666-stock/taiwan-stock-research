@@ -1,7 +1,7 @@
 {
  "sources": [
   "臺灣證券交易所 OpenAPI：集中市場每日市場成交資訊 (FMTQIK)",
-  "臺灣證券交易所官網：每日收盤行情 (MI_INDEX，當日資料)",
+  "臺灣證券交易所 OpenAPI：每日收盤行情-大盤統計資訊 (MI_INDEX)",
   "臺灣證券交易所 OpenAPI：上市個股日成交資訊 (STOCK_DAY_ALL)",
   "臺灣證券交易所：三大法人買賣金額統計表 (BFI82U)",
   "臺灣證券交易所：三大法人買賣超日報 (T86)",
@@ -15,10 +15,10 @@
  "taiex": {
   "close": 38667.49,
   "change": -853.2,
-  "change_pct": -2.16,
   "trade_value": 731393447275.0,
   "trade_volume": 9861485569.0,
-  "transactions": 3904094.0
+  "transactions": 3904094.0,
+  "change_pct": -2.16
  },
  "taiex_history": [
   {
@@ -173,11 +173,6 @@
    "name": "食品",
    "close": 1903.92,
    "change_pct": 0.02
-  },
-  {
-   "name": "運動休閒",
-   "close": 51.27,
-   "change_pct": 0
   },
   {
    "name": "鋼鐵",
@@ -613,10 +608,10 @@
   }
  ],
  "margin_twse": {
-  "margin_balance_lots": 8464746.0,
-  "margin_change_lots": -9303.0,
-  "short_balance_lots": 192975.0,
-  "short_change_lots": 4992.0
+  "margin_balance_lots": 8503634.0,
+  "margin_change_lots": 38891.0,
+  "short_balance_lots": 210009.0,
+  "short_change_lots": 17033.0
  },
  "tpex": {
   "date": "2026-12-22",
@@ -686,6 +681,6 @@
   "status": "semi_auto",
   "note": "證交所買賣日報表查詢系統 (bsr.twse.com.tw/bshtm) 為逐檔查詢且需圖形驗證碼，不適合自動大量抓取。本站以三大法人個股買賣超與融資融券變化作為自動籌碼訊號逐日累積；具名分點明細由人工/AI 定期查證後更新於靜態分析區。"
  },
- "generated_at": "2026-12-22 23:38:19 UTC+08:00",
+ "generated_at": "2026-12-23 07:32:30 UTC+08:00",
  "disclaimer": "資料來源為證交所與櫃買中心官方公開資料，僅供研究參考，非投資建議。"
 }

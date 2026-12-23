@@ -1,6 +1,6 @@
 {
- "trade_date": "2026-12-22",
- "generated_at": "2026-12-23 08:16:31 UTC+08:00",
+ "trade_date": "2026-12-23",
+ "generated_at": "2026-12-23 19:08:36 UTC+08:00",
  "items": [
   {
    "symbol": "^DJI",
@@ -20,66 +20,66 @@
   },
   {
    "symbol": "^IXIC",
-   "date": "2026-12-22",
-   "close": 24745.98,
-   "change": -271.3,
-   "change_pct": -1.08,
+   "date": "2026-12-21",
+   "close": 25017.28,
+   "change": 129.1,
+   "change_pct": 0.52,
    "name": "那斯達克"
   },
   {
    "symbol": "^SOX",
-   "date": "2026-12-22",
-   "close": 9662.63,
-   "change": -462.99,
-   "change_pct": -4.57,
+   "date": "2026-12-21",
+   "close": 10125.62,
+   "change": -68.79,
+   "change_pct": -0.67,
    "name": "費城半導體"
   },
   {
    "symbol": "TSM",
-   "date": "2026-12-22",
-   "close": 347.09,
-   "change": -10.95,
-   "change_pct": -3.06,
+   "date": "2026-12-21",
+   "close": 358.04,
+   "change": 2.98,
+   "change_pct": 0.84,
    "name": "台積電ADR"
   },
   {
    "symbol": "^VIX",
-   "date": "2026-12-22",
-   "close": 17.35,
-   "change": 0.35,
-   "change_pct": 2.06,
+   "date": "2026-12-23",
+   "close": 17.19,
+   "change": 0.19,
+   "change_pct": 1.12,
    "name": "VIX恐慌指數"
   },
   {
    "symbol": "CL=F",
-   "date": "2026-12-22",
-   "close": 84.28,
-   "change": 2.34,
-   "change_pct": 2.86,
+   "date": "2026-12-23",
+   "close": 81.56,
+   "change": -2.78,
+   "change_pct": -3.3,
    "name": "西德州原油"
   },
   {
    "symbol": "GC=F",
-   "date": "2026-12-22",
-   "close": 3619.1,
-   "change": -16.8,
-   "change_pct": -0.46,
+   "date": "2026-12-23",
+   "close": 3622.1,
+   "change": 14.8,
+   "change_pct": 0.41,
    "name": "黃金"
   },
   {
    "symbol": "TWD=X",
    "date": "2026-12-22",
-   "close": 33.08,
+   "close": 33.07,
    "change": 0.06,
-   "change_pct": 0.19,
+   "change_pct": 0.18,
    "name": "美元/台幣"
   },
   {
    "symbol": "^TNX",
-   "date": "2026-12-22",
+   "date": "2026-12-21",
    "close": 5.01,
-   "change": 0.0,
-   "change_pct": 0.02,
+   "change": 0.03,
+   "change_pct": 0.62,
    "name": "美債10年殖利率"
   }
  ],

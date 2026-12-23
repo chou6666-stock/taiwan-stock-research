@@ -1,116 +1,116 @@
 {
  "code": "00981A",
  "name": "主動統一台股增長",
- "date": "2026-12-22",
- "nav": 20.17,
- "total_asset": 243902262629.0,
+ "date": "2026-12-23",
+ "nav": 18.78,
+ "total_asset": 227040596728.0,
  "holdings_count": 52,
- "weight_sum": 92.45,
+ "weight_sum": 92.03,
  "top_holdings": [
   {
    "code": "2330",
    "name": "台積電",
    "shares": 20216000,
-   "amount": 43363320000,
-   "weight": 17.78
-  },
-  {
-   "code": "3017",
-   "name": "奇鋐",
-   "shares": 7732000,
-   "amount": 18131540000,
-   "weight": 7.43
+   "amount": 41746040000,
+   "weight": 18.39
   },
   {
    "code": "2454",
    "name": "聯發科",
    "shares": 4793000,
-   "amount": 17877890000,
-   "weight": 7.33
+   "amount": 16823430000,
+   "weight": 7.41
+  },
+  {
+   "code": "3017",
+   "name": "奇鋐",
+   "shares": 7732000,
+   "amount": 16353180000,
+   "weight": 7.2
   },
   {
    "code": "2383",
    "name": "台光電",
    "shares": 4959000,
-   "amount": 16811010000,
-   "weight": 6.89
+   "amount": 15323310000,
+   "weight": 6.75
   },
   {
    "code": "3711",
    "name": "日月光投控",
    "shares": 27417000,
-   "amount": 14531010000,
-   "weight": 5.96
+   "amount": 13612540500,
+   "weight": 6.0
   },
   {
    "code": "2345",
    "name": "智邦",
-   "shares": 8212000,
-   "amount": 13631920000,
-   "weight": 5.59
+   "shares": 8132000,
+   "amount": 12157340000,
+   "weight": 5.35
   },
   {
    "code": "3653",
    "name": "健策",
    "shares": 2689000,
-   "amount": 13297105000,
-   "weight": 5.45
+   "amount": 12046720000,
+   "weight": 5.31
   },
   {
    "code": "3037",
    "name": "欣興",
    "shares": 20843000,
-   "amount": 12213998000,
-   "weight": 5.01
+   "amount": 11088476000,
+   "weight": 4.88
   },
   {
    "code": "6223",
    "name": "旺矽",
    "shares": 2813000,
-   "amount": 9268835000,
-   "weight": 3.8
-  },
-  {
-   "code": "3443",
-   "name": "創意",
-   "shares": 1288000,
-   "amount": 8629600000,
-   "weight": 3.54
+   "amount": 8354610000,
+   "weight": 3.68
   },
   {
    "code": "2308",
    "name": "台達電",
    "shares": 8106000,
-   "amount": 8592360000,
-   "weight": 3.52
+   "amount": 8024940000,
+   "weight": 3.53
+  },
+  {
+   "code": "3443",
+   "name": "創意",
+   "shares": 1288000,
+   "amount": 7766640000,
+   "weight": 3.42
   },
   {
    "code": "2327",
    "name": "國巨*",
    "shares": 23519000,
-   "amount": 7984700500,
-   "weight": 3.27
+   "amount": 7502561000,
+   "weight": 3.3
   },
   {
    "code": "6669",
    "name": "緯穎",
    "shares": 3897561,
-   "amount": 6333536625,
-   "weight": 2.6
+   "amount": 6021731745,
+   "weight": 2.65
   },
   {
    "code": "2368",
    "name": "金像電",
    "shares": 9220000,
-   "amount": 5956120000,
-   "weight": 2.44
+   "amount": 5412140000,
+   "weight": 2.38
   },
   {
    "code": "3665",
    "name": "貿聯-KY",
    "shares": 4539848,
-   "amount": 5742907720,
-   "weight": 2.35
+   "amount": 5198125960,
+   "weight": 2.29
   }
  ],
  "all_holdings": [
@@ -118,368 +118,424 @@
    "code": "2330",
    "name": "台積電",
    "shares": 20216000,
-   "amount": 43363320000,
-   "weight": 17.78
-  },
-  {
-   "code": "3017",
-   "name": "奇鋐",
-   "shares": 7732000,
-   "amount": 18131540000,
-   "weight": 7.43
+   "amount": 41746040000,
+   "weight": 18.39
   },
   {
    "code": "2454",
    "name": "聯發科",
    "shares": 4793000,
-   "amount": 17877890000,
-   "weight": 7.33
+   "amount": 16823430000,
+   "weight": 7.41
+  },
+  {
+   "code": "3017",
+   "name": "奇鋐",
+   "shares": 7732000,
+   "amount": 16353180000,
+   "weight": 7.2
   },
   {
    "code": "2383",
    "name": "台光電",
    "shares": 4959000,
-   "amount": 16811010000,
-   "weight": 6.89
+   "amount": 15323310000,
+   "weight": 6.75
   },
   {
    "code": "3711",
    "name": "日月光投控",
    "shares": 27417000,
-   "amount": 14531010000,
-   "weight": 5.96
+   "amount": 13612540500,
+   "weight": 6.0
   },
   {
    "code": "2345",
    "name": "智邦",
-   "shares": 8212000,
-   "amount": 13631920000,
-   "weight": 5.59
+   "shares": 8132000,
+   "amount": 12157340000,
+   "weight": 5.35
   },
   {
    "code": "3653",
    "name": "健策",
    "shares": 2689000,
-   "amount": 13297105000,
-   "weight": 5.45
+   "amount": 12046720000,
+   "weight": 5.31
   },
   {
    "code": "3037",
    "name": "欣興",
    "shares": 20843000,
-   "amount": 12213998000,
-   "weight": 5.01
+   "amount": 11088476000,
+   "weight": 4.88
   },
   {
    "code": "6223",
    "name": "旺矽",
    "shares": 2813000,
-   "amount": 9268835000,
-   "weight": 3.8
-  },
-  {
-   "code": "3443",
-   "name": "創意",
-   "shares": 1288000,
-   "amount": 8629600000,
-   "weight": 3.54
+   "amount": 8354610000,
+   "weight": 3.68
   },
   {
    "code": "2308",
    "name": "台達電",
    "shares": 8106000,
-   "amount": 8592360000,
-   "weight": 3.52
+   "amount": 8024940000,
+   "weight": 3.53
+  },
+  {
+   "code": "3443",
+   "name": "創意",
+   "shares": 1288000,
+   "amount": 7766640000,
+   "weight": 3.42
   },
   {
    "code": "2327",
    "name": "國巨*",
    "shares": 23519000,
-   "amount": 7984700500,
-   "weight": 3.27
+   "amount": 7502561000,
+   "weight": 3.3
   },
   {
    "code": "6669",
    "name": "緯穎",
    "shares": 3897561,
-   "amount": 6333536625,
-   "weight": 2.6
+   "amount": 6021731745,
+   "weight": 2.65
   },
   {
    "code": "2368",
    "name": "金像電",
    "shares": 9220000,
-   "amount": 5956120000,
-   "weight": 2.44
+   "amount": 5412140000,
+   "weight": 2.38
   },
   {
    "code": "3665",
    "name": "貿聯-KY",
    "shares": 4539848,
-   "amount": 5742907720,
-   "weight": 2.35
+   "amount": 5198125960,
+   "weight": 2.29
   },
   {
    "code": "6274",
    "name": "台燿",
    "shares": 7342000,
-   "amount": 4148230000,
-   "weight": 1.7
+   "amount": 3737078000,
+   "weight": 1.65
   },
   {
    "code": "2303",
    "name": "聯電",
    "shares": 44024000,
-   "amount": 3781661600,
-   "weight": 1.55
+   "amount": 3614370400,
+   "weight": 1.59
   },
   {
    "code": "5274",
    "name": "信驊",
    "shares": 206900,
-   "amount": 2441420000,
-   "weight": 1.0
+   "amount": 2197278000,
+   "weight": 0.97
   },
   {
    "code": "6805",
    "name": "富世達",
    "shares": 1877000,
-   "amount": 2308710000,
-   "weight": 0.95
+   "amount": 2111625000,
+   "weight": 0.93
   },
   {
    "code": "2449",
    "name": "京元電子",
    "shares": 7956450,
-   "amount": 1352596500,
-   "weight": 0.55
-  },
-  {
-   "code": "8996",
-   "name": "高力",
-   "shares": 981000,
-   "amount": 1236060000,
-   "weight": 0.51
+   "amount": 1292923125,
+   "weight": 0.57
   },
   {
    "code": "3533",
    "name": "嘉澤",
    "shares": 667000,
-   "amount": 1210605000,
-   "weight": 0.5
+   "amount": 1183925000,
+   "weight": 0.52
+  },
+  {
+   "code": "8996",
+   "name": "高力",
+   "shares": 981000,
+   "amount": 1113435000,
+   "weight": 0.49
   },
   {
    "code": "2317",
    "name": "鴻海",
    "shares": 4637000,
-   "amount": 1045643500,
-   "weight": 0.43
-  },
-  {
-   "code": "6510",
-   "name": "精測",
-   "shares": 482000,
-   "amount": 918210000,
-   "weight": 0.38
+   "amount": 1017821500,
+   "weight": 0.45
   },
   {
    "code": "6271",
    "name": "同欣電",
    "shares": 4010000,
-   "amount": 876185000,
+   "amount": 820045000,
+   "weight": 0.36
+  },
+  {
+   "code": "6510",
+   "name": "精測",
+   "shares": 482000,
+   "amount": 826630000,
    "weight": 0.36
   },
   {
    "code": "2618",
    "name": "長榮航",
    "shares": 16951000,
-   "amount": 792459250,
-   "weight": 0.32
+   "amount": 774660700,
+   "weight": 0.34
   },
   {
    "code": "2891",
    "name": "中信金",
    "shares": 9355000,
-   "amount": 515460500,
-   "weight": 0.21
+   "amount": 516396000,
+   "weight": 0.23
   },
   {
    "code": "3264",
    "name": "欣銓",
    "shares": 3114000,
-   "amount": 460872000,
+   "amount": 435960000,
    "weight": 0.19
   },
   {
    "code": "6278",
    "name": "台表科",
    "shares": 2332000,
-   "amount": 403436000,
+   "amount": 375452000,
    "weight": 0.17
   },
   {
    "code": "6191",
    "name": "精成科",
    "shares": 3921000,
-   "amount": 294467100,
-   "weight": 0.12
+   "amount": 286625100,
+   "weight": 0.13
   },
   {
    "code": "1590",
    "name": "亞德客-KY",
    "shares": 208000,
-   "amount": 215280000,
+   "amount": 209040000,
    "weight": 0.09
   },
   {
    "code": "6515",
    "name": "穎崴",
    "shares": 69000,
-   "amount": 203895000,
+   "amount": 183885000,
    "weight": 0.08
   },
   {
    "code": "2049",
    "name": "上銀",
    "shares": 350000,
-   "amount": 143850000,
+   "amount": 132650000,
    "weight": 0.06
   },
   {
    "code": "4979",
    "name": "華星光",
    "shares": 444000,
-   "amount": 137196000,
-   "weight": 0.06
+   "amount": 123654000,
+   "weight": 0.05
   },
   {
    "code": "2301",
    "name": "光寶科",
    "shares": 592000,
-   "amount": 124912000,
+   "amount": 118992000,
    "weight": 0.05
   },
   {
-   "code": "8358",
-   "name": "金居",
-   "shares": 354000,
-   "amount": 85845000,
+   "code": "3596",
+   "name": "智易",
+   "shares": 400000,
+   "amount": 83200000,
    "weight": 0.04
   },
   {
    "code": "2002",
    "name": "中鋼",
    "shares": 5163000,
-   "amount": 89836200,
+   "amount": 89578050,
    "weight": 0.04
   },
   {
    "code": "2313",
    "name": "華通",
    "shares": 501000,
-   "amount": 90681000,
+   "amount": 85671000,
    "weight": 0.04
   },
   {
    "code": "6187",
    "name": "萬潤",
    "shares": 121000,
-   "amount": 82401000,
+   "amount": 74173000,
    "weight": 0.03
   },
   {
    "code": "1319",
    "name": "東陽",
    "shares": 800000,
-   "amount": 62080000,
+   "amount": 60880000,
    "weight": 0.03
   },
   {
-   "code": "3596",
-   "name": "智易",
-   "shares": 300000,
-   "amount": 56850000,
+   "code": "2455",
+   "name": "全新",
+   "shares": 200000,
+   "amount": 53300000,
    "weight": 0.02
   },
   {
    "code": "4551",
    "name": "智伸科",
    "shares": 140000,
-   "amount": 18410000,
+   "amount": 17290000,
    "weight": 0.01
   },
   {
    "code": "1560",
    "name": "中砂",
    "shares": 1000,
-   "amount": 605000,
+   "amount": 572000,
    "weight": 0.0
   },
   {
    "code": "4958",
    "name": "臻鼎-KY",
    "shares": 1000,
-   "amount": 278500,
+   "amount": 260500,
    "weight": 0.0
   },
   {
    "code": "2382",
    "name": "廣達",
    "shares": 1000,
-   "amount": 286500,
+   "amount": 289500,
    "weight": 0.0
   },
   {
    "code": "2408",
    "name": "南亞科",
    "shares": 1000,
-   "amount": 288500,
+   "amount": 276500,
    "weight": 0.0
   },
   {
    "code": "2637",
    "name": "慧洋-KY",
    "shares": 1000,
-   "amount": 89500,
+   "amount": 87600,
    "weight": 0.0
   },
   {
    "code": "3231",
    "name": "緯創",
    "shares": 1000,
-   "amount": 148000,
+   "amount": 143500,
    "weight": 0.0
   },
   {
    "code": "2360",
    "name": "致茂",
    "shares": 1000,
-   "amount": 952000,
+   "amount": 870000,
    "weight": 0.0
   },
   {
    "code": "1802",
    "name": "台玻",
    "shares": 1000,
-   "amount": 53000,
+   "amount": 50000,
    "weight": 0.0
   },
   {
    "code": "5347",
    "name": "世界",
    "shares": 1000,
-   "amount": 118000,
+   "amount": 113000,
    "weight": 0.0
   },
   {
    "code": "2481",
    "name": "強茂",
    "shares": 5000,
-   "amount": 453000,
+   "amount": 417500,
    "weight": 0.0
   }
  ],
  "moves": [
+  {
+   "date": "2026-12-23",
+   "prev_date": "2026-12-22",
+   "nav": 18.78,
+   "total_asset": 227040596728.0,
+   "diff": {
+    "new": [
+     {
+      "code": "2455",
+      "name": "全新",
+      "prev_shares": 0,
+      "shares": 200000,
+      "diff_lots": 200.0,
+      "weight": 0.02,
+      "prev_weight": null
+     }
+    ],
+    "exit": [
+     {
+      "code": "8358",
+      "name": "金居",
+      "prev_shares": 354000,
+      "shares": 0,
+      "diff_lots": -354.0,
+      "weight": null,
+      "prev_weight": 0.04,
+      "norm_change_pct": -100.0
+     }
+    ],
+    "add": [
+     {
+      "code": "3596",
+      "name": "智易",
+      "prev_shares": 300000,
+      "shares": 400000,
+      "diff_lots": 100.0,
+      "weight": 0.04,
+      "prev_weight": 0.02,
+      "norm_change_pct": 33.36
+     }
+    ],
+    "reduce": [
+     {
+      "code": "2345",
+      "name": "智邦",
+      "prev_shares": 8212000,
+      "shares": 8132000,
+      "diff_lots": -80.0,
+      "weight": 5.35,
+      "prev_weight": 5.59,
+      "norm_change_pct": -0.95
+     }
+    ],
+    "unchanged": 49
+   }
+  },
   {
    "date": "2026-12-22",
    "prev_date": "2026-12-21",
@@ -929,51 +985,6 @@
     "reduce": [],
     "unchanged": 50
    }
-  },
-  {
-   "date": "2026-12-09",
-   "prev_date": "2026-12-08",
-   "nav": 21.16,
-   "total_asset": 257324292857,
-   "diff": {
-    "new": [],
-    "exit": [],
-    "add": [
-     {
-      "code": "2345",
-      "name": "智邦",
-      "prev_shares": 8056000,
-      "shares": 8363000,
-      "diff_lots": 307.0,
-      "weight": 5.39,
-      "prev_weight": 4.66,
-      "norm_change_pct": 3.83
-     },
-     {
-      "code": "3443",
-      "name": "創意",
-      "prev_shares": 1177000,
-      "shares": 1224000,
-      "diff_lots": 47.0,
-      "weight": 3.18,
-      "prev_weight": 2.88,
-      "norm_change_pct": 4.01
-     }
-    ],
-    "reduce": [
-     {
-      "code": "2454",
-      "name": "聯發科",
-      "prev_shares": 6576000,
-      "shares": 6012000,
-      "diff_lots": -564.0,
-      "weight": 8.42,
-      "prev_weight": 9.5,
-      "norm_change_pct": -8.56
-     }
-    ],
-    "unchanged": 47
-   }
   }
  ],
  "dividends": [
@@ -1008,8 +1019,8 @@
    "note": "實際配發 0.16 元，低於 12/1 預估 0.47 元；配息來源全數為股利所得"
   }
  ],
- "history_days": 22,
+ "history_days": 23,
  "note": "持股為統一投信每日揭露之投資組合（每營業日 16:30 後更新），經公開鏡像取得並與證交所淨值交叉驗證；買賣判定以股數變化為主並以每單位持股正規化，排除申贖造成的同比例增減與1 張以下殘股，屬持股變化推估，非基金實際成交紀錄。期貨部位不在股票持股明細內。",
- "generated_at": "2026-12-23 08:24:37 UTC+08:00",
+ "generated_at": "2026-12-23 19:16:32 UTC+08:00",
  "errors": []
 }

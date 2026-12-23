@@ -1,315 +1,315 @@
 {
- "generated_at": "2026-12-23 08:24:52 UTC+08:00",
+ "generated_at": "2026-12-23 19:16:45 UTC+08:00",
  "source": "元大投信官網每日持股比重（yuantaetfs.com）",
  "note": "成分股與權重為元大投信每日揭露，換股生效後自動反映；法人籌碼另見 chips.json（證交所三大法人），不是具名券商分點資料。",
  "etfs": [
   {
    "code": "0050",
-   "date": "2026-12-22",
-   "nav": 90.53,
-   "total_asset": 2453179369896.0,
+   "date": "2026-12-23",
+   "nav": 86.96,
+   "total_asset": 2361393478562.0,
    "holdings_count": 51,
-   "top10_weight_sum": 79.48,
+   "top10_weight_sum": 79.42,
    "holdings": [
     {
      "code": "2330",
      "name": "台積電",
-     "weight": 59.99,
-     "shares": 685643836
+     "weight": 60.12,
+     "shares": 686126892
     },
     {
      "code": "2454",
      "name": "聯發科",
-     "weight": 6.29,
-     "shares": 41335262
+     "weight": 6.16,
+     "shares": 41364446
     },
     {
      "code": "2317",
      "name": "鴻海",
-     "weight": 3.15,
-     "shares": 342840777
+     "weight": 3.2,
+     "shares": 343082875
     },
     {
      "code": "2308",
      "name": "台達電",
-     "weight": 2.34,
-     "shares": 54216687
+     "weight": 2.28,
+     "shares": 54254953
     },
     {
      "code": "3711",
      "name": "日月光投控",
-     "weight": 2.01,
-     "shares": 93159098
+     "weight": 1.96,
+     "shares": 93224876
     },
     {
      "code": "2881",
      "name": "富邦金",
-     "weight": 1.22,
-     "shares": 234184802
-    },
-    {
-     "code": "2303",
-     "name": "聯電",
-     "weight": 1.15,
-     "shares": 327506152
-    },
-    {
-     "code": "2383",
-     "name": "台光電",
-     "weight": 1.13,
-     "shares": 8162045
+     "weight": 1.25,
+     "shares": 234350178
     },
     {
      "code": "2891",
      "name": "中信金",
-     "weight": 1.12,
-     "shares": 496722468
+     "weight": 1.16,
+     "shares": 497073246
+    },
+    {
+     "code": "2303",
+     "name": "聯電",
+     "weight": 1.14,
+     "shares": 327737420
     },
     {
      "code": "1303",
      "name": "南亞",
      "weight": 1.08,
-     "shares": 138307975
+     "shares": 138405635
+    },
+    {
+     "code": "2383",
+     "name": "台光電",
+     "weight": 1.07,
+     "shares": 8167783
     },
     {
      "code": "2882",
      "name": "國泰金",
-     "weight": 1.05,
-     "shares": 267776581
-    },
-    {
-     "code": "2345",
-     "name": "智邦",
-     "weight": 0.94,
-     "shares": 13936421
+     "weight": 1.07,
+     "shares": 267965669
     },
     {
      "code": "2382",
      "name": "廣達",
-     "weight": 0.92,
-     "shares": 78929390
+     "weight": 0.97,
+     "shares": 78985098
     },
     {
-     "code": "3037",
-     "name": "欣興",
-     "weight": 0.92,
-     "shares": 38587797
-    },
-    {
-     "code": "3017",
-     "name": "奇鋐",
-     "weight": 0.86,
-     "shares": 8984667
+     "code": "2345",
+     "name": "智邦",
+     "weight": 0.9,
+     "shares": 14131987
     },
     {
      "code": "2887",
      "name": "台新新光金",
-     "weight": 0.84,
-     "shares": 657987911
+     "weight": 0.88,
+     "shares": 658452575
+    },
+    {
+     "code": "3037",
+     "name": "欣興",
+     "weight": 0.87,
+     "shares": 38615043
+    },
+    {
+     "code": "3017",
+     "name": "奇鋐",
+     "weight": 0.81,
+     "shares": 8990975
     },
     {
      "code": "2885",
      "name": "元大金",
-     "weight": 0.77,
-     "shares": 321965033
+     "weight": 0.79,
+     "shares": 322192387
     },
     {
      "code": "2412",
      "name": "中華電",
-     "weight": 0.75,
-     "shares": 107122213
+     "weight": 0.77,
+     "shares": 107197833
     },
     {
      "code": "2884",
      "name": "玉山金",
-     "weight": 0.7,
-     "shares": 448737501
-    },
-    {
-     "code": "3443",
-     "name": "創意",
-     "weight": 0.65,
-     "shares": 2390297
-    },
-    {
-     "code": "2327",
-     "name": "國巨*",
-     "weight": 0.61,
-     "shares": 44214860
+     "weight": 0.71,
+     "shares": 449054383
     },
     {
      "code": "2357",
      "name": "華碩",
-     "weight": 0.61,
-     "shares": 18949925
+     "weight": 0.63,
+     "shares": 18963301
     },
     {
-     "code": "6669",
-     "name": "緯穎",
-     "weight": 0.58,
-     "shares": 8706759
+     "code": "3443",
+     "name": "創意",
+     "weight": 0.61,
+     "shares": 2391969
+    },
+    {
+     "code": "2327",
+     "name": "國巨*",
+     "weight": 0.6,
+     "shares": 44246058
     },
     {
      "code": "2886",
      "name": "兆豐金",
+     "weight": 0.6,
+     "shares": 332089442
+    },
+    {
+     "code": "6669",
+     "name": "緯穎",
      "weight": 0.57,
-     "shares": 331855096
+     "shares": 8712877
     },
     {
      "code": "3231",
      "name": "緯創",
-     "weight": 0.55,
-     "shares": 91431750
-    },
-    {
-     "code": "2883",
-     "name": "凱基金",
-     "weight": 0.51,
-     "shares": 442164264
-    },
-    {
-     "code": "2890",
-     "name": "永豐金",
-     "weight": 0.5,
-     "shares": 380533875
-    },
-    {
-     "code": "3653",
-     "name": "健策",
-     "weight": 0.49,
-     "shares": 2446015
+     "weight": 0.56,
+     "shares": 91496312
     },
     {
      "code": "6446",
      "name": "藥華藥",
-     "weight": 0.48,
-     "shares": 8870957
+     "weight": 0.54,
+     "shares": 8877189
+    },
+    {
+     "code": "2883",
+     "name": "凱基金",
+     "weight": 0.53,
+     "shares": 442476510
+    },
+    {
+     "code": "2890",
+     "name": "永豐金",
+     "weight": 0.52,
+     "shares": 380908218
     },
     {
      "code": "2301",
      "name": "光寶科",
      "weight": 0.47,
-     "shares": 54913825
+     "shares": 54952585
     },
     {
-     "code": "3008",
-     "name": "大立光",
-     "weight": 0.45,
-     "shares": 2635215
+     "code": "3653",
+     "name": "健策",
+     "weight": 0.47,
+     "shares": 2447725
     },
     {
      "code": "1216",
      "name": "統一",
-     "weight": 0.44,
-     "shares": 138741271
+     "weight": 0.45,
+     "shares": 138839235
     },
     {
      "code": "2395",
      "name": "研華",
-     "weight": 0.43,
-     "shares": 12944336
+     "weight": 0.45,
+     "shares": 12954176
+    },
+    {
+     "code": "2892",
+     "name": "第一金",
+     "weight": 0.44,
+     "shares": 314685090
     },
     {
      "code": "2408",
      "name": "南亞科",
      "weight": 0.43,
-     "shares": 36218174
+     "shares": 36243748
     },
     {
-     "code": "2892",
-     "name": "第一金",
-     "weight": 0.42,
-     "shares": 314463018
+     "code": "3008",
+     "name": "大立光",
+     "weight": 0.43,
+     "shares": 2637039
+    },
+    {
+     "code": "2880",
+     "name": "華南金",
+     "weight": 0.39,
+     "shares": 260880747
     },
     {
      "code": "2360",
      "name": "致茂",
-     "weight": 0.4,
-     "shares": 10349404
+     "weight": 0.38,
+     "shares": 10356700
     },
     {
      "code": "2344",
      "name": "華邦電",
      "weight": 0.37,
-     "shares": 86857967
-    },
-    {
-     "code": "2880",
-     "name": "華南金",
-     "weight": 0.37,
-     "shares": 260696637
+     "shares": 86919299
     },
     {
      "code": "2059",
      "name": "川湖",
-     "weight": 0.35,
-     "shares": 1548612
+     "weight": 0.34,
+     "shares": 1549676
     },
     {
      "code": "2603",
      "name": "長榮",
-     "weight": 0.32,
-     "shares": 30501307
+     "weight": 0.33,
+     "shares": 30522815
     },
     {
      "code": "5880",
      "name": "合庫金",
-     "weight": 0.3,
-     "shares": 301273838
+     "weight": 0.31,
+     "shares": 301486600
     },
     {
      "code": "1301",
      "name": "台塑",
-     "weight": 0.28,
-     "shares": 115955045
-    },
-    {
-     "code": "3665",
-     "name": "貿聯-KY",
-     "weight": 0.27,
-     "shares": 5135560
+     "weight": 0.29,
+     "shares": 116036935
     },
     {
      "code": "2368",
      "name": "金像電",
-     "weight": 0.26,
-     "shares": 10033439
+     "weight": 0.25,
+     "shares": 10040507
+    },
+    {
+     "code": "3665",
+     "name": "貿聯-KY",
+     "weight": 0.25,
+     "shares": 5139170
     },
     {
      "code": "4958",
      "name": "臻鼎-KY",
-     "weight": 0.26,
-     "shares": 22666881
+     "weight": 0.25,
+     "shares": 22682879
+    },
+    {
+     "code": "4904",
+     "name": "遠傳",
+     "weight": 0.22,
+     "shares": 49844682
     },
     {
      "code": "3045",
      "name": "台灣大",
      "weight": 0.21,
-     "shares": 40142673
-    },
-    {
-     "code": "4904",
-     "name": "遠傳",
-     "weight": 0.21,
-     "shares": 49809532
+     "shares": 40171021
     },
     {
      "code": "7769",
      "name": "鴻勁",
      "weight": 0.17,
-     "shares": 1601054
+     "shares": 1602156
     },
     {
      "code": "8046",
      "name": "南電",
-     "weight": 0.14,
-     "shares": 7035982
+     "weight": 0.13,
+     "shares": 7040922
     },
     {
      "code": "6505",
      "name": "台塑化",
      "weight": 0.1,
-     "shares": 32214346
+     "shares": 32237070
     },
     {
      "code": "NYF",
@@ -322,341 +322,341 @@
   },
   {
    "code": "0056",
-   "date": "2026-12-22",
-   "nav": 45.08,
-   "total_asset": 720167666821.0,
+   "date": "2026-12-23",
+   "nav": 44.3,
+   "total_asset": 709102664794.0,
    "holdings_count": 55,
-   "top10_weight_sum": 39.24,
+   "top10_weight_sum": 39.59,
    "holdings": [
-    {
-     "code": "1303",
-     "name": "南亞",
-     "weight": 5.67,
-     "shares": 213842653
-    },
     {
      "code": "2382",
      "name": "廣達",
-     "weight": 5.04,
-     "shares": 126524721
+     "weight": 5.61,
+     "shares": 137066264
+    },
+    {
+     "code": "1303",
+     "name": "南亞",
+     "weight": 4.96,
+     "shares": 191296711
     },
     {
      "code": "2408",
      "name": "南亞科",
-     "weight": 4.13,
-     "shares": 103111203
+     "weight": 4.36,
+     "shares": 111575982
     },
     {
      "code": "2357",
      "name": "華碩",
-     "weight": 4.07,
-     "shares": 37068039
+     "weight": 4.05,
+     "shares": 36659371
     },
     {
      "code": "2603",
      "name": "長榮",
      "weight": 3.85,
-     "shares": 106811603
-    },
-    {
-     "code": "3231",
-     "name": "緯創",
-     "weight": 3.55,
-     "shares": 172706773
-    },
-    {
-     "code": "2891",
-     "name": "中信金",
-     "weight": 3.37,
-     "shares": 440207692
+     "shares": 106221556
     },
     {
      "code": "2317",
      "name": "鴻海",
-     "weight": 3.29,
-     "shares": 105042729
+     "weight": 3.57,
+     "shares": 115214698
     },
     {
-     "code": "2890",
-     "name": "永豐金",
-     "weight": 3.19,
-     "shares": 707556965
+     "code": "3231",
+     "name": "緯創",
+     "weight": 3.5,
+     "shares": 172486185
+    },
+    {
+     "code": "2891",
+     "name": "中信金",
+     "weight": 3.31,
+     "shares": 424842271
+    },
+    {
+     "code": "6669",
+     "name": "緯穎",
+     "weight": 3.23,
+     "shares": 14814621
     },
     {
      "code": "2379",
      "name": "瑞昱",
-     "weight": 3.08,
-     "shares": 26043792
+     "weight": 3.15,
+     "shares": 26057579
+    },
+    {
+     "code": "2890",
+     "name": "永豐金",
+     "weight": 3.01,
+     "shares": 667402221
     },
     {
      "code": "2301",
      "name": "光寶科",
-     "weight": 2.83,
-     "shares": 96655059
+     "weight": 2.92,
+     "shares": 102958784
     },
     {
      "code": "1216",
      "name": "統一",
-     "weight": 2.78,
-     "shares": 259274857
-    },
-    {
-     "code": "2344",
-     "name": "華邦電",
-     "weight": 2.71,
-     "shares": 187684136
+     "weight": 2.82,
+     "shares": 259413798
     },
     {
      "code": "2885",
      "name": "元大金",
      "weight": 2.68,
-     "shares": 327460426
+     "shares": 329720203
     },
     {
      "code": "3045",
      "name": "台灣大",
-     "weight": 2.65,
-     "shares": 151053788
-    },
-    {
-     "code": "6669",
-     "name": "緯穎",
-     "weight": 2.6,
-     "shares": 11513320
-    },
-    {
-     "code": "2883",
-     "name": "凱基金",
-     "weight": 2.53,
-     "shares": 640294882
-    },
-    {
-     "code": "4904",
-     "name": "遠傳",
-     "weight": 2.51,
-     "shares": 176353708
+     "weight": 2.66,
+     "shares": 150062133
     },
     {
      "code": "2303",
      "name": "聯電",
-     "weight": 2.47,
-     "shares": 206798806
+     "weight": 2.65,
+     "shares": 228550958
+    },
+    {
+     "code": "2344",
+     "name": "華邦電",
+     "weight": 2.65,
+     "shares": 187787156
+    },
+    {
+     "code": "4904",
+     "name": "遠傳",
+     "weight": 2.52,
+     "shares": 175051208
+    },
+    {
+     "code": "2883",
+     "name": "凱基金",
+     "weight": 2.49,
+     "shares": 627165009
     },
     {
      "code": "2884",
      "name": "玉山金",
-     "weight": 2.44,
-     "shares": 461517271
+     "weight": 2.35,
+     "shares": 449527226
     },
     {
      "code": "2887",
      "name": "台新新光金",
-     "weight": 2.32,
-     "shares": 532785776
+     "weight": 2.33,
+     "shares": 524121547
     },
     {
      "code": "3034",
      "name": "聯詠",
-     "weight": 1.86,
-     "shares": 30008968
-    },
-    {
-     "code": "3044",
-     "name": "健鼎",
-     "weight": 1.81,
-     "shares": 25919616
-    },
-    {
-     "code": "2618",
-     "name": "長榮航",
-     "weight": 1.73,
-     "shares": 265619039
+     "weight": 1.84,
+     "shares": 29744254
     },
     {
      "code": "3036",
      "name": "文曄",
-     "weight": 1.73,
-     "shares": 65184054
+     "weight": 1.82,
+     "shares": 65218037
     },
     {
-     "code": "2880",
-     "name": "華南金",
-     "weight": 1.65,
-     "shares": 341474560
+     "code": "3044",
+     "name": "健鼎",
+     "weight": 1.73,
+     "shares": 25692675
+    },
+    {
+     "code": "2618",
+     "name": "長榮航",
+     "weight": 1.7,
+     "shares": 263642607
     },
     {
      "code": "5876",
      "name": "上海商銀",
-     "weight": 1.62,
-     "shares": 232805947
-    },
-    {
-     "code": "2886",
-     "name": "兆豐金",
-     "weight": 1.54,
-     "shares": 262245865
+     "weight": 1.63,
+     "shares": 230854183
     },
     {
      "code": "4938",
      "name": "和碩",
      "weight": 1.54,
-     "shares": 131820802
+     "shares": 130925332
     },
     {
      "code": "2449",
      "name": "京元電子",
-     "weight": 1.22,
-     "shares": 51505599
-    },
-    {
-     "code": "6239",
-     "name": "力成",
-     "weight": 1.0,
-     "shares": 36583040
-    },
-    {
-     "code": "2376",
-     "name": "技嘉",
-     "weight": 0.99,
-     "shares": 28953169
-    },
-    {
-     "code": "3702",
-     "name": "大聯大",
-     "weight": 0.96,
-     "shares": 80810817
-    },
-    {
-     "code": "2356",
-     "name": "英業達",
-     "weight": 0.95,
-     "shares": 167328339
-    },
-    {
-     "code": "6285",
-     "name": "啟碁",
-     "weight": 0.93,
-     "shares": 24054109
-    },
-    {
-     "code": "2347",
-     "name": "聯強",
-     "weight": 0.86,
-     "shares": 83477977
+     "weight": 1.31,
+     "shares": 56860133
     },
     {
      "code": "6505",
      "name": "台塑化",
-     "weight": 0.83,
-     "shares": 80814560
+     "weight": 1.14,
+     "shares": 107156973
     },
     {
-     "code": "2377",
-     "name": "微星",
-     "weight": 0.77,
-     "shares": 41719583
+     "code": "2880",
+     "name": "華南金",
+     "weight": 1.01,
+     "shares": 201771664
+    },
+    {
+     "code": "3702",
+     "name": "大聯大",
+     "weight": 1.0,
+     "shares": 80490561
+    },
+    {
+     "code": "6239",
+     "name": "力成",
+     "weight": 0.96,
+     "shares": 36269811
+    },
+    {
+     "code": "6285",
+     "name": "啟碁",
+     "weight": 0.96,
+     "shares": 24067726
+    },
+    {
+     "code": "2886",
+     "name": "兆豐金",
+     "weight": 0.94,
+     "shares": 156036813
+    },
+    {
+     "code": "2356",
+     "name": "英業達",
+     "weight": 0.93,
+     "shares": 165732346
+    },
+    {
+     "code": "2376",
+     "name": "技嘉",
+     "weight": 0.88,
+     "shares": 26469591
+    },
+    {
+     "code": "2347",
+     "name": "聯強",
+     "weight": 0.85,
+     "shares": 82427965
     },
     {
      "code": "2027",
      "name": "大成鋼",
-     "weight": 0.76,
-     "shares": 116104559
+     "weight": 0.77,
+     "shares": 115444527
     },
     {
      "code": "2324",
      "name": "仁寶",
-     "weight": 0.76,
-     "shares": 212227038
+     "weight": 0.77,
+     "shares": 210071621
     },
     {
-     "code": "2474",
-     "name": "可成",
-     "weight": 0.72,
-     "shares": 26839114
+     "code": "2377",
+     "name": "微星",
+     "weight": 0.75,
+     "shares": 41473669
     },
     {
      "code": "1102",
      "name": "亞泥",
      "weight": 0.71,
-     "shares": 159892384
+     "shares": 158715325
+    },
+    {
+     "code": "2474",
+     "name": "可成",
+     "weight": 0.71,
+     "shares": 26584969
     },
     {
      "code": "2353",
      "name": "宏碁",
      "weight": 0.6,
-     "shares": 148648538
+     "shares": 147933016
     },
     {
-     "code": "2454",
-     "name": "聯發科",
-     "weight": 0.53,
-     "shares": 1018673
+     "code": "3706",
+     "name": "神達",
+     "weight": 0.6,
+     "shares": 58310065
     },
     {
      "code": "3005",
      "name": "神基",
-     "weight": 0.53,
-     "shares": 31189869
-    },
-    {
-     "code": "3711",
-     "name": "日月光投控",
-     "weight": 0.53,
-     "shares": 7233847
+     "weight": 0.54,
+     "shares": 30885396
     },
     {
      "code": "3023",
      "name": "信邦",
-     "weight": 0.5,
-     "shares": 11909945
+     "weight": 0.53,
+     "shares": 11852694
+    },
+    {
+     "code": "5269",
+     "name": "祥碩",
+     "weight": 0.53,
+     "shares": 2718584
     },
     {
      "code": "6213",
      "name": "聯茂",
-     "weight": 0.5,
-     "shares": 8288872
+     "weight": 0.51,
+     "shares": 9149527
     },
     {
      "code": "1513",
      "name": "中興電",
      "weight": 0.47,
-     "shares": 24206745
+     "shares": 24005274
     },
     {
      "code": "2385",
      "name": "群光",
      "weight": 0.47,
-     "shares": 34937853
-    },
-    {
-     "code": "3706",
-     "name": "神達",
-     "weight": 0.44,
-     "shares": 43939640
+     "shares": 34631355
     },
     {
      "code": "9904",
      "name": "寶成",
      "weight": 0.39,
-     "shares": 116742625
-    },
-    {
-     "code": "5269",
-     "name": "祥碩",
-     "weight": 0.38,
-     "shares": 2000768
+     "shares": 116097044
     },
     {
      "code": "2645",
      "name": "長榮航太",
      "weight": 0.35,
-     "shares": 14190961
+     "shares": 14041849
+    },
+    {
+     "code": "2454",
+     "name": "聯發科",
+     "weight": 0.27,
+     "shares": 546438
+    },
+    {
+     "code": "3711",
+     "name": "日月光投控",
+     "weight": 0.27,
+     "shares": 3873525
     },
     {
      "code": "2105",
      "name": "正新",
-     "weight": 0.25,
-     "shares": 65184097
+     "weight": 0.14,
+     "shares": 34895372
     }
    ],
    "name": "元大高股息"

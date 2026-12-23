@@ -1857,15 +1857,15 @@
    },
    {
     "name": "投信",
-    "buy": 49062277418.0,
-    "sell": 56781244795.0,
-    "net": -7718967377.0
+    "buy": 50663480718.0,
+    "sell": 60175010008.0,
+    "net": -9511529290.0
    },
    {
     "name": "外資及陸資(不含外資自營商)",
-    "buy": 264355062809.0,
-    "sell": 253965524739.0,
-    "net": 10389538070.0
+    "buy": 265642324574.0,
+    "sell": 255204831504.0,
+    "net": 10437493070.0
    },
    {
     "name": "外資自營商",
@@ -1875,9 +1875,9 @@
    },
    {
     "name": "合計",
-    "buy": 319899855506.0,
-    "sell": 323103814158.0,
-    "net": -3203958652.0
+    "buy": 322788320571.0,
+    "sell": 327736886136.0,
+    "net": -4948565565.0
    }
   ],
   "institutional_top_buy": [
@@ -1914,20 +1914,20 @@
     "total_net_lots": 5861.39
    },
    {
+    "code": "2451",
+    "name": "創見",
+    "foreign_net_lots": -1311.872,
+    "trust_net_lots": 6605.0,
+    "dealer_net_lots": 51.964,
+    "total_net_lots": 5345.092
+   },
+   {
     "code": "3596",
     "name": "智易",
     "foreign_net_lots": 2039.735,
     "trust_net_lots": 3073.0,
     "dealer_net_lots": 117.679,
     "total_net_lots": 5230.414
-   },
-   {
-    "code": "3037",
-    "name": "欣興",
-    "foreign_net_lots": 5907.547,
-    "trust_net_lots": -1651.363,
-    "dealer_net_lots": 179.957,
-    "total_net_lots": 4436.141
    },
    {
     "code": "2324",
@@ -1949,17 +1949,17 @@
     "code": "1303",
     "name": "南亞",
     "foreign_net_lots": 27223.038,
-    "trust_net_lots": -24152.794,
+    "trust_net_lots": -24194.794,
     "dealer_net_lots": 815.277,
-    "total_net_lots": 3885.521
+    "total_net_lots": 3843.521
    },
    {
-    "code": "2451",
-    "name": "創見",
-    "foreign_net_lots": -1311.872,
-    "trust_net_lots": 5120.0,
-    "dealer_net_lots": 51.964,
-    "total_net_lots": 3860.092
+    "code": "2412",
+    "name": "中華電",
+    "foreign_net_lots": 2489.491,
+    "trust_net_lots": 954.65,
+    "dealer_net_lots": 137.254,
+    "total_net_lots": 3581.395
    }
   ],
   "institutional_top_sell": [
@@ -1967,9 +1967,9 @@
     "code": "2891",
     "name": "中信金",
     "foreign_net_lots": 110097.486,
-    "trust_net_lots": -133146.457,
+    "trust_net_lots": -133073.457,
     "dealer_net_lots": 1397.525,
-    "total_net_lots": -21651.446
+    "total_net_lots": -21578.446
    },
    {
     "code": "2886",

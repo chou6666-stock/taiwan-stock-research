@@ -1,18 +1,19 @@
 {
  "trade_date": "2026-12-23",
  "holders_date": "2026-12-18",
- "generated_at": "2026-12-23 19:16:32 UTC+08:00",
+ "generated_at": "2026-12-23 22:03:08 UTC+08:00",
  "categories": [
   {
    "codes": [
     "0050",
+    "00631L",
     "006208",
     "009816",
     "00922",
     "00850",
     "0052"
    ],
-   "desc": "追蹤大型權值股指數，台股多頭與存股族的核心部位。看點：與大盤的貼合度、費用率、規模與流動性；0050 與 006208 同追台灣50指數，可直接比較費用與規模。",
+   "desc": "追蹤大型權值股指數，台股多頭與存股族的核心部位。看點：與大盤的貼合度、費用率、規模與流動性；0050 與 006208 同追台灣50指數，可直接比較費用與規模。00631L 元大台灣50正2 為台灣50指數單日正向2倍、每日重置、不配息，震盪盤有波動耗損，屬策略交易工具而非存股。",
    "id": "weight",
    "name": "權值股 ETF",
    "items": [
@@ -31,8 +32,24 @@
      "est_nav": 86.97,
      "premium_pct": 0.09,
      "est_scale": 2458206355000.0,
-     "scale_date": "2026-12-23",
-     "holders": 4173747.0
+     "scale_date": "2026-12-23"
+    },
+    {
+     "code": "00631L",
+     "name": "元大台灣50正2",
+     "market": "上市",
+     "close": 22.3,
+     "change": -1.86,
+     "change_pct": -7.7,
+     "volume_lots": 586903,
+     "trade_value": 13498137311.0,
+     "transactions": 130695.0,
+     "units": 11461348000.0,
+     "units_change": 50000000.0,
+     "est_nav": 22.3,
+     "premium_pct": 0.0,
+     "est_scale": 278166915960.0,
+     "scale_date": "2026-12-23"
     },
     {
      "code": "006208",
@@ -49,8 +66,7 @@
      "est_nav": 195.65,
      "premium_pct": 0.26,
      "est_scale": 403783921800.0,
-     "scale_date": "2026-12-23",
-     "holders": 768595.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "009816",
@@ -67,8 +83,7 @@
      "est_nav": 12.75,
      "premium_pct": 0.0,
      "est_scale": 216310187680.0,
-     "scale_date": "2026-12-23",
-     "holders": 1041153.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00922",
@@ -85,8 +100,7 @@
      "est_nav": 31.61,
      "premium_pct": 0.06,
      "est_scale": 71821103120.0,
-     "scale_date": "2026-12-23",
-     "holders": 202840.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00850",
@@ -103,8 +117,7 @@
      "est_nav": 72.23,
      "premium_pct": 0.24,
      "est_scale": 31742442160.0,
-     "scale_date": "2026-12-23",
-     "holders": 80418.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "0052",
@@ -121,8 +134,7 @@
      "est_nav": 50.87,
      "premium_pct": 0.06,
      "est_scale": 142042295000.0,
-     "scale_date": "2026-12-23",
-     "holders": 468713.0
+     "scale_date": "2026-12-23"
     }
    ]
   },
@@ -155,8 +167,7 @@
      "est_nav": 25.92,
      "premium_pct": -0.19,
      "est_scale": 566520206200.0,
-     "scale_date": "2026-12-23",
-     "holders": 1672096.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "0056",
@@ -173,8 +184,7 @@
      "est_nav": 44.32,
      "premium_pct": 0.0,
      "est_scale": 721574552720.0,
-     "scale_date": "2026-12-23",
-     "holders": 1861990.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00878",
@@ -191,8 +201,7 @@
      "est_nav": 27.44,
      "premium_pct": 0.04,
      "est_scale": 578782945200.0,
-     "scale_date": "2026-12-23",
-     "holders": 1856748.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00918",
@@ -209,8 +218,7 @@
      "est_nav": 27.46,
      "premium_pct": -0.11,
      "est_scale": 149142371560.0,
-     "scale_date": "2026-12-23",
-     "holders": 434195.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00929",
@@ -227,8 +235,7 @@
      "est_nav": 22.88,
      "premium_pct": 0.04,
      "est_scale": 151829944260.0,
-     "scale_date": "2026-12-23",
-     "holders": 525155.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00713",
@@ -245,8 +252,7 @@
      "est_nav": 57.5,
      "premium_pct": 0.0,
      "est_scale": 98841175040.0,
-     "scale_date": "2026-12-23",
-     "holders": 273093.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00940",
@@ -263,8 +269,7 @@
      "est_nav": 11.36,
      "premium_pct": -0.53,
      "est_scale": 56520947500.0,
-     "scale_date": "2026-12-23",
-     "holders": 303073.0
+     "scale_date": "2026-12-23"
     }
    ]
   },
@@ -298,8 +303,7 @@
      "est_nav": 18.78,
      "premium_pct": -0.69,
      "est_scale": 243879685530.00003,
-     "scale_date": "2026-12-23",
-     "holders": 1034696.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00406A",
@@ -316,8 +320,7 @@
      "est_nav": 5.82,
      "premium_pct": 0.69,
      "est_scale": 189553658780.0,
-     "scale_date": "2026-12-23",
-     "holders": 755420.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00403A",
@@ -334,8 +337,7 @@
      "est_nav": 7.15,
      "premium_pct": -0.56,
      "est_scale": 109125614020.0,
-     "scale_date": "2026-12-23",
-     "holders": 801263.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00991A",
@@ -352,8 +354,7 @@
      "est_nav": 10.43,
      "premium_pct": -0.58,
      "est_scale": 51161498360.00001,
-     "scale_date": "2026-12-23",
-     "holders": 321414.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00992A",
@@ -370,8 +371,7 @@
      "est_nav": 10.77,
      "premium_pct": -0.37,
      "est_scale": 37722175750.0,
-     "scale_date": "2026-12-23",
-     "holders": 207356.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00982A",
@@ -388,8 +388,7 @@
      "est_nav": 14.96,
      "premium_pct": 0.07,
      "est_scale": 39029610600.0,
-     "scale_date": "2026-12-23",
-     "holders": 182025.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00985A",
@@ -406,8 +405,7 @@
      "est_nav": 16.04,
      "premium_pct": -0.25,
      "est_scale": 24607478320.0,
-     "scale_date": "2026-12-23",
-     "holders": 152456.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00980A",
@@ -424,8 +422,7 @@
      "est_nav": 15.84,
      "premium_pct": -0.38,
      "est_scale": 14477478600.0,
-     "scale_date": "2026-12-23",
-     "holders": 74126.0
+     "scale_date": "2026-12-23"
     }
    ]
   },
@@ -458,8 +455,7 @@
      "est_nav": 26.2842,
      "premium_pct": -0.05,
      "est_scale": 148148299178.4,
-     "scale_date": "2026-12-23",
-     "holders": 212334.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00937B",
@@ -476,8 +472,7 @@
      "est_nav": 14.2754,
      "premium_pct": -0.18,
      "est_scale": 228972417115.5,
-     "scale_date": "2026-12-23",
-     "holders": 193551.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00687B",
@@ -494,8 +489,7 @@
      "est_nav": 27.2704,
      "premium_pct": 0.07,
      "est_scale": 102692211689.704,
-     "scale_date": "2026-12-23",
-     "holders": 135774.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00795B",
@@ -512,8 +506,7 @@
      "est_nav": 26.3885,
      "premium_pct": 0.01,
      "est_scale": 37656853774.799995,
-     "scale_date": "2026-12-23",
-     "holders": 33470.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00751B",
@@ -530,8 +523,7 @@
      "est_nav": 30.4406,
      "premium_pct": -0.17,
      "est_scale": 154201824777.0,
-     "scale_date": "2026-12-23",
-     "holders": 61669.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00865B",
@@ -548,8 +540,7 @@
      "est_nav": 51.2824,
      "premium_pct": 0.23,
      "est_scale": 17759866622.4,
-     "scale_date": "2026-12-23",
-     "holders": 11238.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00859B",
@@ -566,14 +557,12 @@
      "est_nav": 42.0839,
      "premium_pct": 0.23,
      "est_scale": 1623234798.9,
-     "scale_date": "2026-12-23",
-     "holders": 2248.0
+     "scale_date": "2026-12-23"
     }
    ]
   },
   {
    "codes": [
-    "00631L",
     "00685L",
     "00632R",
     "00662",
@@ -586,24 +575,6 @@
    "id": "hot",
    "name": "市場常聊",
    "items": [
-    {
-     "code": "00631L",
-     "name": "元大台灣50正2",
-     "market": "上市",
-     "close": 22.3,
-     "change": -1.86,
-     "change_pct": -7.7,
-     "volume_lots": 586903,
-     "trade_value": 13498137311.0,
-     "transactions": 130695.0,
-     "units": 11461348000.0,
-     "units_change": 50000000.0,
-     "est_nav": 22.3,
-     "premium_pct": 0.0,
-     "est_scale": 278166915960.0,
-     "scale_date": "2026-12-23",
-     "holders": 434948.0
-    },
     {
      "code": "00685L",
      "name": "群益臺灣加權正2",
@@ -619,8 +590,7 @@
      "est_nav": 7.19,
      "premium_pct": 0.0,
      "est_scale": 93815257520.0,
-     "scale_date": "2026-12-23",
-     "holders": 259302.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00632R",
@@ -637,8 +607,7 @@
      "est_nav": 11.68,
      "premium_pct": 0.17,
      "est_scale": 25443680730.600002,
-     "scale_date": "2026-12-23",
-     "holders": 50502.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00662",
@@ -655,8 +624,7 @@
      "est_nav": 23.39,
      "premium_pct": -0.43,
      "est_scale": 117830516550.0,
-     "scale_date": "2026-12-23",
-     "holders": 139430.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00830",
@@ -673,8 +641,7 @@
      "est_nav": 70.7,
      "premium_pct": -1.34,
      "est_scale": 73473271300.0,
-     "scale_date": "2026-12-23",
-     "holders": 209309.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00646",
@@ -691,8 +658,7 @@
      "est_nav": 76.43,
      "premium_pct": -0.24,
      "est_scale": 50229235800.0,
-     "scale_date": "2026-12-23",
-     "holders": 123646.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00891",
@@ -709,8 +675,7 @@
      "est_nav": 26.43,
      "premium_pct": 0.15,
      "est_scale": 65263854699.99999,
-     "scale_date": "2026-12-23",
-     "holders": 225658.0
+     "scale_date": "2026-12-23"
     },
     {
      "code": "00910",
@@ -727,13 +692,14 @@
      "est_nav": 51.9044,
      "premium_pct": -1.07,
      "est_scale": 5495480680.0,
-     "scale_date": "2026-12-23",
-     "holders": 34985.0
+     "scale_date": "2026-12-23"
     }
    ]
   }
  ],
- "errors": [],
+ "errors": [
+  "TDCC holders: <urlopen error timed out>"
+ ],
  "sources": [
   "臺灣證券交易所 OpenAPI：上市個股日成交資訊 (STOCK_DAY_ALL)",
   "證券櫃檯買賣中心 OpenAPI：上櫃股票行情 (tpex_mainboard_quotes)",

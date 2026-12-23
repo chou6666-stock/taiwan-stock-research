@@ -431,15 +431,15 @@
   },
   {
    "name": "投信",
-   "buy": 49062277418.0,
-   "sell": 56781244795.0,
-   "net": -7718967377.0
+   "buy": 50663480718.0,
+   "sell": 60175010008.0,
+   "net": -9511529290.0
   },
   {
    "name": "外資及陸資(不含外資自營商)",
-   "buy": 264355062809.0,
-   "sell": 253965524739.0,
-   "net": 10389538070.0
+   "buy": 265642324574.0,
+   "sell": 255204831504.0,
+   "net": 10437493070.0
   },
   {
    "name": "外資自營商",
@@ -449,9 +449,9 @@
   },
   {
    "name": "合計",
-   "buy": 319899855506.0,
-   "sell": 323103814158.0,
-   "net": -3203958652.0
+   "buy": 322788320571.0,
+   "sell": 327736886136.0,
+   "net": -4948565565.0
   }
  ],
  "institutional_top_buy": [
@@ -488,20 +488,20 @@
    "total_net_lots": 5861.39
   },
   {
+   "code": "2451",
+   "name": "創見",
+   "foreign_net_lots": -1311.872,
+   "trust_net_lots": 6605.0,
+   "dealer_net_lots": 51.964,
+   "total_net_lots": 5345.092
+  },
+  {
    "code": "3596",
    "name": "智易",
    "foreign_net_lots": 2039.735,
    "trust_net_lots": 3073.0,
    "dealer_net_lots": 117.679,
    "total_net_lots": 5230.414
-  },
-  {
-   "code": "3037",
-   "name": "欣興",
-   "foreign_net_lots": 5907.547,
-   "trust_net_lots": -1651.363,
-   "dealer_net_lots": 179.957,
-   "total_net_lots": 4436.141
   },
   {
    "code": "2324",
@@ -523,17 +523,17 @@
    "code": "1303",
    "name": "南亞",
    "foreign_net_lots": 27223.038,
-   "trust_net_lots": -24152.794,
+   "trust_net_lots": -24194.794,
    "dealer_net_lots": 815.277,
-   "total_net_lots": 3885.521
+   "total_net_lots": 3843.521
   },
   {
-   "code": "2451",
-   "name": "創見",
-   "foreign_net_lots": -1311.872,
-   "trust_net_lots": 5120.0,
-   "dealer_net_lots": 51.964,
-   "total_net_lots": 3860.092
+   "code": "2412",
+   "name": "中華電",
+   "foreign_net_lots": 2489.491,
+   "trust_net_lots": 954.65,
+   "dealer_net_lots": 137.254,
+   "total_net_lots": 3581.395
   }
  ],
  "institutional_top_sell": [
@@ -541,9 +541,9 @@
    "code": "2891",
    "name": "中信金",
    "foreign_net_lots": 110097.486,
-   "trust_net_lots": -133146.457,
+   "trust_net_lots": -133073.457,
    "dealer_net_lots": 1397.525,
-   "total_net_lots": -21651.446
+   "total_net_lots": -21578.446
   },
   {
    "code": "2886",
@@ -655,8 +655,8 @@
   {
    "name": "投信",
    "buy": 3928771007.0,
-   "sell": 4455723072.0,
-   "net": -526952065.0
+   "sell": 4862113072.0,
+   "net": -933342065.0
   },
   {
    "name": "自營商合計",
@@ -679,8 +679,8 @@
   {
    "name": "三大法人合計*",
    "buy": 59183847054.0,
-   "sell": 65198659160.0,
-   "net": -6014812106.0
+   "sell": 65605049160.0,
+   "net": -6421202106.0
   }
  ],
  "breadth_tpex": {
@@ -692,6 +692,6 @@
   "status": "semi_auto",
   "note": "證交所買賣日報表查詢系統 (bsr.twse.com.tw/bshtm) 為逐檔查詢且需圖形驗證碼，不適合自動大量抓取。本站以三大法人個股買賣超與融資融券變化作為自動籌碼訊號逐日累積；具名分點明細由人工/AI 定期查證後更新於靜態分析區。"
  },
- "generated_at": "2026-12-23 19:08:29 UTC+08:00",
+ "generated_at": "2026-12-23 21:47:39 UTC+08:00",
  "disclaimer": "資料來源為證交所與櫃買中心官方公開資料，僅供研究參考，非投資建議。"
 }

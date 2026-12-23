@@ -108,15 +108,19 @@ def fetch_ctbc_all(known_dates=()):
     tok = post(base + "home/AuthToken?token=www.ctbcinvestments.com",
                {"token": "www.ctbcinvestments.com"}, hdr, retries=4)["Data"]["token"]
     today = datetime.date.today()
-    snaps, seen = [], set()
+    snaps, seen, last_err = [], set(), ""
     for back in range(0, 7):
         day = (today - datetime.timedelta(days=back)).isoformat()
         try:
-            d = post(base + "etf/Buyback?token={tok}",
+            # 注意 f-string：2026-12-19 回補版漏了 f，token 變成字面 {tok}，
+            # 中信端驗證不過、每天回空值，00406A 因此連續缺席。
+            d = post(base + f"etf/Buyback?token={tok}",
                      {"FID": "E0038", "StartDate": day, "token": tok}, hdr, retries=2)["Data"]
-        except Exception:  # noqa: BLE001 - 單日失敗不擋其他日期回補
+        except Exception as e:  # noqa: BLE001 - 單日失敗不擋其他日期回補
+            last_err = f"{day}: {type(e).__name__} {e}"
             continue
         if not d or not d.get("Detail"):
+            last_err = f"{day}: empty Detail"
             continue
         meta = d["Data"][0]
         stocks = []
@@ -135,7 +139,7 @@ def fetch_ctbc_all(known_dates=()):
                               num(meta.get("基金淨資產價值")),
                               num(meta.get("已發行受益權單位總數")), stocks))
     if not snaps:
-        raise RuntimeError("ctbc empty")
+        raise RuntimeError(f"ctbc empty ({last_err})" if last_err else "ctbc empty")
     snaps.sort(key=lambda x: x["date"])
     return snaps
 

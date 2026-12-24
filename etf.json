@@ -1,7 +1,7 @@
 {
  "trade_date": "2026-12-24",
- "holders_date": "2026-12-18",
- "generated_at": "2026-12-24 23:48:07 UTC+08:00",
+ "holders_date": "2026-12-24",
+ "generated_at": "2026-12-25 07:42:49 UTC+08:00",
  "categories": [
   {
    "codes": [
@@ -33,7 +33,7 @@
      "premium_pct": 0.2,
      "est_scale": 2361616200000.0,
      "scale_date": "2026-12-24",
-     "holders": 4173747.0
+     "holders": 4172130.0
     },
     {
      "code": "00631L",
@@ -51,7 +51,7 @@
      "premium_pct": 0.34,
      "est_scale": 254965402800.00003,
      "scale_date": "2026-12-24",
-     "holders": 434948.0
+     "holders": 429895.0
     },
     {
      "code": "006208",
@@ -69,7 +69,7 @@
      "premium_pct": 0.27,
      "est_scale": 388079601000.0,
      "scale_date": "2026-12-24",
-     "holders": 768595.0
+     "holders": 770232.0
     },
     {
      "code": "009816",
@@ -87,7 +87,7 @@
      "premium_pct": 0.15,
      "est_scale": 209225511000.0,
      "scale_date": "2026-12-24",
-     "holders": 1041153.0
+     "holders": 1041735.0
     },
     {
      "code": "00922",
@@ -105,7 +105,7 @@
      "premium_pct": -0.25,
      "est_scale": 68963094460.0,
      "scale_date": "2026-12-24",
-     "holders": 202840.0
+     "holders": 202756.0
     },
     {
      "code": "00850",
@@ -123,7 +123,7 @@
      "premium_pct": -0.11,
      "est_scale": 30513130120.0,
      "scale_date": "2026-12-24",
-     "holders": 80418.0
+     "holders": 80384.0
     },
     {
      "code": "0052",
@@ -141,7 +141,7 @@
      "premium_pct": 0.17,
      "est_scale": 136075930000.0,
      "scale_date": "2026-12-24",
-     "holders": 468713.0
+     "holders": 467344.0
     }
    ]
   },
@@ -175,7 +175,7 @@
      "premium_pct": -0.42,
      "est_scale": 562195339200.0,
      "scale_date": "2026-12-24",
-     "holders": 1672096.0
+     "holders": 1672032.0
     },
     {
      "code": "0056",
@@ -193,7 +193,7 @@
      "premium_pct": -0.16,
      "est_scale": 709310956200.0,
      "scale_date": "2026-12-24",
-     "holders": 1861990.0
+     "holders": 1866804.0
     },
     {
      "code": "00878",
@@ -211,7 +211,7 @@
      "premium_pct": -0.04,
      "est_scale": 570565669700.0,
      "scale_date": "2026-12-24",
-     "holders": 1856748.0
+     "holders": 1862103.0
     },
     {
      "code": "00918",
@@ -229,7 +229,7 @@
      "premium_pct": -0.18,
      "est_scale": 147385069440.0,
      "scale_date": "2026-12-24",
-     "holders": 434195.0
+     "holders": 437337.0
     },
     {
      "code": "00929",
@@ -247,7 +247,7 @@
      "premium_pct": 0.13,
      "est_scale": 148871900320.0,
      "scale_date": "2026-12-24",
-     "holders": 525155.0
+     "holders": 525153.0
     },
     {
      "code": "00713",
@@ -265,7 +265,7 @@
      "premium_pct": -0.02,
      "est_scale": 98107374880.0,
      "scale_date": "2026-12-24",
-     "holders": 273093.0
+     "holders": 273546.0
     },
     {
      "code": "00940",
@@ -283,7 +283,7 @@
      "premium_pct": -0.35,
      "est_scale": 55810146400.0,
      "scale_date": "2026-12-24",
-     "holders": 303073.0
+     "holders": 302356.0
     }
    ]
   },
@@ -318,7 +318,7 @@
      "premium_pct": 0.05,
      "est_scale": 227072905020.0,
      "scale_date": "2026-12-24",
-     "holders": 1034696.0
+     "holders": 1037371.0
     },
     {
      "code": "00406A",
@@ -336,7 +336,7 @@
      "premium_pct": 0.33,
      "est_scale": 184671441460.0,
      "scale_date": "2026-12-24",
-     "holders": 755420.0
+     "holders": 783786.0
     },
     {
      "code": "00403A",
@@ -354,7 +354,7 @@
      "premium_pct": 0.0,
      "est_scale": 102935110850.0,
      "scale_date": "2026-12-24",
-     "holders": 801263.0
+     "holders": 801261.0
     },
     {
      "code": "00991A",
@@ -372,7 +372,7 @@
      "premium_pct": 0.28,
      "est_scale": 47601643880.0,
      "scale_date": "2026-12-24",
-     "holders": 321414.0
+     "holders": 322118.0
     },
     {
      "code": "00992A",
@@ -390,7 +390,7 @@
      "premium_pct": 0.09,
      "est_scale": 34905154900.0,
      "scale_date": "2026-12-24",
-     "holders": 207356.0
+     "holders": 207814.0
     },
     {
      "code": "00982A",
@@ -408,7 +408,7 @@
      "premium_pct": 0.26,
      "est_scale": 36972682560.0,
      "scale_date": "2026-12-24",
-     "holders": 182025.0
+     "holders": 182046.0
     },
     {
      "code": "00985A",
@@ -426,7 +426,7 @@
      "premium_pct": 0.0,
      "est_scale": 23368357670.0,
      "scale_date": "2026-12-24",
-     "holders": 152456.0
+     "holders": 152263.0
     },
     {
      "code": "00980A",
@@ -444,7 +444,7 @@
      "premium_pct": -0.06,
      "est_scale": 13625355900.0,
      "scale_date": "2026-12-24",
-     "holders": 74126.0
+     "holders": 74090.0
     }
    ]
   },
@@ -478,7 +478,7 @@
      "premium_pct": 0.15,
      "est_scale": 148053174283.6,
      "scale_date": "2026-12-24",
-     "holders": 212334.0
+     "holders": 212373.0
     },
     {
      "code": "00937B",
@@ -496,7 +496,7 @@
      "premium_pct": 0.08,
      "est_scale": 228684141625.5,
      "scale_date": "2026-12-24",
-     "holders": 193551.0
+     "holders": 193234.0
     },
     {
      "code": "00687B",
@@ -514,7 +514,7 @@
      "premium_pct": 0.14,
      "est_scale": 102519862010.89401,
      "scale_date": "2026-12-24",
-     "holders": 135774.0
+     "holders": 135815.0
     },
     {
      "code": "00795B",
@@ -532,7 +532,7 @@
      "premium_pct": 0.09,
      "est_scale": 37805647672.799995,
      "scale_date": "2026-12-24",
-     "holders": 33470.0
+     "holders": 33507.0
     },
     {
      "code": "00751B",
@@ -550,7 +550,7 @@
      "premium_pct": 0.18,
      "est_scale": 154261057232.1,
      "scale_date": "2026-12-24",
-     "holders": 61669.0
+     "holders": 61699.0
     },
     {
      "code": "00865B",
@@ -568,7 +568,7 @@
      "premium_pct": 0.37,
      "est_scale": 17783355504.8,
      "scale_date": "2026-12-24",
-     "holders": 11238.0
+     "holders": 11348.0
     },
     {
      "code": "00859B",
@@ -586,7 +586,7 @@
      "premium_pct": 0.33,
      "est_scale": 1662855994.9,
      "scale_date": "2026-12-24",
-     "holders": 2248.0
+     "holders": 2275.0
     }
    ]
   },
@@ -620,7 +620,7 @@
      "premium_pct": -0.26,
      "est_scale": 86555635840.0,
      "scale_date": "2026-12-24",
-     "holders": 259302.0
+     "holders": 257865.0
     },
     {
      "code": "00632R",
@@ -638,7 +638,7 @@
      "premium_pct": -0.18,
      "est_scale": 26441472131.8,
      "scale_date": "2026-12-24",
-     "holders": 50502.0
+     "holders": 53163.0
     },
     {
      "code": "00662",
@@ -656,7 +656,7 @@
      "premium_pct": 0.17,
      "est_scale": 119255913600.0,
      "scale_date": "2026-12-24",
-     "holders": 139430.0
+     "holders": 138899.0
     },
     {
      "code": "00830",
@@ -674,7 +674,7 @@
      "premium_pct": -0.1,
      "est_scale": 74527322100.0,
      "scale_date": "2026-12-24",
-     "holders": 209309.0
+     "holders": 207711.0
     },
     {
      "code": "00646",
@@ -692,7 +692,7 @@
      "premium_pct": 0.22,
      "est_scale": 50617741950.0,
      "scale_date": "2026-12-24",
-     "holders": 123646.0
+     "holders": 123954.0
     },
     {
      "code": "00891",
@@ -710,7 +710,7 @@
      "premium_pct": 0.41,
      "est_scale": 62007158700.0,
      "scale_date": "2026-12-24",
-     "holders": 225658.0
+     "holders": 225881.0
     },
     {
      "code": "00910",
@@ -728,7 +728,7 @@
      "premium_pct": -0.37,
      "est_scale": 5407506670.0,
      "scale_date": "2026-12-24",
-     "holders": 34985.0
+     "holders": 34857.0
     }
    ]
   }

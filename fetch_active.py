@@ -104,9 +104,30 @@ def fetch_ctbc_all(known_dates=()):
     把漏掉那天的持股補進 history，不會被最新一日蓋掉而永久缺一筆。
     若官網忽略 StartDate 只回最新一日，去重後與原本行為相同。"""
     base = "https://www.ctbcinvestments.com.tw/API/"
-    hdr = {"Origin": "https://www.ctbcinvestments.com", "Referer": "https://www.ctbcinvestments.com/"}
-    tok = post(base + "home/AuthToken?token=www.ctbcinvestments.com",
-               {"token": "www.ctbcinvestments.com"}, hdr, retries=4)["Data"]["token"]
+    hdr = {"Origin": "https://www.ctbcinvestments.com", "Referer": "https://www.ctbcinvestments.com/",
+           "Accept": "application/json, text/plain, */*",
+           "Accept-Language": "zh-TW,zh;q=0.9"}
+    # 2026-12-23 修正 f-string 後仍連續回空（12/24 仍 7/8），而中信官網
+    # 12/24 有公布 58 檔持股，屬抓取路線問題。改走與 ezmoney 相同的
+    # curl_cffi Chrome 指紋（Actions 已 pip install curl-cffi），
+    # 並把 HTTP 狀態與回應片段寫進錯誤訊息，不再只剩 "empty"。
+    from curl_cffi import requests as cffi
+    sess = cffi.Session(impersonate="chrome")
+
+    def cpost(url, body, retries=3):
+        last = None
+        for i in range(retries):
+            try:
+                r = sess.post(url, json=body, headers=hdr, timeout=45)
+                if r.status_code != 200:
+                    raise RuntimeError(f"HTTP {r.status_code}: {r.text[:160]}")
+                return r.json()
+            except Exception as e:  # noqa: BLE001
+                last = e; time.sleep(3 * (i + 1))
+        raise last
+
+    tok = cpost(base + "home/AuthToken?token=www.ctbcinvestments.com",
+                {"token": "www.ctbcinvestments.com"}, retries=4)["Data"]["token"]
     today = datetime.date.today()
     snaps, seen, last_err = [], set(), ""
     for back in range(0, 7):
@@ -114,8 +135,8 @@ def fetch_ctbc_all(known_dates=()):
         try:
             # 注意 f-string：2026-12-19 回補版漏了 f，token 變成字面 {tok}，
             # 中信端驗證不過、每天回空值，00406A 因此連續缺席。
-            d = post(base + f"etf/Buyback?token={tok}",
-                     {"FID": "E0038", "StartDate": day, "token": tok}, hdr, retries=2)["Data"]
+            d = cpost(base + f"etf/Buyback?token={tok}",
+                      {"FID": "E0038", "StartDate": day, "token": tok}, retries=2)["Data"]
         except Exception as e:  # noqa: BLE001 - 單日失敗不擋其他日期回補
             last_err = f"{day}: {type(e).__name__} {e}"
             continue

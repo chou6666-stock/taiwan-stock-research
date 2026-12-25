@@ -1,7 +1,7 @@
 {
  "trade_date": "2026-12-24",
  "holders_date": "2026-12-24",
- "generated_at": "2026-12-25 07:59:38 UTC+08:00",
+ "generated_at": "2026-12-25 10:38:16 UTC+08:00",
  "categories": [
   {
    "codes": [
@@ -723,11 +723,11 @@
      "trade_value": 14582507.0,
      "transactions": 477.0,
      "units": 104939000.0,
-     "units_change": -500000.0,
+     "units_change": 0.0,
      "est_nav": 51.6896,
      "premium_pct": -0.37,
-     "est_scale": 5407506670.0,
-     "scale_date": "2026-12-24",
+     "est_scale": 5403309110.0,
+     "scale_date": "2026-12-25",
      "holders": 34857.0
     }
    ]

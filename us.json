@@ -1,6 +1,6 @@
 {
  "trade_date": "2026-12-24",
- "generated_at": "2026-12-25 07:52:19 UTC+08:00",
+ "generated_at": "2026-12-25 10:31:09 UTC+08:00",
  "items": [
   {
    "symbol": "^DJI",
@@ -36,10 +36,10 @@
   },
   {
    "symbol": "TSM",
-   "date": "2026-12-24",
-   "close": 348.11,
-   "change": -1.74,
-   "change_pct": -0.5,
+   "date": "2026-12-23",
+   "close": 349.85,
+   "change": 2.76,
+   "change_pct": 0.8,
    "name": "台積電ADR"
   },
   {
@@ -68,10 +68,10 @@
   },
   {
    "symbol": "TWD=X",
-   "date": "2026-12-23",
-   "close": 32.98,
-   "change": -0.09,
-   "change_pct": -0.28,
+   "date": "2026-12-24",
+   "close": 32.99,
+   "change": -0.07,
+   "change_pct": -0.21,
    "name": "美元/台幣"
   },
   {

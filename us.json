@@ -1,6 +1,6 @@
 {
  "trade_date": "2026-12-24",
- "generated_at": "2026-12-25 19:06:11 UTC+08:00",
+ "generated_at": "2026-12-25 23:34:07 UTC+08:00",
  "items": [
   {
    "symbol": "^DJI",
@@ -71,7 +71,7 @@
    "date": "2026-12-24",
    "close": 32.99,
    "change": -0.06,
-   "change_pct": -0.18,
+   "change_pct": -0.2,
    "name": "美元/台幣"
   },
   {

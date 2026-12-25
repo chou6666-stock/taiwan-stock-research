@@ -128,6 +128,18 @@ def fetch_ctbc_all(known_dates=()):
 
     tok = cpost(base + "home/AuthToken?token=www.ctbcinvestments.com",
                 {"token": "www.ctbcinvestments.com"}, retries=4)["Data"]["token"]
+    # 2026-12-25 第二版（curl_cffi）實跑：API 有回應但 Detail 連續 7 天皆空，
+    # 非封鎖。官網流程 AuthToken -> ETFCNOList -> Buyback，原程式跳過中間
+    # 步驟；先打 ETFCNOList 建立查詢狀態（端點大小寫未定，逐一試、失敗不擋）。
+    cno_note = ""
+    for ep in ("etf/ETFCNOList", "etf/ETFCnoList", "home/ETFCNOList"):
+        try:
+            r = cpost(base + f"{ep}?token={tok}",
+                      {"FID": "E0038", "token": tok}, retries=1)
+            cno_note = f"{ep} ok keys={list(r.keys()) if isinstance(r, dict) else type(r).__name__}"
+            break
+        except Exception as e:  # noqa: BLE001
+            cno_note = f"{ep} fail {type(e).__name__} {str(e)[:80]}"
     today = datetime.date.today()
     snaps, seen, last_err = [], set(), ""
     for back in range(0, 7):
@@ -137,11 +149,18 @@ def fetch_ctbc_all(known_dates=()):
             # 中信端驗證不過、每天回空值，00406A 因此連續缺席。
             d = cpost(base + f"etf/Buyback?token={tok}",
                       {"FID": "E0038", "StartDate": day, "token": tok}, retries=2)["Data"]
+            if not d or not d.get("Detail"):
+                # 變體：不帶 StartDate（取最新一日）再試一次
+                d2 = cpost(base + f"etf/Buyback?token={tok}",
+                           {"FID": "E0038", "token": tok}, retries=1)["Data"]
+                if d2 and d2.get("Detail"):
+                    d = d2
         except Exception as e:  # noqa: BLE001 - 單日失敗不擋其他日期回補
-            last_err = f"{day}: {type(e).__name__} {e}"
+            last_err = f"{day}: {type(e).__name__} {e} [{cno_note}]"
             continue
         if not d or not d.get("Detail"):
-            last_err = f"{day}: empty Detail"
+            keys = list(d.keys()) if isinstance(d, dict) else type(d).__name__
+            last_err = f"{day}: empty Detail keys={keys} [{cno_note}]"
             continue
         meta = d["Data"][0]
         stocks = []

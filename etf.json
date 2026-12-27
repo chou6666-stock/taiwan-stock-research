@@ -1,7 +1,7 @@
 {
  "trade_date": "2026-12-24",
  "holders_date": "2026-12-24",
- "generated_at": "2026-12-25 23:42:29 UTC+08:00",
+ "generated_at": "2026-12-28 07:54:59 UTC+08:00",
  "categories": [
   {
    "codes": [
@@ -557,7 +557,7 @@
      "name": "國泰US短期公債",
      "market": "上市",
      "close": 51.4,
-     "change": 0,
+     "change": 0.0,
      "change_pct": 0.0,
      "volume_lots": 1697,
      "trade_value": 87221766.0,

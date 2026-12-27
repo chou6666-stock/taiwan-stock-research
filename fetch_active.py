@@ -131,12 +131,33 @@ def fetch_ctbc_all(known_dates=()):
     # 2026-12-25 第二版（curl_cffi）實跑：API 有回應但 Detail 連續 7 天皆空，
     # 非封鎖。官網流程 AuthToken -> ETFCNOList -> Buyback，原程式跳過中間
     # 步驟；先打 ETFCNOList 建立查詢狀態（端點大小寫未定，逐一試、失敗不擋）。
-    cno_note = ""
+    # 2026-12-25 第三版實跑：ETFCNOList 有回應，但 Buyback Data 為 None，
+    # 疑寫死的 FID E0038 已變更。第四版改從 ETFCNOList 回傳清單找
+    # 00406A 對應的基金代號欄位，找不到才退回 E0038；失敗時把
+    # ResultCode/ResultMsg 與清單欄位名寫進錯誤訊息，下次不用猜。
+    fid, cno_note = "E0038", ""
     for ep in ("etf/ETFCNOList", "etf/ETFCnoList", "home/ETFCNOList"):
         try:
             r = cpost(base + f"{ep}?token={tok}",
-                      {"FID": "E0038", "token": tok}, retries=1)
-            cno_note = f"{ep} ok keys={list(r.keys()) if isinstance(r, dict) else type(r).__name__}"
+                      {"FID": fid, "token": tok}, retries=1)
+            rows = r.get("Data") if isinstance(r, dict) else None
+            if isinstance(rows, dict):
+                rows = rows.get("Detail") or rows.get("List") or [rows]
+            cno_note = (f"{ep} rc={r.get('ResultCode')} msg={r.get('ResultMsg')} "
+                        f"rows={len(rows) if isinstance(rows, list) else type(rows).__name__}")
+            if isinstance(rows, list):
+                for row in rows:
+                    if not isinstance(row, dict):
+                        continue
+                    if any("00406A" in str(v) for v in row.values()):
+                        for k, v in row.items():
+                            if k.upper() in ("FID", "FUNDID", "FUND_ID", "CNO", "ETFNO") and v:
+                                fid = str(v)
+                        cno_note += f" match00406A fid={fid} fields={list(row.keys())}"
+                        break
+                else:
+                    if rows and isinstance(rows[0], dict):
+                        cno_note += f" no00406A fields={list(rows[0].keys())}"
             break
         except Exception as e:  # noqa: BLE001
             cno_note = f"{ep} fail {type(e).__name__} {str(e)[:80]}"
@@ -148,11 +169,11 @@ def fetch_ctbc_all(known_dates=()):
             # 注意 f-string：2026-12-19 回補版漏了 f，token 變成字面 {tok}，
             # 中信端驗證不過、每天回空值，00406A 因此連續缺席。
             d = cpost(base + f"etf/Buyback?token={tok}",
-                      {"FID": "E0038", "StartDate": day, "token": tok}, retries=2)["Data"]
+                      {"FID": fid, "StartDate": day, "token": tok}, retries=2)["Data"]
             if not d or not d.get("Detail"):
                 # 變體：不帶 StartDate（取最新一日）再試一次
                 d2 = cpost(base + f"etf/Buyback?token={tok}",
-                           {"FID": "E0038", "token": tok}, retries=1)["Data"]
+                           {"FID": fid, "token": tok}, retries=1)["Data"]
                 if d2 and d2.get("Detail"):
                     d = d2
         except Exception as e:  # noqa: BLE001 - 單日失敗不擋其他日期回補

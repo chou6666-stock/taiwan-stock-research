@@ -236,12 +236,23 @@ def fetch_ctbc_all(known_dates=()):
         try:
             # 注意 f-string：2026-12-19 回補版漏了 f，token 變成字面 {tok}，
             # 中信端驗證不過、每天回空值，00406A 因此連續缺席。
-            d = buyback({"FID": fid, "StartDate": day})
-            if not d or not d.get("Detail"):
-                # 變體：不帶 StartDate（取最新一日）再試一次
-                d2 = buyback({"FID": fid})
-                if d2 and d2.get("Detail"):
-                    d = d2
+            # 2026-12-28 第五版實跑：token 通了（.com/query+body、FID=00682450），
+            # Buyback 回 SqlDateTime 溢位 -> StartDate 格式不對。逐一試日期格式。
+            d, fmt_err = None, ""
+            for sd in (day.replace("-", "/"), day, day.replace("-", ""),
+                       f"{day}T00:00:00", None):
+                try:
+                    body = {"FID": fid} if sd is None else {"FID": fid, "StartDate": sd}
+                    cand = buyback(body)
+                except Exception as e:  # noqa: BLE001
+                    fmt_err = f"{sd}: {e}"
+                    continue
+                if cand and cand.get("Detail"):
+                    d = cand
+                    break
+                fmt_err = f"{sd}: empty Detail"
+            if d is None:
+                raise RuntimeError(fmt_err)
         except Exception as e:  # noqa: BLE001 - 單日失敗不擋其他日期回補
             last_err = f"{day}: {type(e).__name__} {e} [{cno_note}]"
             continue

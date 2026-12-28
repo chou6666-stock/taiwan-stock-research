@@ -190,6 +190,7 @@ def fetch_ctbc_all(known_dates=()):
     # 00406A 對應的基金代號欄位，找不到才退回 E0038；失敗時把
     # ResultCode/ResultMsg 與清單欄位名寫進錯誤訊息，下次不用猜。
     fid = "E0038"
+    fid_candidates = [fid]
     rows = cno_resp.get("Data")
     if isinstance(rows, dict):
         rows = rows.get("Detail") or rows.get("List") or [rows]
@@ -201,10 +202,11 @@ def fetch_ctbc_all(known_dates=()):
             if not isinstance(row, dict):
                 continue
             if any("00406A" in str(v) for v in row.values()):
+                fid_candidates = [str(v) for v in row.values() if v]
                 for k, v in row.items():
                     if k.upper() in ("FID", "FUNDID", "FUND_ID", "CNO", "ETFNO") and v:
                         fid = str(v)
-                cno_note += f" match00406A fid={fid} fields={list(row.keys())}"
+                cno_note += f" match00406A row={row}"
                 break
         else:
             if rows and isinstance(rows[0], dict):
@@ -240,14 +242,16 @@ def fetch_ctbc_all(known_dates=()):
             # Buyback 回 SqlDateTime 溢位 -> StartDate 格式不對。逐一試日期格式。
             d, fmt_err = None, ""
             slash = day.replace("-", "/")
-            for label, body in (
-                    ("Start+End slash", {"FID": fid, "StartDate": slash, "EndDate": slash}),
-                    ("Date slash", {"FID": fid, "Date": slash}),
-                    ("TradeDate slash", {"FID": fid, "TradeDate": slash}),
-                    ("Start slash", {"FID": fid, "StartDate": slash}),
-                    ("Start+End iso", {"FID": fid, "StartDate": day, "EndDate": day}),
-                    ("all slash", {"FID": fid, "StartDate": slash, "EndDate": slash,
-                                   "Date": slash, "TradeDate": slash})):
+            nxt = (datetime.date.fromisoformat(day)
+                   + datetime.timedelta(days=1)).isoformat().replace("-", "/")
+            bodies = []
+            for cand_fid in fid_candidates:
+                bodies += [
+                    (f"{cand_fid} Start+End", {"FID": cand_fid, "StartDate": slash, "EndDate": slash}),
+                    (f"{cand_fid} next-day", {"FID": cand_fid, "StartDate": nxt, "EndDate": nxt}),
+                    (f"{cand_fid} CNO", {"CNO": cand_fid, "StartDate": slash, "EndDate": slash}),
+                ]
+            for label, body in bodies:
                 sd = label
                 try:
                     cand = buyback(body)

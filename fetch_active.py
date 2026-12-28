@@ -239,10 +239,17 @@ def fetch_ctbc_all(known_dates=()):
             # 2026-12-28 第五版實跑：token 通了（.com/query+body、FID=00682450），
             # Buyback 回 SqlDateTime 溢位 -> StartDate 格式不對。逐一試日期格式。
             d, fmt_err = None, ""
-            for sd in (day.replace("-", "/"), day, day.replace("-", ""),
-                       f"{day}T00:00:00", None):
+            slash = day.replace("-", "/")
+            for label, body in (
+                    ("Start+End slash", {"FID": fid, "StartDate": slash, "EndDate": slash}),
+                    ("Date slash", {"FID": fid, "Date": slash}),
+                    ("TradeDate slash", {"FID": fid, "TradeDate": slash}),
+                    ("Start slash", {"FID": fid, "StartDate": slash}),
+                    ("Start+End iso", {"FID": fid, "StartDate": day, "EndDate": day}),
+                    ("all slash", {"FID": fid, "StartDate": slash, "EndDate": slash,
+                                   "Date": slash, "TradeDate": slash})):
+                sd = label
                 try:
-                    body = {"FID": fid} if sd is None else {"FID": fid, "StartDate": sd}
                     cand = buyback(body)
                 except Exception as e:  # noqa: BLE001
                     fmt_err = f"{sd}: {e}"

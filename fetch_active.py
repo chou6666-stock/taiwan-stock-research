@@ -257,7 +257,7 @@ def fetch_ctbc_all(known_dates=()):
                 if cand and cand.get("Detail"):
                     d = cand
                     break
-                fmt_err = f"{sd}: empty Detail"
+                fmt_err = (f"{sd}: empty Detail cand={str(cand)[:400]}")
             if d is None:
                 raise RuntimeError(fmt_err)
         except Exception as e:  # noqa: BLE001 - 單日失敗不擋其他日期回補

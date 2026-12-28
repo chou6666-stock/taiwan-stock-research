@@ -126,8 +126,62 @@ def fetch_ctbc_all(known_dates=()):
                 last = e; time.sleep(3 * (i + 1))
         raise last
 
-    tok = cpost(base + "home/AuthToken?token=www.ctbcinvestments.com",
-                {"token": "www.ctbcinvestments.com"}, retries=4)["Data"]["token"]
+    # 2026-12-28 第四版實跑：ETFCNOList rc=1「Token 無效或過期，請重新
+    # 開啟網頁」——token 本身不被認可，疑與官網 session/cookie 綁定，
+    # 或 API host 應為 .com（官網頁面在 www.ctbcinvestments.com）。
+    # 第五版：先 GET 官網頁面建 session，再逐一試 host（.com/.com.tw）
+    # 與 token 傳遞方式（body/query+body/header），以 ETFCNOList
+    # ResultCode 判讀，採用第一個成功的組合；全部失敗則把每次
+    # rc/msg 寫進錯誤訊息。
+    for page in ("https://www.ctbcinvestments.com/",
+                 "https://www.ctbcinvestments.com/Etf/List"):
+        try:
+            sess.get(page, headers=hdr, timeout=30)
+        except Exception:  # noqa: BLE001 - 建 session 失敗不擋後續嘗試
+            pass
+    attempts = []
+
+    def try_combo(host):
+        b = f"https://www.ctbcinvestments.{host}/API/"
+        r = cpost(b + "home/AuthToken?token=www.ctbcinvestments.com",
+                  {"token": "www.ctbcinvestments.com"}, retries=2)
+        t = (r.get("Data") or {}).get("token")
+        attempts.append(f"{host} auth rc={r.get('ResultCode')} "
+                        f"msg={r.get('ResultMsg')} tok={'y' if t else 'n'}")
+        if not t:
+            return None
+        variants = [
+            ("body", b + "etf/ETFCNOList", {"FID": "E0038", "token": t}, hdr),
+            ("query+body", b + f"etf/ETFCNOList?token={t}",
+             {"FID": "E0038", "token": t}, hdr),
+            ("header", b + "etf/ETFCNOList", {"FID": "E0038"},
+             {**hdr, "Authorization": f"Bearer {t}", "token": t}),
+            ("empty-body", b + f"etf/ETFCNOList?token={t}", {"token": t}, hdr),
+        ]
+        for name, url, body, h in variants:
+            try:
+                resp = sess.post(url, json=body, headers=h, timeout=45)
+                j = resp.json()
+            except Exception as e:  # noqa: BLE001
+                attempts.append(f"{host}/{name} {type(e).__name__}")
+                continue
+            attempts.append(f"{host}/{name} rc={j.get('ResultCode')} "
+                            f"msg={j.get('ResultMsg')}")
+            if j.get("Data"):
+                return b, t, name, j
+        return None
+
+    combo = None
+    for host in ("com", "com.tw"):
+        try:
+            combo = try_combo(host)
+        except Exception as e:  # noqa: BLE001
+            attempts.append(f"{host} {type(e).__name__} {str(e)[:60]}")
+        if combo:
+            break
+    if not combo:
+        raise RuntimeError("ctbc token fail: " + " | ".join(attempts))
+    base, tok, tok_mode, cno_resp = combo
     # 2026-12-25 第二版（curl_cffi）實跑：API 有回應但 Detail 連續 7 天皆空，
     # 非封鎖。官網流程 AuthToken -> ETFCNOList -> Buyback，原程式跳過中間
     # 步驟；先打 ETFCNOList 建立查詢狀態（端點大小寫未定，逐一試、失敗不擋）。
@@ -135,32 +189,46 @@ def fetch_ctbc_all(known_dates=()):
     # 疑寫死的 FID E0038 已變更。第四版改從 ETFCNOList 回傳清單找
     # 00406A 對應的基金代號欄位，找不到才退回 E0038；失敗時把
     # ResultCode/ResultMsg 與清單欄位名寫進錯誤訊息，下次不用猜。
-    fid, cno_note = "E0038", ""
-    for ep in ("etf/ETFCNOList", "etf/ETFCnoList", "home/ETFCNOList"):
-        try:
-            r = cpost(base + f"{ep}?token={tok}",
-                      {"FID": fid, "token": tok}, retries=1)
-            rows = r.get("Data") if isinstance(r, dict) else None
-            if isinstance(rows, dict):
-                rows = rows.get("Detail") or rows.get("List") or [rows]
-            cno_note = (f"{ep} rc={r.get('ResultCode')} msg={r.get('ResultMsg')} "
-                        f"rows={len(rows) if isinstance(rows, list) else type(rows).__name__}")
-            if isinstance(rows, list):
-                for row in rows:
-                    if not isinstance(row, dict):
-                        continue
-                    if any("00406A" in str(v) for v in row.values()):
-                        for k, v in row.items():
-                            if k.upper() in ("FID", "FUNDID", "FUND_ID", "CNO", "ETFNO") and v:
-                                fid = str(v)
-                        cno_note += f" match00406A fid={fid} fields={list(row.keys())}"
-                        break
-                else:
-                    if rows and isinstance(rows[0], dict):
-                        cno_note += f" no00406A fields={list(rows[0].keys())}"
-            break
-        except Exception as e:  # noqa: BLE001
-            cno_note = f"{ep} fail {type(e).__name__} {str(e)[:80]}"
+    fid = "E0038"
+    rows = cno_resp.get("Data")
+    if isinstance(rows, dict):
+        rows = rows.get("Detail") or rows.get("List") or [rows]
+    cno_note = (f"base={base} mode={tok_mode} "
+                f"rows={len(rows) if isinstance(rows, list) else type(rows).__name__} "
+                f"attempts={' | '.join(attempts)}")
+    if isinstance(rows, list):
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            if any("00406A" in str(v) for v in row.values()):
+                for k, v in row.items():
+                    if k.upper() in ("FID", "FUNDID", "FUND_ID", "CNO", "ETFNO") and v:
+                        fid = str(v)
+                cno_note += f" match00406A fid={fid} fields={list(row.keys())}"
+                break
+        else:
+            if rows and isinstance(rows[0], dict):
+                cno_note += f" no00406A fields={list(rows[0].keys())}"
+
+    def buyback(body):
+        # 用 ETFCNOList 驗證成功的 token 傳遞方式打 Buyback
+        if tok_mode == "header":
+            r = sess.post(base + "etf/Buyback", json=body,
+                          headers={**hdr, "Authorization": f"Bearer {tok}",
+                                   "token": tok}, timeout=45)
+        elif tok_mode == "body":
+            r = sess.post(base + "etf/Buyback", json={**body, "token": tok},
+                          headers=hdr, timeout=45)
+        else:
+            r = sess.post(base + f"etf/Buyback?token={tok}",
+                          json={**body, "token": tok}, headers=hdr, timeout=45)
+        if r.status_code != 200:
+            raise RuntimeError(f"HTTP {r.status_code}: {r.text[:160]}")
+        j = r.json()
+        if not j.get("Data"):
+            raise RuntimeError(f"Buyback rc={j.get('ResultCode')} "
+                               f"msg={j.get('ResultMsg')}")
+        return j["Data"]
     today = datetime.date.today()
     snaps, seen, last_err = [], set(), ""
     for back in range(0, 7):
@@ -168,12 +236,10 @@ def fetch_ctbc_all(known_dates=()):
         try:
             # 注意 f-string：2026-12-19 回補版漏了 f，token 變成字面 {tok}，
             # 中信端驗證不過、每天回空值，00406A 因此連續缺席。
-            d = cpost(base + f"etf/Buyback?token={tok}",
-                      {"FID": fid, "StartDate": day, "token": tok}, retries=2)["Data"]
+            d = buyback({"FID": fid, "StartDate": day})
             if not d or not d.get("Detail"):
                 # 變體：不帶 StartDate（取最新一日）再試一次
-                d2 = cpost(base + f"etf/Buyback?token={tok}",
-                           {"FID": fid, "token": tok}, retries=1)["Data"]
+                d2 = buyback({"FID": fid})
                 if d2 and d2.get("Detail"):
                     d = d2
         except Exception as e:  # noqa: BLE001 - 單日失敗不擋其他日期回補

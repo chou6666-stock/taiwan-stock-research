@@ -195,7 +195,16 @@ footer{max-width:1080px;margin:0 auto;padding:6px 16px 20px;color:var(--muted);f
 <a href="#/dividend" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 16px;text-align:center;text-decoration:none;color:inherit">
 <div style="font-size:34px">📅</div><div style="font-size:19px;font-weight:800;margin-top:8px">除權息月曆</div>
 <div class="muted" style="font-size:13px;margin-top:4px">未來90天除權息預告（ETF＋個股）</div></a>
+<a href="#/rebalance" style="display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 16px;text-align:center;text-decoration:none;color:inherit">
+<div style="font-size:34px">🔄</div><div style="font-size:19px;font-weight:800;margin-top:8px">換股預測</div>
+<div class="muted" style="font-size:13px;margin-top:4px">定審日曆・換股名單・預估買盤</div></a>
 </div>
+</section>
+<section class="page" id="page-rebalance">
+<p><a href="#/etfhub">← 回 ETF</a></p>
+<h2>ETF 換股預測</h2>
+<p class="lede" id="reb-meta">載入換股資料中…</p>
+<div id="reb-body"></div>
 </section>
 <section class="page" id="page-etf-reverse">
 <p><a href="#/etfhub">← 回 ETF</a></p>
@@ -1339,7 +1348,7 @@ lazyLoad('cb','cb.json').then(function(d){CB=d;renderCB()})
  .catch(function(){document.getElementById('cb-meta').textContent='可轉債資料載入失敗，稍後再試。'});
 
 /* ---------- 路由 ---------- */
-var routes=['overview','etfhub','etf-reverse','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend','trend','rebound','futures'];
+var routes=['overview','etfhub','etf-reverse','active','etf','00981a','top10','compare','chips','masters','tech','us','sectors','cb','dividend','rebalance','trend','rebound','futures'];
 var legacy={'auto-data':'overview','etf-column':'etf','etf-00981a':'00981a','constituents':'top10','etf-compare':'compare','branch-chips':'chips'};
 function route(){
   var h=location.hash.replace(/^#\/?/,'');
@@ -1356,7 +1365,7 @@ function route(){
   if(legacy[h])h=legacy[h];
   if(routes.indexOf(h)<0)h='overview';
   routes.forEach(function(r){var el=document.getElementById('page-'+r);if(el)el.classList.toggle('active',r===h)});
-  var navH=['active','etf','00981a','top10','compare','dividend','etf-reverse'].indexOf(h)>=0?'etfhub':(h==='masters'||h==='sectors'?'chips':h);
+  var navH=['active','etf','00981a','top10','compare','dividend','etf-reverse','rebalance'].indexOf(h)>=0?'etfhub':(h==='masters'||h==='sectors'?'chips':h);
   document.querySelectorAll('.bottomnav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')===navH)});
   runLazy(h);
   window.scrollTo(0,0);
@@ -2151,6 +2160,63 @@ lazyLoad('futures','futures.json').then(function(d){
   }
   document.getElementById('futures-body').innerHTML=h;
 }).catch(function(e){fail(document.getElementById('futures-body'),e.message)});
+
+/* ---------- ETF 換股預測 ---------- */
+lazyPromise('rebalance',function(){
+  return Promise.all([load('rebalance.json'),load('etf.json').catch(function(){return null}),load('chips.json').catch(function(){return null})]);
+}).then(function(all){
+  var d=all[0],etf=all[1],chips=all[2];
+  var scale={},chip={};
+  if(etf)(etf.categories||[]).forEach(function(c){(c.items||[]).forEach(function(r){if(r.est_scale)scale[r.code]=r.est_scale})});
+  if(chips)(chips.rows||[]).forEach(function(r){chip[r.code]=r});
+  var cal={};(d.calendar||[]).forEach(function(c){cal[c.code]=c});
+  var today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
+  function remain(end){
+    if(!end)return null;
+    var n=0,cur=new Date(today+'T00:00:00'),last=new Date(end+'T00:00:00');
+    while(cur<=last){var day=cur.getDay(),iso=cur.toISOString().slice(0,10);
+      if(day>0&&day<6&&(d.holidays||[]).indexOf(iso)<0)n++;
+      cur.setDate(cur.getDate()+1)}
+    return n;
+  }
+  function estLots(ev,row){
+    var aum=ev.aum_yi?ev.aum_yi*1e8:scale[ev.code];
+    var c=chip[row[0]];
+    if(!aum||!c||!c.close)return null;
+    var w=row[2]!=null?row[2]:(cal[ev.code]?100/cal[ev.code].constituents:2);
+    return aum*w/100/c.close/1000;
+  }
+  function rows(ev,list,sign){
+    if(!list.length)return '<p class="muted">名單待公告後補入。</p>';
+    var h='<div class="tablewrap"><table><thead><tr><th>股票</th><th class="num">預估'+(sign>0?'買盤':'賣壓')+'(張,粗估)</th><th class="num">投信連買/賣(天)</th><th class="num">近5日投信(張)</th></tr></thead><tbody>';
+    list.forEach(function(r){
+      var c=chip[r[0]],lots=estLots(ev,r);
+      h+='<tr><td>'+stockLink(r[0],r[1])+(r[2]!=null?' <span class="muted">權重'+fmt(r[2],2)+'%</span>':'')+'</td>'
+        +'<td class="num">'+(lots==null?'—':'約 '+fmt(Math.round(lots)))+'</td>'
+        +'<td class="num '+(c?cls(c.streak.trust):'')+'">'+(c?signed(c.streak.trust):'—')+'</td>'
+        +'<td class="num '+(c?cls(c.net5.trust):'')+'">'+(c?signed(Math.round(c.net5.trust)):'—')+'</td></tr>';
+    });
+    return h+'</tbody></table></div>';
+  }
+  var h='<div class="card"><h3>進行中／最近換股事件</h3><p class="muted">公告後名單確定，投信在過渡期分批調整；預估張數為量級粗估（方法見下方），投信連買天數為站內籌碼資料'+(chips?'（'+esc(chips.trade_date)+'）':'')+'，不全是該 ETF 的買盤。</p></div>';
+  (d.events||[]).forEach(function(ev){
+    var rem=remain(ev.transition_end);
+    var state=ev.transition_end?(rem>0?'過渡期剩 '+rem+' 個交易日（含今日）':'過渡期已結束'):'過渡期結束日待確認';
+    h+='<div class="card"><h3>'+esc(ev.code)+' '+esc(ev.name)+'｜新增 '+ev.adds.length+'／刪除 '+ev.removes.length+'</h3>'
+      +'<p class="muted">公告 '+esc(ev.announce)+'・生效 '+esc(ev.effective)+'・過渡期 '+(ev.transition_days?ev.transition_days+' 個交易日':'無')+(ev.transition_end?'（至 '+esc(ev.transition_end)+'）':'')+'・<b>'+state+'</b><br>'+esc(ev.aum_note||'')+'<br>來源：'+esc(ev.source||'')+'</p>'
+      +'<h4 class="up">新增（買盤）</h4>'+rows(ev,ev.adds,1)
+      +'<h4 class="down">刪除（賣壓）</h4>'+rows(ev,ev.removes,-1)+'</div>';
+  });
+  h+='<div class="card"><h3>定審日曆（下次定審月份）</h3><div class="tablewrap"><table><thead><tr><th>ETF</th><th>追蹤指數</th><th>定審月份</th><th>下次定審</th><th>選股規則概要</th></tr></thead><tbody>';
+  (d.calendar||[]).forEach(function(c){
+    h+='<tr><td>'+stockLink(c.code,c.name)+'</td><td>'+esc(c.index)+'</td><td>'+c.months.join('、')+' 月</td><td>'+esc(c.next_review)+'</td><td style="white-space:normal;min-width:260px">'+esc(c.rule)+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+  h+='<div class="card"><h3>候選名單模擬：方法與限制</h3>'+(d.method||[]).map(function(m){return '<p>'+esc(m)+'</p>'}).join('')+'</div>';
+  document.getElementById('reb-body').innerHTML=h;
+  document.getElementById('reb-meta').textContent='資料更新 '+d.updated+'・'+d.note;
+}).catch(function(e){fail(document.getElementById('reb-body'),e.message);
+  document.getElementById('reb-meta').textContent='換股資料載入失敗';});
 
 route();
 })();

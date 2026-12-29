@@ -1,7 +1,7 @@
 {
  "trade_date": "2026-12-28",
  "holders_date": "2026-12-24",
- "generated_at": "2026-12-29 07:45:34 UTC+08:00",
+ "generated_at": "2026-12-29 08:49:56 UTC+08:00",
  "categories": [
   {
    "codes": [
@@ -31,8 +31,8 @@
      "units_change": 5500000.0,
      "est_nav": 88.81,
      "premium_pct": 0.05,
-     "est_scale": 2419680040000.0,
-     "scale_date": "2026-12-28",
+     "est_scale": 2412346030000.0,
+     "scale_date": "2026-12-29",
      "holders": 4172130.0
     },
     {
@@ -47,10 +47,10 @@
      "transactions": 60026.0,
      "units": 11467348000.0,
      "units_change": 59500000.0,
-     "est_nav": 23.12,
-     "premium_pct": 0.17,
-     "est_scale": 269368004519.99997,
-     "scale_date": "2026-12-28",
+     "est_nav": 23.79,
+     "premium_pct": -2.65,
+     "est_scale": 266042473600.0,
+     "scale_date": "2026-12-29",
      "holders": 429895.0
     },
     {
@@ -63,12 +63,12 @@
      "volume_lots": 3396,
      "trade_value": 677995091.0,
      "transactions": 11101.0,
-     "units": 1983540000.0,
-     "units_change": 0.0,
-     "est_nav": 199.81,
-     "premium_pct": 0.05,
-     "est_scale": 397501416000.0,
-     "scale_date": "2026-12-28",
+     "units": 1984540000.0,
+     "units_change": 1000000.0,
+     "est_nav": 199.82,
+     "premium_pct": 0.04,
+     "est_scale": 396511092000.0,
+     "scale_date": "2026-12-29",
      "holders": 770232.0
     },
     {
@@ -82,11 +82,11 @@
      "trade_value": 930755677.0,
      "transactions": 25312.0,
      "units": 16415844000.0,
-     "units_change": 6000000.0,
-     "est_nav": 12.96,
-     "premium_pct": 0.0,
-     "est_scale": 213898447320.0,
-     "scale_date": "2026-12-28",
+     "units_change": 0.0,
+     "est_nav": 13.16,
+     "premium_pct": -0.38,
+     "est_scale": 212749338240.0,
+     "scale_date": "2026-12-29",
      "holders": 1041735.0
     },
     {
@@ -101,10 +101,10 @@
      "transactions": 3173.0,
      "units": 2181686000.0,
      "units_change": 0.0,
-     "est_nav": 32.22,
-     "premium_pct": -0.03,
-     "est_scale": 70555725240.0,
-     "scale_date": "2026-12-28",
+     "est_nav": 32.23,
+     "premium_pct": -0.06,
+     "est_scale": 70293922920.0,
+     "scale_date": "2026-12-29",
      "holders": 202756.0
     },
     {
@@ -119,10 +119,10 @@
      "transactions": 973.0,
      "units": 422444000.0,
      "units_change": 0.0,
-     "est_nav": 73.37,
-     "premium_pct": 0.18,
-     "est_scale": 31146796120.0,
-     "scale_date": "2026-12-28",
+     "est_nav": 73.38,
+     "premium_pct": 0.16,
+     "est_scale": 30998940719.999996,
+     "scale_date": "2026-12-29",
      "holders": 80384.0
     },
     {
@@ -139,8 +139,8 @@
      "units_change": 0.0,
      "est_nav": 51.99,
      "premium_pct": -0.08,
-     "est_scale": 139420305000.0,
-     "scale_date": "2026-12-28",
+     "est_scale": 139099245000.0,
+     "scale_date": "2026-12-29",
      "holders": 467344.0
     }
    ]
@@ -169,12 +169,12 @@
      "volume_lots": 49267,
      "trade_value": 1282337562.0,
      "transactions": 28063.0,
-     "units": 21689635000.0,
-     "units_change": 0.0,
+     "units": 21690135000.0,
+     "units_change": 500000.0,
      "est_nav": 26.06,
      "premium_pct": -0.35,
-     "est_scale": 569786711450.0,
-     "scale_date": "2026-12-28",
+     "est_scale": 565244918100.0,
+     "scale_date": "2026-12-29",
      "holders": 1672032.0
     },
     {
@@ -189,10 +189,10 @@
      "transactions": 33004.0,
      "units": 16021534000.0,
      "units_change": 10000000.0,
-     "est_nav": 44.55,
-     "premium_pct": 0.25,
-     "est_scale": 718085153880.0,
-     "scale_date": "2026-12-28",
+     "est_nav": 44.56,
+     "premium_pct": 0.22,
+     "est_scale": 713919555040.0,
+     "scale_date": "2026-12-29",
      "holders": 1866804.0
     },
     {
@@ -205,12 +205,12 @@
      "volume_lots": 36822,
      "trade_value": 1014553962.0,
      "transactions": 25380.0,
-     "units": 20803290000.0,
-     "units_change": 2500000.0,
-     "est_nav": 27.6,
-     "premium_pct": 0.07,
-     "est_scale": 576667198800.0,
-     "scale_date": "2026-12-28",
+     "units": 20815290000.0,
+     "units_change": 12000000.0,
+     "est_nav": 27.61,
+     "premium_pct": 0.04,
+     "est_scale": 574502004000.0,
+     "scale_date": "2026-12-29",
      "holders": 1862103.0
     },
     {
@@ -223,12 +223,12 @@
      "volume_lots": 15213,
      "trade_value": 419875083.0,
      "transactions": 10016.0,
-     "units": 5367264000.0,
-     "units_change": 0.0,
+     "units": 5368264000.0,
+     "units_change": 1000000.0,
      "est_nav": 27.62,
      "premium_pct": 0.07,
-     "est_scale": 148995248640.0,
-     "scale_date": "2026-12-28",
+     "est_scale": 148271451680.0,
+     "scale_date": "2026-12-29",
      "holders": 437337.0
     },
     {
@@ -243,10 +243,10 @@
      "transactions": 10965.0,
      "units": 6511139000.0,
      "units_change": 4500000.0,
-     "est_nav": 22.99,
-     "premium_pct": -0.22,
-     "est_scale": 150081753950.0,
-     "scale_date": "2026-12-28",
+     "est_nav": 22.95,
+     "premium_pct": -0.04,
+     "est_scale": 149365528660.0,
+     "scale_date": "2026-12-29",
      "holders": 525153.0
     },
     {
@@ -261,10 +261,10 @@
      "transactions": 4691.0,
      "units": 1707512000.0,
      "units_change": 1000000.0,
-     "est_nav": 57.43,
-     "premium_pct": 0.03,
-     "est_scale": 98694193600.0,
-     "scale_date": "2026-12-28",
+     "est_nav": 57.44,
+     "premium_pct": 0.02,
+     "est_scale": 98045339040.0,
+     "scale_date": "2026-12-29",
      "holders": 273546.0
     },
     {
@@ -281,8 +281,8 @@
      "units_change": -1500000.0,
      "est_nav": 11.39,
      "premium_pct": -0.35,
-     "est_scale": 56186015600.0,
-     "scale_date": "2026-12-28",
+     "est_scale": 55940447350.0,
+     "scale_date": "2026-12-29",
      "holders": 302356.0
     }
    ]
@@ -312,12 +312,12 @@
      "volume_lots": 130339,
      "trade_value": 2512702254.0,
      "transactions": 31229.0,
-     "units": 12087209000.0,
-     "units_change": -4000000.0,
-     "est_nav": 19.44,
-     "premium_pct": -0.36,
-     "est_scale": 235579703409.99997,
-     "scale_date": "2026-12-28",
+     "units": 12083709000.0,
+     "units_change": -3500000.0,
+     "est_nav": 19.46,
+     "premium_pct": -0.46,
+     "est_scale": 234907302960.00003,
+     "scale_date": "2026-12-29",
      "holders": 1037371.0
     },
     {
@@ -330,12 +330,12 @@
      "volume_lots": 686259,
      "trade_value": 4083494018.0,
      "transactions": 83066.0,
-     "units": 32153062000.0,
-     "units_change": 477000000.0,
-     "est_nav": 5.98,
-     "premium_pct": 0.17,
-     "est_scale": 192918372000.0,
-     "scale_date": "2026-12-28",
+     "units": 32316062000.0,
+     "units_change": 163000000.0,
+     "est_nav": 6.01,
+     "premium_pct": -0.33,
+     "est_scale": 193250050760.0,
+     "scale_date": "2026-12-29",
      "holders": 783786.0
     },
     {
@@ -348,12 +348,12 @@
      "volume_lots": 70827,
      "trade_value": 516412255.0,
      "transactions": 9802.0,
-     "units": 14392019000.0,
-     "units_change": -4500000.0,
+     "units": 14390019000.0,
+     "units_change": -2000000.0,
      "est_nav": 7.33,
      "premium_pct": -0.55,
-     "est_scale": 105925259840.0,
-     "scale_date": "2026-12-28",
+     "est_scale": 105478839270.0,
+     "scale_date": "2026-12-29",
      "holders": 801261.0
     },
     {
@@ -370,8 +370,8 @@
      "units_change": 0.0,
      "est_nav": 10.81,
      "premium_pct": -0.28,
-     "est_scale": 49062097000.0,
-     "scale_date": "2026-12-28",
+     "est_scale": 49335931960.0,
+     "scale_date": "2026-12-29",
      "holders": 322118.0
     },
     {
@@ -385,11 +385,11 @@
      "trade_value": 406334515.0,
      "transactions": 6344.0,
      "units": 3240455000.0,
-     "units_change": 2500000.0,
+     "units_change": 0.0,
      "est_nav": 11.02,
      "premium_pct": 0.0,
-     "est_scale": 35936645950.0,
-     "scale_date": "2026-12-28",
+     "est_scale": 35709814100.0,
+     "scale_date": "2026-12-29",
      "holders": 207814.0
     },
     {
@@ -406,8 +406,8 @@
      "units_change": 0.0,
      "est_nav": 15.26,
      "premium_pct": -0.39,
-     "est_scale": 37911828240.0,
-     "scale_date": "2026-12-28",
+     "est_scale": 37714113360.0,
+     "scale_date": "2026-12-29",
      "holders": 182046.0
     },
     {
@@ -424,8 +424,8 @@
      "units_change": 0.0,
      "est_nav": 16.39,
      "premium_pct": -0.31,
-     "est_scale": 23936895380.000004,
-     "scale_date": "2026-12-28",
+     "est_scale": 23893161710.0,
+     "scale_date": "2026-12-29",
      "holders": 152263.0
     },
     {
@@ -438,12 +438,12 @@
      "volume_lots": 4562,
      "trade_value": 73346462.0,
      "transactions": 1571.0,
-     "units": 860730000.0,
-     "units_change": 0.0,
-     "est_nav": 16.22,
-     "premium_pct": -0.31,
-     "est_scale": 13969647900.0,
-     "scale_date": "2026-12-28",
+     "units": 862230000.0,
+     "units_change": 1500000.0,
+     "est_nav": 16.23,
+     "premium_pct": -0.37,
+     "est_scale": 13985370599.999998,
+     "scale_date": "2026-12-29",
      "holders": 74090.0
     }
    ]
@@ -474,10 +474,10 @@
      "transactions": 1129.0,
      "units": 5628692000.0,
      "units_change": 0.0,
-     "est_nav": 26.2089,
-     "premium_pct": 0.16,
-     "est_scale": 147333264576.8,
-     "scale_date": "2026-12-28",
+     "est_nav": 26.202,
+     "premium_pct": 0.18,
+     "est_scale": 147470604661.6,
+     "scale_date": "2026-12-29",
      "holders": 212373.0
     },
     {
@@ -492,10 +492,10 @@
      "transactions": 1517.0,
      "units": 16015305000.0,
      "units_change": 0.0,
-     "est_nav": 14.2385,
-     "premium_pct": 0.22,
-     "est_scale": 228064349322.0,
-     "scale_date": "2026-12-28",
+     "est_nav": 14.2365,
+     "premium_pct": 0.24,
+     "est_scale": 227973062083.5,
+     "scale_date": "2026-12-29",
      "holders": 193234.0
     },
     {
@@ -508,12 +508,12 @@
      "volume_lots": 5213,
      "trade_value": 142174280.0,
      "transactions": 660.0,
-     "units": 3757880380.0,
-     "units_change": 0.0,
-     "est_nav": 27.1752,
-     "premium_pct": 0.2,
-     "est_scale": 102155723402.072,
-     "scale_date": "2026-12-28",
+     "units": 3759380380.0,
+     "units_change": 1500000.0,
+     "est_nav": 27.1934,
+     "premium_pct": 0.13,
+     "est_scale": 102126951465.042,
+     "scale_date": "2026-12-29",
      "holders": 135815.0
     },
     {
@@ -526,12 +526,12 @@
      "volume_lots": 1045,
      "trade_value": 27575390.0,
      "transactions": 202.0,
-     "units": 1435098000.0,
-     "units_change": 0.0,
-     "est_nav": 26.3163,
-     "premium_pct": 0.09,
-     "est_scale": 37719254773.2,
-     "scale_date": "2026-12-28",
+     "units": 1440098000.0,
+     "units_change": 5000000.0,
+     "est_nav": 26.3129,
+     "premium_pct": 0.1,
+     "est_scale": 37819277636.8,
+     "scale_date": "2026-12-29",
      "holders": 33507.0
     },
     {
@@ -546,10 +546,10 @@
      "transactions": 340.0,
      "units": 5064103000.0,
      "units_change": 0.0,
-     "est_nav": 30.3848,
-     "premium_pct": 0.28,
-     "est_scale": 153799846571.8,
-     "scale_date": "2026-12-28",
+     "est_nav": 30.3495,
+     "premium_pct": 0.4,
+     "est_scale": 153737051694.6,
+     "scale_date": "2026-12-29",
      "holders": 61699.0
     },
     {
@@ -562,12 +562,12 @@
      "volume_lots": 3154,
      "trade_value": 162160711.0,
      "transactions": 542.0,
-     "units": 346744000.0,
-     "units_change": 0.0,
-     "est_nav": 51.198,
-     "premium_pct": 0.59,
-     "est_scale": 17766954513.600002,
-     "scale_date": "2026-12-28",
+     "units": 352744000.0,
+     "units_change": 6000000.0,
+     "est_nav": 51.2189,
+     "premium_pct": 0.55,
+     "est_scale": 18066101429.6,
+     "scale_date": "2026-12-29",
      "holders": 11348.0
     },
     {
@@ -580,12 +580,12 @@
      "volume_lots": 1551,
      "trade_value": 65353400.0,
      "transactions": 103.0,
-     "units": 39511000.0,
-     "units_change": 0.0,
-     "est_nav": 42.0236,
-     "premium_pct": 0.25,
-     "est_scale": 1661022684.4999998,
-     "scale_date": "2026-12-28",
+     "units": 41011000.0,
+     "units_change": 1500000.0,
+     "est_nav": 42.0313,
+     "premium_pct": 0.23,
+     "est_scale": 1723634914.6,
+     "scale_date": "2026-12-29",
      "holders": 2275.0
     }
    ]
@@ -614,12 +614,12 @@
      "volume_lots": 333678,
      "trade_value": 2470529650.0,
      "transactions": 33731.0,
-     "units": 12040836000.0,
-     "units_change": 2500000.0,
-     "est_nav": 7.43,
-     "premium_pct": -0.13,
-     "est_scale": 90908311800.0,
-     "scale_date": "2026-12-28",
+     "units": 12073836000.0,
+     "units_change": 33000000.0,
+     "est_nav": 7.66,
+     "premium_pct": -3.13,
+     "est_scale": 89708601480.0,
+     "scale_date": "2026-12-29",
      "holders": 257865.0
     },
     {
@@ -634,10 +634,10 @@
      "transactions": 21349.0,
      "units": 2296207730.0,
      "units_change": 28500000.0,
-     "est_nav": 11.49,
-     "premium_pct": -0.09,
-     "est_scale": 26130843967.4,
-     "scale_date": "2026-12-28",
+     "est_nav": 11.28,
+     "premium_pct": 1.77,
+     "est_scale": 26337502663.100002,
+     "scale_date": "2026-12-29",
      "holders": 53163.0
     },
     {
@@ -652,10 +652,10 @@
      "transactions": 4983.0,
      "units": 5036145000.0,
      "units_change": 0.0,
-     "est_nav": 23.61,
-     "premium_pct": -0.04,
-     "est_scale": 119558082299.99998,
-     "scale_date": "2026-12-28",
+     "est_nav": 23.67,
+     "premium_pct": -0.3,
+     "est_scale": 119205552150.00002,
+     "scale_date": "2026-12-29",
      "holders": 138899.0
     },
     {
@@ -668,12 +668,12 @@
      "volume_lots": 10566,
      "trade_value": 742654503.0,
      "transactions": 6269.0,
-     "units": 1035465000.0,
-     "units_change": -500000.0,
-     "est_nav": 71.16,
-     "premium_pct": -1.63,
-     "est_scale": 73745817300.0,
-     "scale_date": "2026-12-28",
+     "units": 1033965000.0,
+     "units_change": -1500000.0,
+     "est_nav": 71.75,
+     "premium_pct": -2.44,
+     "est_scale": 74186988750.0,
+     "scale_date": "2026-12-29",
      "holders": 207711.0
     },
     {
@@ -688,10 +688,10 @@
      "transactions": 4143.0,
      "units": 666485000.0,
      "units_change": 0.0,
-     "est_nav": 77.11,
-     "premium_pct": 0.05,
-     "est_scale": 51492631100.0,
-     "scale_date": "2026-12-28",
+     "est_nav": 77.27,
+     "premium_pct": -0.16,
+     "est_scale": null,
+     "scale_date": "2026-12-29",
      "holders": 123954.0
     },
     {
@@ -704,12 +704,12 @@
      "volume_lots": 10618,
      "trade_value": 283789592.0,
      "transactions": 4349.0,
-     "units": 2346090000.0,
-     "units_change": 0.0,
+     "units": 2349090000.0,
+     "units_change": 3000000.0,
      "est_nav": 26.73,
      "premium_pct": 0.15,
-     "est_scale": 62969055600.0,
-     "scale_date": "2026-12-28",
+     "est_scale": 62791175700.0,
+     "scale_date": "2026-12-29",
      "holders": 225881.0
     },
     {
@@ -724,10 +724,10 @@
      "transactions": 615.0,
      "units": 104939000.0,
      "units_change": 0.0,
-     "est_nav": 50.7802,
-     "premium_pct": -0.06,
-     "est_scale": 5390716430.0,
-     "scale_date": "2026-12-28",
+     "est_nav": 50.5898,
+     "premium_pct": 0.32,
+     "est_scale": 5302567670.0,
+     "scale_date": "2026-12-29",
      "holders": 34857.0
     }
    ]

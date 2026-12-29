@@ -191,6 +191,7 @@ def fetch_ctbc_all(known_dates=()):
     # ResultCode/ResultMsg 與清單欄位名寫進錯誤訊息，下次不用猜。
     fid = "E0038"
     fid_candidates = [fid]
+    match_row = {}
     rows = cno_resp.get("Data")
     if isinstance(rows, dict):
         rows = rows.get("Detail") or rows.get("List") or [rows]
@@ -202,6 +203,7 @@ def fetch_ctbc_all(known_dates=()):
             if not isinstance(row, dict):
                 continue
             if any("00406A" in str(v) for v in row.values()):
+                match_row = row
                 fid_candidates = [str(v) for v in row.values() if v]
                 for k, v in row.items():
                     if k.upper() in ("FID", "FUNDID", "FUND_ID", "CNO", "ETFNO") and v:
@@ -245,23 +247,47 @@ def fetch_ctbc_all(known_dates=()):
             nxt = (datetime.date.fromisoformat(day)
                    + datetime.timedelta(days=1)).isoformat().replace("-", "/")
             bodies = []
+            # 2026-12-28 第九版實跑（23:00 排程後 active.json trade_date
+            # 2026-12-28）仍 7/8：每個識別碼單獨放 FID 或 CNO 都回空
+            # Detail。清單列同時給 FID=E0038、CNO=00682450、ETF_ID=
+            # 00406A，第十版先試「FID+CNO 同時送」與 ETF_ID 欄位，
+            # 再退回第九版的單一識別碼組合。
+            row_fid = str(match_row.get("FID") or "E0038")
+            row_cno = str(match_row.get("CNO") or "00682450")
+            bodies += [
+                ("FID+CNO Start+End",
+                 {"FID": row_fid, "CNO": row_cno,
+                  "StartDate": slash, "EndDate": slash}),
+                ("FID+CNO next-day",
+                 {"FID": row_fid, "CNO": row_cno,
+                  "StartDate": nxt, "EndDate": nxt}),
+                ("FID+CNO no-date", {"FID": row_fid, "CNO": row_cno}),
+                ("ETF_ID Start+End",
+                 {"ETF_ID": "00406A", "StartDate": slash, "EndDate": slash}),
+                ("ETF_ID no-date", {"ETF_ID": "00406A"}),
+                ("FID+ETF_ID Start+End",
+                 {"FID": row_fid, "ETF_ID": "00406A",
+                  "StartDate": slash, "EndDate": slash}),
+            ]
             for cand_fid in fid_candidates:
                 bodies += [
                     (f"{cand_fid} Start+End", {"FID": cand_fid, "StartDate": slash, "EndDate": slash}),
                     (f"{cand_fid} next-day", {"FID": cand_fid, "StartDate": nxt, "EndDate": nxt}),
                     (f"{cand_fid} CNO", {"CNO": cand_fid, "StartDate": slash, "EndDate": slash}),
                 ]
+            errs = []
             for label, body in bodies:
                 sd = label
                 try:
                     cand = buyback(body)
                 except Exception as e:  # noqa: BLE001
-                    fmt_err = f"{sd}: {e}"
+                    errs.append(f"{sd}: {e}")
                     continue
                 if cand and cand.get("Detail"):
                     d = cand
                     break
-                fmt_err = (f"{sd}: empty Detail cand={str(cand)[:400]}")
+                errs.append(f"{sd}: empty Detail")
+            fmt_err = " | ".join(errs[:8])
             if d is None:
                 raise RuntimeError(fmt_err)
         except Exception as e:  # noqa: BLE001 - 單日失敗不擋其他日期回補

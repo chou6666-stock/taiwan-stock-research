@@ -254,7 +254,22 @@ def fetch_ctbc_all(known_dates=()):
             # 再退回第九版的單一識別碼組合。
             row_fid = str(match_row.get("FID") or "E0038")
             row_cno = str(match_row.get("CNO") or "00682450")
+            # 2026-12-29 官網實查：Buyback 頁日期欄顯示 MM/DD/YYYY，
+            # 查詢日 12/29 對應淨值日 12/28。第十一版先試美式日期格式。
+            us = datetime.date.fromisoformat(day).strftime("%m/%d/%Y")
+            us_nxt = (datetime.date.fromisoformat(day)
+                      + datetime.timedelta(days=1)).strftime("%m/%d/%Y")
             bodies += [
+                ("FID+CNO US-date",
+                 {"FID": row_fid, "CNO": row_cno,
+                  "StartDate": us, "EndDate": us}),
+                ("FID+CNO US-next",
+                 {"FID": row_fid, "CNO": row_cno,
+                  "StartDate": us_nxt, "EndDate": us_nxt}),
+                ("FID US-date",
+                 {"FID": row_fid, "StartDate": us, "EndDate": us}),
+                ("CNO US-date",
+                 {"CNO": row_cno, "StartDate": us, "EndDate": us}),
                 ("FID+CNO Start+End",
                  {"FID": row_fid, "CNO": row_cno,
                   "StartDate": slash, "EndDate": slash}),

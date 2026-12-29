@@ -1,6 +1,6 @@
 {
- "trade_date": "2026-12-28",
- "generated_at": "2026-12-29 10:01:07 UTC+08:00",
+ "trade_date": "2026-12-29",
+ "generated_at": "2026-12-29 19:12:52 UTC+08:00",
  "items": [
   {
    "symbol": "^DJI",
@@ -36,42 +36,42 @@
   },
   {
    "symbol": "TSM",
-   "date": "2026-12-24",
-   "close": 348.11,
-   "change": -1.74,
-   "change_pct": -0.5,
+   "date": "2026-12-28",
+   "close": 348.03,
+   "change": -0.08,
+   "change_pct": -0.02,
    "name": "台積電ADR"
   },
   {
    "symbol": "^VIX",
-   "date": "2026-12-28",
-   "close": 15.43,
-   "change": 0.61,
-   "change_pct": 4.12,
+   "date": "2026-12-29",
+   "close": 15.86,
+   "change": 0.43,
+   "change_pct": 2.79,
    "name": "VIX恐慌指數"
   },
   {
    "symbol": "CL=F",
-   "date": "2026-12-28",
-   "close": 80.59,
-   "change": -0.34,
-   "change_pct": -0.42,
+   "date": "2026-12-29",
+   "close": 80.31,
+   "change": 0.42,
+   "change_pct": 0.53,
    "name": "西德州原油"
   },
   {
    "symbol": "GC=F",
-   "date": "2026-12-28",
-   "close": 3618.6,
-   "change": -28.1,
-   "change_pct": -0.77,
+   "date": "2026-12-29",
+   "close": 3608.0,
+   "change": 4.9,
+   "change_pct": 0.14,
    "name": "黃金"
   },
   {
    "symbol": "TWD=X",
    "date": "2026-12-28",
-   "close": 33.06,
-   "change": 0.07,
-   "change_pct": 0.22,
+   "close": 33.03,
+   "change": 0.05,
+   "change_pct": 0.15,
    "name": "美元/台幣"
   },
   {

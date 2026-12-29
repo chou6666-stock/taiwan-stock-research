@@ -2506,5 +2506,233 @@
    "short_balance_lots": 218324.0,
    "short_change_lots": -22567.0
   }
+ },
+ {
+  "trade_date": "2026-12-29",
+  "taiex": {
+   "close": 38774.44,
+   "change": 904.1,
+   "change_pct": 2.39,
+   "trade_value": 545197991871.0,
+   "trade_volume": 8125323168.0,
+   "transactions": 2999619.0
+  },
+  "tpex": {
+   "date": "2026-12-29",
+   "close": 300.75,
+   "change": 11.88,
+   "change_pct": 4.11,
+   "open": 289.79,
+   "high": 301.39,
+   "low": 289.79
+  },
+  "institutions_twse": [
+   {
+    "name": "自營商(自行買賣)",
+    "buy": 7433690799.0,
+    "sell": 2401719062.0,
+    "net": 5031971737.0
+   },
+   {
+    "name": "自營商(避險)",
+    "buy": 4214255671.0,
+    "sell": 1903467334.0,
+    "net": 2310788337.0
+   },
+   {
+    "name": "投信",
+    "buy": 29818717967.0,
+    "sell": 21764212306.0,
+    "net": 8054505661.0
+   },
+   {
+    "name": "外資及陸資(不含外資自營商)",
+    "buy": 206123856268.0,
+    "sell": 183679595625.0,
+    "net": 22444260643.0
+   },
+   {
+    "name": "外資自營商",
+    "buy": 0.0,
+    "sell": 0.0,
+    "net": 0.0
+   },
+   {
+    "name": "合計",
+    "buy": 247590520705.0,
+    "sell": 209748994327.0,
+    "net": 37841526378.0
+   }
+  ],
+  "institutional_top_buy": [
+   {
+    "code": "2303",
+    "name": "聯電",
+    "foreign_net_lots": 19686.627,
+    "trust_net_lots": -2017.549,
+    "dealer_net_lots": 2747.689,
+    "total_net_lots": 20416.767
+   },
+   {
+    "code": "2353",
+    "name": "宏碁",
+    "foreign_net_lots": -1591.899,
+    "trust_net_lots": 17998.745,
+    "dealer_net_lots": 275.738,
+    "total_net_lots": 16682.584
+   },
+   {
+    "code": "3481",
+    "name": "群創",
+    "foreign_net_lots": 11685.251,
+    "trust_net_lots": 4.0,
+    "dealer_net_lots": 3708.979,
+    "total_net_lots": 15398.23
+   },
+   {
+    "code": "2317",
+    "name": "鴻海",
+    "foreign_net_lots": 11736.789,
+    "trust_net_lots": 1189.994,
+    "dealer_net_lots": 1109.617,
+    "total_net_lots": 14036.4
+   },
+   {
+    "code": "6770",
+    "name": "力積電",
+    "foreign_net_lots": 9356.632,
+    "trust_net_lots": -225.0,
+    "dealer_net_lots": 3632.896,
+    "total_net_lots": 12764.528
+   },
+   {
+    "code": "2409",
+    "name": "友達",
+    "foreign_net_lots": 9944.165,
+    "trust_net_lots": 3.0,
+    "dealer_net_lots": 1517.652,
+    "total_net_lots": 11464.817
+   },
+   {
+    "code": "2344",
+    "name": "華邦電",
+    "foreign_net_lots": 9707.998,
+    "trust_net_lots": -1461.924,
+    "dealer_net_lots": 2811.03,
+    "total_net_lots": 11057.104
+   },
+   {
+    "code": "2313",
+    "name": "華通",
+    "foreign_net_lots": 3488.974,
+    "trust_net_lots": 3366.266,
+    "dealer_net_lots": 1504.055,
+    "total_net_lots": 8359.295
+   },
+   {
+    "code": "2408",
+    "name": "南亞科",
+    "foreign_net_lots": 6345.285,
+    "trust_net_lots": 97.368,
+    "dealer_net_lots": 1101.91,
+    "total_net_lots": 7544.563
+   },
+   {
+    "code": "4540",
+    "name": "全球傳動",
+    "foreign_net_lots": 6178.55,
+    "trust_net_lots": 0.0,
+    "dealer_net_lots": -21.365,
+    "total_net_lots": 6157.185
+   }
+  ],
+  "institutional_top_sell": [
+   {
+    "code": "2886",
+    "name": "兆豐金",
+    "foreign_net_lots": 5847.896,
+    "trust_net_lots": -18463.144,
+    "dealer_net_lots": 92.268,
+    "total_net_lots": -12522.98
+   },
+   {
+    "code": "2880",
+    "name": "華南金",
+    "foreign_net_lots": 13459.464,
+    "trust_net_lots": -24224.761,
+    "dealer_net_lots": 407.926,
+    "total_net_lots": -10357.371
+   },
+   {
+    "code": "2610",
+    "name": "華航",
+    "foreign_net_lots": -9711.259,
+    "trust_net_lots": 704.0,
+    "dealer_net_lots": 266.689,
+    "total_net_lots": -8740.57
+   },
+   {
+    "code": "2890",
+    "name": "永豐金",
+    "foreign_net_lots": -6231.335,
+    "trust_net_lots": -2101.621,
+    "dealer_net_lots": -272.954,
+    "total_net_lots": -8605.91
+   },
+   {
+    "code": "2891",
+    "name": "中信金",
+    "foreign_net_lots": 1827.521,
+    "trust_net_lots": -9254.816,
+    "dealer_net_lots": 356.977,
+    "total_net_lots": -7070.318
+   },
+   {
+    "code": "8422",
+    "name": "可寧衛*",
+    "foreign_net_lots": -1201.906,
+    "trust_net_lots": -5514.0,
+    "dealer_net_lots": 7.0,
+    "total_net_lots": -6708.906
+   },
+   {
+    "code": "2801",
+    "name": "彰銀",
+    "foreign_net_lots": -6236.439,
+    "trust_net_lots": 0.0,
+    "dealer_net_lots": 234.48,
+    "total_net_lots": -6001.959
+   },
+   {
+    "code": "2845",
+    "name": "遠東銀",
+    "foreign_net_lots": 105.115,
+    "trust_net_lots": -6493.0,
+    "dealer_net_lots": 405.0,
+    "total_net_lots": -5982.885
+   },
+   {
+    "code": "1402",
+    "name": "遠東新",
+    "foreign_net_lots": -2373.583,
+    "trust_net_lots": -2896.0,
+    "dealer_net_lots": 133.932,
+    "total_net_lots": -5135.651
+   },
+   {
+    "code": "1102",
+    "name": "亞泥",
+    "foreign_net_lots": -5152.54,
+    "trust_net_lots": -29.8,
+    "dealer_net_lots": 79.513,
+    "total_net_lots": -5102.827
+   }
+  ],
+  "margin_twse": {
+   "margin_balance_lots": 8543195.0,
+   "margin_change_lots": 1072.0,
+   "short_balance_lots": 218324.0,
+   "short_change_lots": -22567.0
+  }
  }
 ]

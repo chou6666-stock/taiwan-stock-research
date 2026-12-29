@@ -337,6 +337,39 @@ def fetch_ctbc_all(known_dates=()):
 def fetch_ctbc():
     return fetch_ctbc_all()[-1]
 
+
+def fetch_00406a_popostock():
+    """中信官方 API 未通期間的暫用來源：波波流 PoPoStock 公開頁
+    （Chou 2026-12-29 同意，頁面標示來源、非中信官方）。"""
+    req = urllib.request.Request(
+        "https://popostock.cc/etf/00406A/",
+        headers={"User-Agent": UA["User-Agent"]})
+    html = urllib.request.urlopen(req, timeout=45).read().decode("utf-8", "ignore")
+    text = re.sub(r"<[^>]+>", " ", html)
+    m = re.search(r"完整持股（(\d{4})/(\d{2})/(\d{2})", text)
+    if not m:
+        m = re.search(r"官方最新持股（(\d{4})/(\d{2})/(\d{2})）", text)
+    date = "-".join(m.groups()) if m else datetime.date.today().isoformat()
+    rows = re.findall(
+        r"\|\s*\d+\s*\|\s*([^|]+?)\s*\|\s*(\d{4,6}[A-Z]?)\s*\|\s*([\d.]+)%\s*\|\s*([\d,]+)\s*\|",
+        text)
+    if not rows:  # HTML 表格版
+        cells = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", html, re.S)
+        cells = [re.sub(r"<[^>]+>", "", c).strip() for c in cells]
+        for i in range(len(cells) - 4):
+            if re.fullmatch(r"\d+", cells[i]) and re.fullmatch(r"\d{4,6}[A-Z]?", cells[i + 2] or ""):
+                w = cells[i + 3].replace("%", "")
+                sh = cells[i + 4].replace(",", "")
+                if w.replace(".", "").isdigit() and sh.isdigit():
+                    rows.append((cells[i + 1], cells[i + 2], w, sh))
+    stocks = [{"code": c, "name": n.strip(), "shares": int(sh.replace(",", "")),
+               "weight": float(w)} for n, c, w, sh in rows]
+    if len(stocks) < 20:
+        raise RuntimeError(f"popostock parse only {len(stocks)} rows")
+    scale = re.search(r"規模約\s*([\d,.]+)\s*億元", text)
+    total = float(scale.group(1).replace(",", "")) * 1e8 if scale else None
+    return [snap(date, None, total, None, stocks)]
+
 FETCHERS = {
     "00981A": lambda: fetch_ezmoney("49YTW"),
     "00403A": lambda: fetch_ezmoney("63YTW"),
@@ -410,7 +443,16 @@ def main():
     for code, fn in FETCHERS.items():
         try:
             hist = history.setdefault(code, [])
-            snaps = fetch_ctbc_all({h["date"] for h in hist}) if code == "00406A" else [fn()]
+            if code == "00406A":
+                try:
+                    snaps = fetch_ctbc_all({h["date"] for h in hist})
+                except Exception as ctbc_err:  # noqa: BLE001
+                    snaps = fetch_00406a_popostock()
+                    errors.append("00406A: 暫用波波流 PoPoStock 公開資料"
+                                  "（非中信官方），中信官方抓取修復後換回"
+                                  f"（ctbc: {ctbc_err}）")
+            else:
+                snaps = [fn()]
             for s in snaps:  # 含回補的漏日快照，逐筆併入 history
                 if not any(h["date"] == s["date"] for h in hist):
                     hist.append(s)
@@ -424,6 +466,8 @@ def main():
                          "total_asset": s["total_asset"], "holdings": s["holdings"],
                          "prev_date": prev["date"] if prev else None,
                          "moves": diff(prev, s) if prev else []}
+            if code == "00406A" and any("PoPoStock" in e for e in errors):
+                out[code]["source"] = "波波流 PoPoStock 公開資料（暫用，非中信官方）"
             print(code, s["date"], len(s["holdings"]), "moves", len(out[code]["moves"]))
         except Exception as e:  # noqa: BLE001
             errors.append(f"{code}: {e}")

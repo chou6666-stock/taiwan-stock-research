@@ -1,69 +1,69 @@
 {
  "trade_date": "2026-12-30",
- "generated_at": "2026-12-30 23:40:25 UTC+08:00",
+ "generated_at": "2026-12-31 07:14:51 UTC+08:00",
  "items": [
   {
    "symbol": "^DJI",
    "date": "2026-12-30",
-   "close": 50248.22,
-   "change": -207.72,
-   "change_pct": -0.41,
+   "close": 49962.51,
+   "change": -493.43,
+   "change_pct": -0.98,
    "name": "道瓊工業"
   },
   {
    "symbol": "^GSPC",
    "date": "2026-12-30",
-   "close": 7369.97,
-   "change": -23.43,
-   "change_pct": -0.32,
+   "close": 7331.44,
+   "change": -61.96,
+   "change_pct": -0.84,
    "name": "標普500"
   },
   {
    "symbol": "^IXIC",
    "date": "2026-12-30",
-   "close": 24846.27,
-   "change": -90.06,
-   "change_pct": -0.36,
+   "close": 24729.82,
+   "change": -206.51,
+   "change_pct": -0.83,
    "name": "那斯達克"
   },
   {
    "symbol": "^SOX",
    "date": "2026-12-30",
-   "close": 9561.24,
-   "change": -73.56,
-   "change_pct": -0.76,
+   "close": 9491.35,
+   "change": -143.45,
+   "change_pct": -1.49,
    "name": "費城半導體"
   },
   {
    "symbol": "TSM",
    "date": "2026-12-30",
-   "close": 343.46,
-   "change": 0.88,
-   "change_pct": 0.26,
+   "close": 341.38,
+   "change": -1.21,
+   "change_pct": -0.35,
    "name": "台積電ADR"
   },
   {
    "symbol": "^VIX",
    "date": "2026-12-30",
-   "close": 15.39,
-   "change": -0.16,
-   "change_pct": -1.03,
+   "close": 16.82,
+   "change": 1.27,
+   "change_pct": 8.17,
    "name": "VIX恐慌指數"
   },
   {
    "symbol": "CL=F",
    "date": "2026-12-30",
-   "close": 76.87,
-   "change": -2.06,
-   "change_pct": -2.61,
+   "close": 77.43,
+   "change": -1.5,
+   "change_pct": -1.9,
    "name": "西德州原油"
   },
   {
    "symbol": "GC=F",
    "date": "2026-12-30",
-   "close": 3556.3,
-   "change": -7.9,
-   "change_pct": -0.22,
+   "close": 3537.0,
+   "change": -27.2,
+   "change_pct": -0.76,
    "name": "黃金"
   },
   {
@@ -77,9 +77,9 @@
   {
    "symbol": "^TNX",
    "date": "2026-12-30",
-   "close": 5.07,
-   "change": 0.01,
-   "change_pct": 0.12,
+   "close": 5.06,
+   "change": -0.01,
+   "change_pct": -0.16,
    "name": "美債10年殖利率"
   }
  ],

@@ -2997,14 +2997,14 @@
    },
    {
     "name": "投信",
-    "buy": 37755017508.0,
-    "sell": 39628969905.0,
-    "net": -1873952397.0
+    "buy": 39601290606.0,
+    "sell": 39995837163.0,
+    "net": -394546557.0
    },
    {
     "name": "外資及陸資(不含外資自營商)",
-    "buy": 187734596128.0,
-    "sell": 209205843114.0,
+    "buy": 189150952278.0,
+    "sell": 210622199264.0,
     "net": -21471246986.0
    },
    {
@@ -3015,9 +3015,9 @@
    },
    {
     "name": "合計",
-    "buy": 232429928956.0,
-    "sell": 253844567297.0,
-    "net": -21414638341.0
+    "buy": 235692558204.0,
+    "sell": 255627790705.0,
+    "net": -19935232501.0
    }
   ],
   "institutional_top_buy": [
@@ -3115,17 +3115,17 @@
     "code": "2886",
     "name": "兆豐金",
     "foreign_net_lots": 37930.9,
-    "trust_net_lots": -65944.701,
+    "trust_net_lots": -66548.701,
     "dealer_net_lots": 409.7,
-    "total_net_lots": -27604.101
+    "total_net_lots": -28208.101
    },
    {
     "code": "2891",
     "name": "中信金",
     "foreign_net_lots": -17095.627,
-    "trust_net_lots": -10283.65,
+    "trust_net_lots": -9836.65,
     "dealer_net_lots": 481.57,
-    "total_net_lots": -26897.707
+    "total_net_lots": -26450.707
    },
    {
     "code": "2887",
@@ -3139,9 +3139,9 @@
     "code": "1303",
     "name": "南亞",
     "foreign_net_lots": -11265.648,
-    "trust_net_lots": -8083.902,
+    "trust_net_lots": -8217.902,
     "dealer_net_lots": -103.177,
-    "total_net_lots": -19452.727
+    "total_net_lots": -19586.727
    },
    {
     "code": "2892",

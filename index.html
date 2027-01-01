@@ -2627,5 +2627,21 @@ window.toggleChipK=function(btn,code,name){
  }).catch(function(e){box.innerHTML='<div class="card"><h3>📅 財報／法說會行事曆</h3><div class="notice">行事曆載入失敗（'+esc(e.message)+'），請稍後重新整理。</div></div>'});
 })();
 </script>
+
+<div id="addHomeWrap" style="text-align:center;padding:18px 16px 90px">
+<button id="addHomeBtn" style="background:transparent;border:2px solid #ffc828;color:#ffd250;border-radius:999px;padding:10px 26px;font-size:16px;cursor:pointer">📱 加入手機桌面</button>
+</div>
+<div id="addHomeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;overflow:auto;padding:24px 16px">
+<div style="max-width:520px;margin:0 auto;background:#0e1a34;border-radius:16px;padding:20px;color:#eef2ff">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">把「可達鴨股市」加入手機桌面</b><span id="addHomeClose" style="font-size:24px;cursor:pointer;padding:0 6px">✕</span></div>
+<img src="add-to-home.png" alt="加入桌面教學" style="width:100%;border-radius:12px;margin:14px 0">
+<p style="line-height:1.7;margin:0">iPhone：Safari 打開網站 → 分享 → 加入主畫面 → 加入。<br>Android：Chrome 打開網站 → 右上 ⋮ → 加入主畫面／安裝應用程式。</p>
+</div></div>
+<script>
+(function(){var b=document.getElementById('addHomeBtn'),m=document.getElementById('addHomeModal');
+b.onclick=function(){m.style.display='block'};
+document.getElementById('addHomeClose').onclick=function(){m.style.display='none'};
+m.onclick=function(e){if(e.target===m)m.style.display='none'};})();
+</script>
 </body>
 </html>

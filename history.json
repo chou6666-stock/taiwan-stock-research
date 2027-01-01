@@ -2973,15 +2973,7 @@
    "transactions": 3067864.0,
    "change_pct": -0.62
   },
-  "tpex": {
-   "date": "2026-12-31",
-   "close": 302.22,
-   "change": 2.26,
-   "change_pct": 0.75,
-   "open": 299.12,
-   "high": 304.45,
-   "low": 297.03
-  },
+  "tpex": null,
   "institutions_twse": [
    {
     "name": "自營商(自行買賣)",
